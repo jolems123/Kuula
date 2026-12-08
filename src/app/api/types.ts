@@ -95,6 +95,8 @@ export interface LoanApplication {
   purpose: string;
   termDays: number;
   channel: string;
+  /** Allowlisted partner that referred the application, e.g. "tendlo". */
+  referralSource?: string | null;
   disbursementMethod?: string;
   employmentStatus?: string | null;
   occupationOrBusiness?: string | null;

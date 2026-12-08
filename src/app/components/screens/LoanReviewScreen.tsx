@@ -8,6 +8,7 @@ import { getBusinessPhotos, getBusinessPhotoApplicationId, setBusinessPhotoAppli
 import { clearSavedLoanApplicationDraft, getSavedLoanApplicationDraft } from "../../lib/loan-application-autosave";
 import { formatBusinessLoanPurposes } from "../../lib/business-loan-purpose";
 import { getLoanDraft, setLoanDraft, setLastSubmittedApplicationId, type LoanDraft } from "../../lib/selection";
+import { clearRememberedReferral, getRememberedReferral } from "../../lib/referral";
 
 interface Props { onNavigate: (s: string) => void; }
 function ugx(n: number) { return "UGX " + Math.round(n).toLocaleString("en-UG"); }
@@ -99,7 +100,10 @@ export function LoanReviewScreen({ onNavigate }: Props) {
           throw new Error("Kuula already has an open loan application. Open My Applications to track it. Do not submit another request.");
         }
         setSubmissionStage("creating");
-        applicationId = (await api.submitApplication(token, draft)).application.id;
+        // Partner attribution (e.g. a Tendlo referral) travels with the application only.
+        const referralSource = getRememberedReferral();
+        applicationId = (await api.submitApplication(token, referralSource ? { ...draft, referralSource } : draft)).application.id;
+        clearRememberedReferral();
         setPendingApplicationId(applicationId);
         setBusinessPhotoApplicationId(applicationId, state.user.id);
       }
