@@ -20,6 +20,7 @@ import { writeAuditEvent } from "../lib/audit.js";
 import { isBusinessLoanPurpose } from "../lib/business-loan-purpose.js";
 import { assertWithinApprovalAuthority } from "../lib/credit-authority.js";
 import { expireLapsedOffers } from "../lib/loan-offer-expiry.js";
+import { parseReferralSource, type ReferralSource } from "../lib/referral-source.js";
 import {
   buildMarzPayWebhookUrl,
   collectMoney,
@@ -105,6 +106,7 @@ const mapApplication = (application: any) => ({
   businessReviewedAt: application.businessReviewedAt ?? null,
   agreementAccepted: Boolean(application.agreementAcceptance),
   agreementAcceptedAt: application.agreementAcceptance?.acceptedAt ?? null,
+  referralSource: application.referralSource ?? null,
 });
 
 async function recheckUnderwriting(application: any, user: any, assessment: any) {
@@ -165,6 +167,7 @@ async function createLoanApplicationForUser(
     declaredMonthlyExpenses: number;
     existingDebtPayment: number;
     business: unknown;
+    referralSource?: ReferralSource | null;
   }
 ) {
   if (!isBusinessLoanPurpose(payload.purpose)) {
@@ -229,6 +232,7 @@ async function createLoanApplicationForUser(
           businessReviewStatus: "pending",
           termDays: quote.termDays,
           channel: payload.channel || "MTN MoMo",
+          referralSource: payload.referralSource ?? null,
           apr: quote.apr,
           interest: BigInt(quote.interest),
           total: BigInt(quote.total),
@@ -259,7 +263,7 @@ async function createLoanApplicationForUser(
       action: "loan.application_submitted",
       resourceType: "loan_application",
       resourceId: application.id,
-      metadata: { amount: quote.principal, termDays: quote.termDays, purpose: payload.purpose, guarantorContacts: business.guarantors?.length ?? 0 },
+      metadata: { amount: quote.principal, termDays: quote.termDays, purpose: payload.purpose, guarantorContacts: business.guarantors?.length ?? 0, referralSource: payload.referralSource ?? null },
     });
     await notifyLoanCustomer(userId, "Kuula business loan application submitted",
       "Your business loan application was received and is awaiting assessment. Follow the review stages in Kuula.");
@@ -271,6 +275,9 @@ async function createLoanApplicationForUser(
 }
 
 router.post("/applications", authenticateToken, async (req: Request, res: Response) => {
+  // Partner attribution is optional, but an unrecognised value is rejected
+  // rather than silently stored or dropped.
+  const referralSource = parseReferralSource(req.body?.referralSource);
   const application = await createLoanApplicationForUser(req.user!.userId, {
     amount: Number(req.body?.amount),
     purpose: typeof req.body?.purpose === "string" ? req.body.purpose.trim() : "",
@@ -280,6 +287,7 @@ router.post("/applications", authenticateToken, async (req: Request, res: Respon
     declaredMonthlyExpenses: Number(req.body?.declaredMonthlyExpenses),
     existingDebtPayment: Number(req.body?.existingDebtPayment ?? 0),
     business: req.body?.business,
+    referralSource,
   });
   res.status(201).json({ application: mapApplication(application) });
 });

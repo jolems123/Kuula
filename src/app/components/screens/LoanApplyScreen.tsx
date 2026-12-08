@@ -11,6 +11,8 @@ import { getLoanCalculatorSelection, setLoanCalculatorSelection, setLoanDraft } 
 import { BUSINESS_LOAN_PURPOSES, formatBusinessLoanPurposes, parseBusinessLoanPurposes, type BusinessLoanPurposeOption } from "../../lib/business-loan-purpose";
 import { getSavedLoanApplicationDraft, saveLoanApplicationDraft, type LoanApplicationFormDraft } from "../../lib/loan-application-autosave";
 import { getLoanTermOptions } from "../../lib/loan-terms";
+import { hashSearch, parseLoanDeepLink } from "../../lib/loan-deep-link";
+import { clearReturnPath, rememberReturnPath } from "../../lib/post-auth-redirect";
 import type { BusinessDetails, BusinessProfile } from "../../api/types";
 import { BusinessLocationMap } from "../BusinessLocationMap";
 import { captureLocation } from "../../lib/location";
@@ -36,6 +38,14 @@ function durationBand(months: number): string {
   if (months < 24) return "1–2 years";
   return "2+ years";
 }
+/**
+ * How a partner-suggested amount (e.g. from a Tendlo deep link) relates to the form:
+ * - seeded: no saved draft, so the suggestion was applied;
+ * - choice: a saved draft differs, so the customer chooses;
+ * - accepted / kept: the customer chose the suggestion or their draft.
+ */
+type SuggestionState = "none" | "seeded" | "choice" | "accepted" | "kept";
+
 const SECTORS = ["Retail / shop", "Wholesale / trading", "Agriculture", "Food and hospitality",
   "Transport and logistics", "Manufacturing", "Beauty and personal care", "Professional services", "Other"];
 
@@ -46,14 +56,29 @@ export function LoanApplyScreen({ onNavigate }: Props) {
   const [calculatorSelection] = useState(getLoanCalculatorSelection);
   const [savedDraft] = useState(() => state.user ? getSavedLoanApplicationDraft(state.user.id) : null);
   const calculatorPurpose = calculatorSelection ? parseBusinessLoanPurposes(calculatorSelection.purpose) : null;
-  const [amount, setAmount] = useState(savedDraft?.amount ?? calculatorSelection?.amount ?? MIN_AMOUNT);
+  const defaultTerm = TERMS.includes(90) ? 90 : TERMS[0];
+  // A partner link such as #/loan-apply?amount=500000&term=90&ref=tendlo may
+  // suggest an amount and term. Values are clamped to this screen's limits and
+  // malformed values ignored; a saved draft is never replaced without asking.
+  const [suggestion] = useState(() => {
+    const link = parseLoanDeepLink(hashSearch(window.location.hash), { minAmount: MIN_AMOUNT, maxAmount: PRODUCT_MAX_AMOUNT, terms: TERMS });
+    return link.amount == null ? null : { amount: link.amount, termDays: link.termDays ?? defaultTerm, referral: link.referral };
+  });
+  const [suggestionState, setSuggestionState] = useState<SuggestionState>(() => {
+    if (!suggestion) return "none";
+    if (savedDraft && (savedDraft.amount !== suggestion.amount || savedDraft.termDays !== suggestion.termDays)) return "choice";
+    return "seeded";
+  });
+  const suggestionStateRef = useRef(suggestionState);
+  suggestionStateRef.current = suggestionState;
+  const [amount, setAmount] = useState(savedDraft?.amount ?? suggestion?.amount ?? calculatorSelection?.amount ?? MIN_AMOUNT);
   const validSavedTerm = savedDraft && TERMS.includes(savedDraft.termDays) ? savedDraft.termDays : undefined;
   const validCalculatorTerm = calculatorSelection && TERMS.includes(calculatorSelection.termDays) ? calculatorSelection.termDays : undefined;
   // A 30-day default makes otherwise modest first applications fail the
   // affordability screen before a borrower has had a fair chance to choose.
   // Ninety days is available on web and Android and gives the officer a
   // realistic starting term; the customer can still choose another option.
-  const [term, setTerm] = useState(validSavedTerm ?? validCalculatorTerm ?? (TERMS.includes(90) ? 90 : TERMS[0]));
+  const [term, setTerm] = useState(validSavedTerm ?? suggestion?.termDays ?? validCalculatorTerm ?? defaultTerm);
   const [purposes, setPurposes] = useState<BusinessLoanPurposeOption[]>(savedDraft?.purposes ?? (savedDraft ? [savedDraft.purpose] : calculatorPurpose?.options ?? ["Working capital"]));
   const [otherPurpose, setOtherPurpose] = useState(savedDraft?.otherPurpose ?? calculatorPurpose?.otherDetails ?? "");
   const [method, setMethod] = useState(savedDraft?.method ?? "MTN MoMo");
@@ -89,6 +114,8 @@ export function LoanApplyScreen({ onNavigate }: Props) {
   const draftSaveQueue = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => { setLoanCalculatorSelection(null); }, []);
+  // The customer has reached the application, so a pending post-sign-in destination is spent.
+  useEffect(() => { clearReturnPath(); }, []);
   useEffect(() => { setBusinessPhotos(photos, photoConsent); }, [photos, photoConsent]);
 
   useEffect(() => {
@@ -99,7 +126,15 @@ export function LoanApplyScreen({ onNavigate }: Props) {
       if (!active) return;
       if (draft?.data) {
         const restored = draft.data;
-        setAmount(restored.amount); setTerm(TERMS.includes(restored.termDays) ? restored.termDays : 90);
+        const restoredTerm = TERMS.includes(restored.termDays) ? restored.termDays : 90;
+        const choice = suggestionStateRef.current;
+        if (suggestion && choice === "accepted") {
+          // The customer already chose the partner suggestion on this page.
+          setAmount(suggestion.amount); setTerm(suggestion.termDays);
+        } else {
+          setAmount(restored.amount); setTerm(restoredTerm);
+          if (suggestion && choice === "seeded" && (restored.amount !== suggestion.amount || restoredTerm !== suggestion.termDays)) setSuggestionState("choice");
+        }
         setPurposes(restored.purposes ?? [restored.purpose]); setOtherPurpose(restored.otherPurpose); setMethod(restored.method);
         setBusinessDetails({ ...EMPTY_BUSINESS, ...restored.businessDetails }); setIncome(restored.income); setExpenses(restored.expenses); setExistingDebt(restored.existingDebt);
       }
@@ -218,6 +253,15 @@ export function LoanApplyScreen({ onNavigate }: Props) {
     if (!canApply) return;
     setAmount((current) => Math.min(Math.max(current, MIN_AMOUNT), maxEligibleAmount));
   }, [canApply, maxEligibleAmount]);
+
+  const applySuggestion = () => {
+    if (!suggestion) return;
+    setAmount(suggestion.amount); setTerm(suggestion.termDays); setSuggestionState("accepted");
+  };
+  const focusAmount = () => {
+    const input = document.getElementById("loan-amount");
+    if (input instanceof HTMLInputElement) { input.focus(); input.select(); }
+  };
 
   const businessCoordinatesAvailable = Number.isFinite(businessDetails.latitude) && Number.isFinite(businessDetails.longitude);
 
@@ -369,7 +413,7 @@ export function LoanApplyScreen({ onNavigate }: Props) {
             {identityStatus !== 'approved' && <p><UiText text={"Uploading documents alone is not approval. Open Identity Verification to submit missing documents, read a rejection reason or wait for review."} /></p>}
             </div>
             <div className="loan-identity-card__actions">
-              <button type="button" className="kx-map-toggle" onClick={() => onNavigate('kyc')}><UiText text={"Open Identity Verification"} /></button>
+              <button type="button" className="kx-map-toggle" onClick={() => { rememberReturnPath("/loan-apply"); onNavigate('kyc'); }}><UiText text={"Open Identity Verification"} /></button>
               <button type="button" className="kx-map-toggle" onClick={() => void checkIdentity()}><UiText text={"Refresh verification status"} /></button>
             </div>
           </div>
@@ -379,6 +423,23 @@ export function LoanApplyScreen({ onNavigate }: Props) {
         </section>
         {availableCredit === 0 && <div className="p-4 rounded-2xl" style={{ background: "#FFF9E5", border: "1px solid #F2D77B" }}><p style={{ fontSize: 13, fontWeight: 800, color: "#6B5414", margin: "0 0 4px" }}><UiText text={"No pre-assessed Growth Line"} /></p><p style={{ fontSize: 11.5, color: "#776628", margin: 0, lineHeight: 1.5 }}><UiText text={"You can complete a business-loan application. The amount you request is not pre-approved; Kuula will review verification, business evidence, affordability and credit policy before making a decision."} /></p></div>}
 
+        {suggestion && (suggestionState === "seeded" || suggestionState === "accepted") && (
+          <div role="status" className="p-4 rounded-2xl" style={{ background: "#EEF7F1", border: "1px solid #BFDCCB" }}>
+            <p style={{ fontSize: 13, fontWeight: 800, color: "#0B5E3A", margin: "0 0 4px" }}><UiText text={suggestion.referral === "tendlo" ? "Amount suggested by Tendlo" : "Suggested amount"} /></p>
+            <p style={{ fontSize: 11.5, color: "#35584A", margin: "0 0 8px", lineHeight: 1.5 }}>{formatUGX(suggestion.amount)} · {suggestion.termDays} {t("loanApply.days")}. <UiText text={"This is only a starting point, not an offer. You can change the amount and term."} /></p>
+            <button type="button" className="kx-map-toggle" onClick={focusAmount}><UiText text={"Change amount"} /></button>
+          </div>
+        )}
+        {suggestion && suggestionState === "choice" && (
+          <div role="group" aria-labelledby="loan-suggestion-choice" className="p-4 rounded-2xl" style={{ background: "#FFF9E5", border: "1px solid #F2D77B" }}>
+            <p id="loan-suggestion-choice" style={{ fontSize: 13, fontWeight: 800, color: "#6B5414", margin: "0 0 4px" }}><UiText text={suggestion.referral === "tendlo" ? "Tendlo suggested a different amount" : "A different amount was suggested"} /></p>
+            <p style={{ fontSize: 11.5, color: "#776628", margin: "0 0 8px", lineHeight: 1.5 }}><UiText text={"Suggested:"} /> {formatUGX(suggestion.amount)} · {suggestion.termDays} {t("loanApply.days")}. <UiText text={"Your saved application:"} /> {formatUGX(amount)} · {term} {t("loanApply.days")}.</p>
+            <div className="flex gap-2 flex-wrap">
+              <button type="button" className="kx-map-toggle" onClick={applySuggestion}><UiText text={"Use the suggested amount"} /></button>
+              <button type="button" className="kx-map-toggle" onClick={() => setSuggestionState("kept")}><UiText text={"Keep my saved amount"} /></button>
+            </div>
+          </div>
+        )}
         <div className="p-5 rounded-2xl" style={{ background: "white", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", opacity: canApply ? 1 : 0.6 }}>
           <label style={{ fontSize: 12, fontWeight: 700, color: "#5D6C64" }}>{t("loanApply.loanAmount").toUpperCase()}</label>
           <div className="flex items-baseline gap-2 mt-2"><span style={{ fontSize: 15, fontWeight: 700, color: "#5D6C64" }}><UiText text={"UGX"} /></span><input id="loan-amount" aria-label={uiText("Requested loan amount")} disabled={!canApply} type="number" value={amount} onChange={(e) => { const v = Number(e.target.value); if (canApply) setAmount(v); }} style={{ fontSize: 34, fontWeight: 800, color: "#0B5E3A", border: "none", outline: "none", background: "transparent", width: "100%" }} /></div>

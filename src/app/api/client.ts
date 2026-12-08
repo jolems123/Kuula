@@ -127,7 +127,7 @@ const nodeApi = {
   deleteStaff: (token: string, id: string) => request<{ ok: boolean }>(`/api/staff/${id}`, { method: "DELETE", headers: auth(token) }),
   updateStaff: (token: string, id: string, input: { fullName: string; email: string; role: string; reason?: string }) => request<{ staff: StaffMember; requiresApproval: boolean }>(`/api/staff/${id}`, { method: "PATCH", headers: auth(token), body: JSON.stringify(input) }),
   refresh: refreshSession,
-  signUp: (input: { name: string; phone: string; pin?: string; password?: string; nationalId: string; acceptedTerms?: boolean; termsVersion?: string }) => request<{ ok: boolean; needsConfirmation?: boolean }>("/api/auth/signup", { method: "POST", body: JSON.stringify(input) }),
+  signUp: (input: { name: string; phone: string; pin?: string; password?: string; nationalId: string; acceptedTerms?: boolean; termsVersion?: string; referralSource?: string }) => request<{ ok: boolean; needsConfirmation?: boolean }>("/api/auth/signup", { method: "POST", body: JSON.stringify(input) }),
   setCredentials: (token: string, input: { current: string; newPin?: string; newPassword?: string }) => request<{ ok: boolean; hasPin: boolean; hasPassword: boolean }>("/api/auth/credentials", { method: "POST", headers: auth(token), body: JSON.stringify(input) }),
   signOut: (token: string) => request<{ ok: boolean }>("/api/auth/signout", { method: "POST", headers: auth(token) }),
   signOutAll: (token: string) => request<{ ok: boolean }>("/api/auth/signout-all", { method: "POST", headers: auth(token) }),
@@ -219,7 +219,7 @@ const nodeApi = {
     request<{ok:boolean;kind:string}>("/api/loans/applications/" + encodeURIComponent(id) + "/financial-statements", {method:"POST",headers:auth(token),body:JSON.stringify(data)},120000),
   listFinancialStatements: (token: string, id: string) =>
     request<{statements:Array<{id:string;kind:string;filename:string}>}>("/api/loans/applications/" + encodeURIComponent(id) + "/financial-statements",{headers:auth(token)}),
-  submitApplication: (token: string, body: { amount: number; purpose: string; termDays: number; channel?: string; declaredMonthlyIncome: number; declaredMonthlyExpenses: number; existingDebtPayment: number; business: import("./types").BusinessProfile }) => request<{ application: LoanApplication }>("/api/loans/applications", { method: "POST", headers: auth(token), body: JSON.stringify(body) }),
+  submitApplication: (token: string, body: { amount: number; purpose: string; termDays: number; channel?: string; declaredMonthlyIncome: number; declaredMonthlyExpenses: number; existingDebtPayment: number; business: import("./types").BusinessProfile; referralSource?: string }) => request<{ application: LoanApplication }>("/api/loans/applications", { method: "POST", headers: auth(token), body: JSON.stringify(body) }),
   reviewBusiness: (token: string, id: string, status: "verified" | "rejected", notes: string) => request<{ application: LoanApplication }>(`/api/loans/applications/${id}/business-review`, { method: "POST", headers: auth(token), body: JSON.stringify({ status, notes }) }),
   decideApplication: (token: string, id: string, decision: "approved" | "rejected", notes = "Decision recorded by authorized staff") => request<{ application: LoanApplication }>("/api/loans/applications/decision", { method: "POST", headers: auth(token), body: JSON.stringify({ id, decision, notes }) }),
   getOfferCharges: (token: string, id: string) =>

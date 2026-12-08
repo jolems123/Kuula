@@ -7,6 +7,7 @@ import { isValidUgandaNin, normalizeNin } from "../../lib/nin";
 import { toUgandaPhone } from "../../lib/phone";
 import { digitsOnly, newPinProblem, PIN_LENGTH } from "../../lib/pin";
 import { AuthLayout } from "../auth/AuthLayout";
+import { getRememberedReferral } from "../../lib/referral";
 
 interface Props { onNavigate: (screen: string) => void; }
 
@@ -48,6 +49,7 @@ export function SignUpScreen({ onNavigate }: Props) {
     if (!accepted) { setError("Accept the Terms of Service and Privacy Notice to continue."); return; }
 
     setBusy(true);
+    const referralSource = getRememberedReferral();
     try {
       await api.signUp({
         name: name.trim(),
@@ -56,6 +58,7 @@ export function SignUpScreen({ onNavigate }: Props) {
         nationalId: normalizeNin(nin),
         acceptedTerms: true,
         termsVersion: CURRENT_PUBLIC_TERMS_VERSION,
+        ...(referralSource ? { referralSource } : {}),
       });
       setPendingPhone(fullPhone);
       onNavigate("phone-verify");

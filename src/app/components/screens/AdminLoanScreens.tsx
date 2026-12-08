@@ -21,6 +21,8 @@ import { useTranslation } from "react-i18next";
 
 interface Props { onNavigate: (s: string) => void; }
 function ugx(n: number) { return "UGX " + n.toLocaleString(); }
+/** Partner that referred the application, e.g. "tendlo" → "Tendlo". */
+function referralLabel(source: string) { return source === "tendlo" ? "Tendlo" : source.charAt(0).toUpperCase() + source.slice(1); }
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
@@ -189,7 +191,7 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
     const tab = statusTabs.find(t => t.label === filter);
     const fitsStatus = !tab?.statuses || (tab.statuses as readonly string[]).includes(a.status);
     const query = applicationSearch.trim().toLowerCase();
-    return fitsStatus && [a.applicantName, a.agreementNumber, a.id, a.purpose, a.businessProfile?.businessName]
+    return fitsStatus && [a.applicantName, a.agreementNumber, a.id, a.purpose, a.businessProfile?.businessName, a.referralSource ? `referred by ${a.referralSource}` : ""]
       .some(v => String(v || "").toLowerCase().includes(query));
   });
   const tabCount = (statuses: readonly string[] | null) =>
@@ -243,7 +245,7 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
         <AdminTable
           columns={["Applicant / business", "Amount", "Loan purpose", "Applied", "Decision", "Status", "Action"]}
           rows={filtered.map((a) => [
-            <div key={a.id + "-name"}><strong>{a.applicantName || "—"}</strong>{a.businessProfile && <div style={{ fontSize: 11, color: "#64748B" }}>{a.businessProfile.businessName} · {a.businessProfile.sector}</div>}</div>,
+            <div key={a.id + "-name"}><strong>{a.applicantName || "—"}</strong>{a.businessProfile && <div style={{ fontSize: 11, color: "#64748B" }}>{a.businessProfile.businessName} · {a.businessProfile.sector}</div>}{a.referralSource && <div style={{ fontSize: 11, color: "#0B5E3A", fontWeight: 700 }}>Referred by {referralLabel(a.referralSource)}</div>}</div>,
             <strong key={a.id + "-amount"} style={{ whiteSpace: "nowrap", fontSize: 15, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{ugx(a.amount)}</strong>,
             <span key={a.id + "-purpose"} style={{ fontSize: 14, lineHeight: 1.5 }}>{a.purpose}</span>,
             <span key={a.id + "-applied"} style={{ whiteSpace: "nowrap", fontSize: 14 }}>{fmtDate(a.createdAt)}</span>,
@@ -287,7 +289,7 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
           <div style={{ display: "flex", alignItems: "start", justifyContent: "space-between", gap: 16 }}>
             <div>
               <h2 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>Application details — {selected.applicantName}</h2>
-              <p style={{ color: "#66756D", fontSize: 14 }}>Reference {selected.agreementNumber || selected.id} · {selected.termDays} days · {ugx(selected.amount)} · Status: {selected.status.replaceAll("_", " ")}</p>
+              <p style={{ color: "#66756D", fontSize: 14 }}>Reference {selected.agreementNumber || selected.id} · {selected.termDays} days · {ugx(selected.amount)} · Status: {selected.status.replaceAll("_", " ")}{selected.referralSource ? ` · Referred by ${referralLabel(selected.referralSource)}` : ""}</p>
             </div>
             <button type="button" onClick={() => setSelectedId(null)} style={{ border: 0, background: "transparent", fontWeight: 700 }}>Close</button>
           </div>

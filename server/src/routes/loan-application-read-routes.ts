@@ -213,6 +213,7 @@ router.get("/applications", authenticateToken, async (req: Request, res: Respons
         purpose: application.purpose,
         termDays: application.termDays,
         channel: application.channel,
+        referralSource: application.referralSource ?? null,
         disbursementMethod: application.disbursementMethod,
         status: application.status,
         reviewLevel: stages.get(application.id)?.current_level ?? null,

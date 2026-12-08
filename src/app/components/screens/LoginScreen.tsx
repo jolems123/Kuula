@@ -7,6 +7,7 @@ import { storeSessionTokens } from "../../lib/session-vault";
 import { toUgandaPhone } from "../../lib/phone";
 import { digitsOnly, newPinProblem, PIN_LENGTH } from "../../lib/pin";
 import { AuthLayout } from "../auth/AuthLayout";
+import { consumeReturnScreen } from "../../lib/post-auth-redirect";
 import { PasswordRecoveryScreen } from "./PasswordRecoveryScreen";
 
 interface Props { onNavigate: (screen: string) => void; }
@@ -34,7 +35,8 @@ export function LoginScreen({ onNavigate }: Props) {
     const expiresAt = Date.now() + (session.accessExpiresInSeconds ?? 900) * 1000;
     storeSessionTokens({ accessToken: session.token, refreshToken: session.refreshToken, accessExpiresAt: expiresAt });
     login(session.token, session.user, session.credit, session.loan, session.role, session.messages, session.unreadNotifications, expiresAt);
-    onNavigate("home");
+    // Return to an allowlisted destination such as a Tendlo loan link, if one is pending.
+    onNavigate(consumeReturnScreen() ?? "home");
   };
 
   const submit = async (event: FormEvent) => {

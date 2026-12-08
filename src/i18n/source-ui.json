@@ -1592,7 +1592,18 @@
     "0800 123 456 (Free)": "0800 123 456 (Free)",
     "Language: {{language}}. Change language": "Language: {{language}}. Change language",
     "Choose file": "Choose file",
-    "Take or choose photo": "Take or choose photo"
+    "Take or choose photo": "Take or choose photo",
+    "Amount suggested by Tendlo": "Amount suggested by Tendlo",
+    "Suggested amount": "Suggested amount",
+    "This is only a starting point, not an offer. You can change the amount and term.": "This is only a starting point, not an offer. You can change the amount and term.",
+    "Change amount": "Change amount",
+    "Tendlo suggested a different amount": "Tendlo suggested a different amount",
+    "A different amount was suggested": "A different amount was suggested",
+    "Suggested:": "Suggested:",
+    "Your saved application:": "Your saved application:",
+    "Use the suggested amount": "Use the suggested amount",
+    "Keep my saved amount": "Keep my saved amount",
+    "Continue to your loan application": "Continue to your loan application"
   },
   "lg": {
     "Back": "Emabega",
@@ -3190,7 +3201,18 @@
     "0800 123 456 (Free)": "0800 123 456 (ya bwereere)",
     "Language: {{language}}. Change language": "Olulimi: {{language}}. Kyusa olulimi",
     "Choose file": "Londa fayiro",
-    "Take or choose photo": "Kuba oba londa ekifaananyi"
+    "Take or choose photo": "Kuba oba londa ekifaananyi",
+    "Amount suggested by Tendlo": "Omuwendo Tendlo gw'ekuteeseza",
+    "Suggested amount": "Omuwendo ogukuteesezeddwa",
+    "This is only a starting point, not an offer. You can change the amount and term.": "Kino kya kutandikirako kyokka, si kiteeso. Osobola okukyusa omuwendo n'ekiseera.",
+    "Change amount": "Kyusa omuwendo",
+    "Tendlo suggested a different amount": "Tendlo ekuteeseza omuwendo omulala",
+    "A different amount was suggested": "Waliwo omuwendo omulala ogukuteesezeddwa",
+    "Suggested:": "Ogukuteesezeddwa:",
+    "Your saved application:": "Okusaba kwo okuterekeddwa:",
+    "Use the suggested amount": "Kozesa omuwendo ogukuteesezeddwa",
+    "Keep my saved amount": "Sigaza omuwendo gwange oguterekeddwa",
+    "Continue to your loan application": "Genda mu maaso n'okusaba kwo okw'ebbanja"
   },
   "sw": {
     "Back": "Rudi",
@@ -4788,6 +4810,17 @@
     "0800 123 456 (Free)": "0800 123 456 (bila malipo)",
     "Language: {{language}}. Change language": "Lugha: {{language}}. Badilisha lugha",
     "Choose file": "Chagua faili",
-    "Take or choose photo": "Piga au chagua picha"
+    "Take or choose photo": "Piga au chagua picha",
+    "Amount suggested by Tendlo": "Kiasi kilichopendekezwa na Tendlo",
+    "Suggested amount": "Kiasi kilichopendekezwa",
+    "This is only a starting point, not an offer. You can change the amount and term.": "Hiki ni kiasi cha kuanzia tu, si ofa. Unaweza kubadilisha kiasi na muda.",
+    "Change amount": "Badilisha kiasi",
+    "Tendlo suggested a different amount": "Tendlo imependekeza kiasi tofauti",
+    "A different amount was suggested": "Kiasi tofauti kimependekezwa",
+    "Suggested:": "Kilichopendekezwa:",
+    "Your saved application:": "Ombi lako lililohifadhiwa:",
+    "Use the suggested amount": "Tumia kiasi kilichopendekezwa",
+    "Keep my saved amount": "Baki na kiasi changu nilichohifadhi",
+    "Continue to your loan application": "Endelea na ombi lako la mkopo"
   }
 }

@@ -18,6 +18,8 @@ import { api } from "./api/client";
 import { useNativeChrome } from "../lib/native-chrome";
 import { useRealtimeSubscriptions } from "./lib/useRealtimeSubscriptions";
 import { clearSessionTokens, readSessionTokens, storeSessionTokens } from "./lib/session-vault";
+import { rememberReturnPath } from "./lib/post-auth-redirect";
+import { captureReferralFromSearch } from "./lib/referral";
 import {
   ArrowRightLeft,
   Bell,
@@ -264,7 +266,13 @@ function Guard({ access, screenId, children }: { access: ScreenAccess; screenId:
   const isStaff = isStaffRole(state.role);
 
   if (access === "public") return <>{children}</>;
-  if (!state.session.isAuthenticated) return <Navigate to="/welcome" replace state={{ from: location }} />;
+  if (!state.session.isAuthenticated) {
+    // Router state is lost on reload and across sign-up, phone verification and
+    // KYC, so allowlisted destinations (e.g. a Tendlo loan link) are also kept
+    // in sessionStorage. Writing the same value again is harmless.
+    rememberReturnPath(location.pathname + location.search);
+    return <Navigate to="/welcome" replace state={{ from: location }} />;
+  }
   if (access === "admin") {
     if (!isStaff) return <Navigate to="/home" replace />;
     if (!staffCanOpenScreen(screenId, state.role)) return <Navigate to={staffHome(state.role)} replace />;
@@ -301,6 +309,8 @@ function Shell() {
   useSessionRefresh();
   useNativeChrome();
   useRealtimeSubscriptions();
+  // Keep partner attribution (only allowlisted codes such as "tendlo") from any deep link.
+  useEffect(() => { captureReferralFromSearch(location.search); }, [location.search]);
 
   const screenId = location.pathname.replace(/^\//, "") || "root";
   const isAuthScreen = AUTH_SCREENS.has(screenId);

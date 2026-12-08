@@ -6,6 +6,7 @@ import { api, ApiError } from "../../api/client";
 import { useAppContext } from "../../context/AppContext";
 import { isValidUgandaNin, normalizeNin } from "../../lib/nin";
 import { AuthLayout } from "../auth/AuthLayout";
+import { consumeReturnScreen, peekReturnPath } from "../../lib/post-auth-redirect";
 
 interface Props { onNavigate: (screen: string) => void; }
 type ImageSide = "front" | "back" | "portrait";
@@ -161,7 +162,8 @@ export function KycScreen({ onNavigate }: Props) {
       setStep(2);
       return;
     }
-    if (step === 3) { onNavigate("home"); return; }
+    // Finishing KYC continues to a pending allowlisted destination (e.g. a Tendlo loan link).
+    if (step === 3) { onNavigate(consumeReturnScreen() ?? "home"); return; }
     const { front, back, portrait } = pictures;
     if (!front || !back || !portrait) { setError("Capture the front and back of your National ID and a clear portrait photo."); return; }
     if (!photoConsent) { setError("Please consent to the secure processing of these identity photographs."); return; }
@@ -231,7 +233,7 @@ export function KycScreen({ onNavigate }: Props) {
         <div className="kx-auth-stack" style={{ marginTop: 22 }}>
           {error && <div className="kx-alert kx-alert--error" role="alert"><AlertCircle size={16} /><span><UiText text={error} /></span></div>}
           <button type="submit" className="kx-btn kx-btn--primary kx-btn--lg kx-btn--block" disabled={submitting || checking || preparingPhotos}>
-            <UiText text={submitting ? "Uploading securely…" : checking ? "Checking status…" : preparingPhotos ? "Preparing photos…" : step === 1 ? "Continue to photos" : step === 2 ? "Submit ID and portrait" : "Go to dashboard"} /> <ArrowRight size={18} />
+            <UiText text={submitting ? "Uploading securely…" : checking ? "Checking status…" : preparingPhotos ? "Preparing photos…" : step === 1 ? "Continue to photos" : step === 2 ? "Submit ID and portrait" : peekReturnPath()?.startsWith("/loan-apply") ? "Continue to your loan application" : "Go to dashboard"} /> <ArrowRight size={18} />
           </button>
         </div>
         <div className="kx-auth-foot"><Shield size={16} /><span><UiText text={"Kuula keeps identity records private and uses them only for lawful identity checks and credit assessment."} /></span></div>
