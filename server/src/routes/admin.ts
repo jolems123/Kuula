@@ -47,6 +47,7 @@ function mapApplication(a: any) {
     decidedAt: a.decidedAt,
     decisionNotes: a.decisionNotes,
     offerExpiresAt: a.offerExpiresAt ?? null,
+    referralSource: a.referralSource ?? null,
   };
 }
 

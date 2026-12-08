@@ -32,6 +32,7 @@ import {
 import { issueOtpForUser } from "../lib/otp-service.js";
 import { smsConfigured } from "../lib/sms.js";
 import { writeAuditEvent } from "../lib/audit.js";
+import { normalizeReferralSource } from "../lib/referral-source.js";
 
 const router = Router();
 
@@ -319,6 +320,8 @@ router.post("/signup", async (req: Request, res: Response) => {
       phoneVerified: false,
       termsAcceptedAt: new Date(),
       termsVersion: typeof termsVersion === "string" ? termsVersion : null,
+      // Attribution must never block sign-up: unknown values are simply not stored.
+      referralSource: normalizeReferralSource(req.body.referralSource),
       wallet: { create: { balance: 0 } },
     },
   });

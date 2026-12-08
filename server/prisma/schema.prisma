@@ -50,6 +50,8 @@ model User {
 
   termsAcceptedAt DateTime? @map("terms_accepted_at")
   termsVersion    String?   @map("terms_version")
+  // Allowlisted partner that sent the customer to Kuula at sign-up (e.g. "tendlo"). Never personal data.
+  referralSource  String?   @map("referral_source")
 
   wallet                   Wallet?
   sentMessages             Message[]                    @relation("sender")
@@ -238,6 +240,8 @@ model LoanApplication {
   offerExpiresAt      DateTime? @map("offer_expires_at")
   createdAt           DateTime  @default(now()) @map("created_at")
   decidedAt           DateTime? @map("decided_at")
+  // Allowlisted partner that referred this application (e.g. "tendlo"), for attribution reporting.
+  referralSource      String?   @map("referral_source")
   applicant User @relation(fields: [applicantId], references: [id], onDelete: Cascade)
   underwriting UnderwritingAssessment?
   agreementAcceptance LoanAgreementAcceptance?
