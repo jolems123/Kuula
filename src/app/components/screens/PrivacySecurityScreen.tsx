@@ -1,3 +1,4 @@
+import { TibaPayConsentCard } from "../TibaPayConsentCard";
 import { useReturnNavigation } from "../../lib/return-navigation";
 import { UiText, uiText } from "../../../i18n/ui-text";
 import { ArrowLeft, Lock, LogOut, Trash2 } from "lucide-react";
@@ -109,6 +110,7 @@ export function PrivacySecurityScreen({ onNavigate }: Props) {
           <button type="button" onClick={() => void signOutEverywhere()} disabled={busy} style={{ padding: "6px 12px", borderRadius: 8, background: "#EEF2FF", border: "none", color: "#4F46E5", fontSize: 12, fontWeight: 700, cursor: "pointer" }}><UiText text={" Sign out "} /></button>
         </div>
 
+        <TibaPayConsentCard token={token} />
         <div style={card}>
           <p style={{ fontSize: 14, fontWeight: 700, color: "#1F2937", marginBottom: 12 }}><UiText text={"Data & Privacy"} /></p>
           {[
