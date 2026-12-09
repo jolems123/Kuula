@@ -636,6 +636,7 @@ model TibaPayHealthcareIntake {
   exposureSnapshot Json @map("exposure_snapshot")
   review TibaPayCreditReview?
   proposals TibaPayProposal[]
+  closures TibaPayBillClosure[]
   createdAt   DateTime @default(now()) @map("created_at")
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
   @@index([userId, createdAt])
@@ -709,6 +710,7 @@ model TibaPayBillClosure {
  intakeId String? @map("intake_id") @db.Uuid
  requestRef String @unique @map("request_ref") @db.VarChar(100)
  closedAt DateTime @default(now()) @map("closed_at")
+ intake TibaPayHealthcareIntake? @relation(fields:[intakeId],references:[id],onDelete:Restrict,onUpdate:NoAction)
  @@map("tibapay_bill_closures")
 }
 

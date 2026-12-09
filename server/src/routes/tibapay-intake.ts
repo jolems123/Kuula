@@ -154,12 +154,12 @@ router.post("/applications/status",enabled,partner,async(req,res)=>{
   const result=await prisma.$transaction(async tx=>{
     await lockUser(tx,link.userId);
     const current=await tx.tibaPayBorrowerLink.findUnique({where:{partnerRef:ref}});
-    if(!current||current.revokedAt)throw new AppError("Verified account link required",403);
+    if(!current||current.revokedAt||current.consentVersion!==CONSENT_VERSION)throw new AppError("Current verified account link required",403);
     const user=await verified(tx,link.userId);
     if(normalizePartnerPhone(user.phone)!==phone)throw new AppError("Verified account mismatch",403);
     const row=await tx.tibaPayHealthcareIntake.findUnique({where:{billRef},include:{review:{select:{stage:true}},proposals:{orderBy:{preparedAt:"desc"},take:1}}});
     if(!row||row.userId!==user.id)throw new AppError("Healthcare request not found",404);
-    return {id:row.id,status:row.status,reviewStage:row.status==="withdrawn"?"withdrawn":row.review?.stage??"officer_review",amount:Number(row.amount),proposal:proposalEnabled()&&row.proposals[0]?publicProposal(row.proposals[0]):null,approved:false,settlementEnabled:false};
+    return {id:row.id,status:row.status,reviewStage:row.status==="withdrawn"?"withdrawn":row.review?.stage??"officer_review",amount:Number(row.amount),proposal:row.status==="review_required"&&proposalEnabled()&&row.proposals[0]?publicProposal(row.proposals[0]):null,approved:false,settlementEnabled:false};
   });
   res.json(result);
 });

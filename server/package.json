@@ -22,7 +22,9 @@
     "db:seed": "tsx src/seed.ts",
     "db:seed:catalog": "tsx src/seed.ts --catalog-only",
     "db:seed:local": "tsx src/seed-local.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "test:tibapay": "tsx --test src/lib/tibapay-partner-auth.test.ts src/lib/tibapay-intake.test.ts src/lib/tibapay-credit-review.test.ts src/lib/tibapay-legacy-exposure.test.ts src/lib/tibapay-proposal.test.ts src/lib/tibapay-bill-closure.test.ts src/lib/tibapay-hospital-destination.test.ts",
+    "verify:tibapay": "npm run db:generate && npm run build && npm run test:tibapay"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.600.0",
