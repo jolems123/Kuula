@@ -29,7 +29,7 @@ import {
   verifyOtpHash,
   type OtpPurpose,
 } from "../lib/otp.js";
-import { issueOtpForUser } from "../lib/otp-service.js";
+import { issueOtpForUser, assertOtpForUser } from "../lib/otp-service.js";
 import { smsConfigured } from "../lib/sms.js";
 import { writeAuditEvent } from "../lib/audit.js";
 import { normalizeReferralSource } from "../lib/referral-source.js";
@@ -147,33 +147,7 @@ function tokenFor(user: Pick<User, "id" | "role" | "authVersion">, sessionId: st
 const issueOtp = issueOtpForUser;
 
 async function assertOtp(user: User, purpose: OtpPurpose, code: unknown): Promise<void> {
-  const supplied = typeof code === "string" ? code.trim() : "";
-  if (!/^\d{6}$/.test(supplied)) throw new AppError("Enter the 6-digit code", 400);
-
-  const now = new Date();
-  if (user.otpLockedUntil && user.otpLockedUntil > now) {
-    const seconds = Math.ceil((user.otpLockedUntil.getTime() - now.getTime()) / 1000);
-    throw new AppError(`Too many incorrect codes. Try again in ${seconds} seconds.`, 429);
-  }
-
-  if (
-    user.otpPurpose !== purpose
-    || !user.otpExpiresAt
-    || user.otpExpiresAt < now
-    || !verifyOtpHash(user.otpHash, user.id, purpose, supplied)
-  ) {
-    const attempts = (user.otpAttempts || 0) + 1;
-    const locked = attempts >= OTP_POLICY.maxAttempts;
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        otpAttempts: locked ? 0 : attempts,
-        otpLockedUntil: locked ? otpLockExpiry(now) : null,
-        ...(locked ? { otpHash: null, otpPurpose: null, otpExpiresAt: null } : {}),
-      },
-    });
-    throw new AppError(locked ? "Too many incorrect codes. Request a new code later." : "Invalid or expired code", locked ? 429 : 401);
-  }
+  await assertOtpForUser(user, purpose, code);
 }
 
 const clearOtp = {

@@ -24,6 +24,9 @@ import tibapayIntakeRoutes from "./routes/tibapay-intake.js";
 import tibapayCreditReviewRoutes from "./routes/tibapay-credit-review.js";
 import tibapayLegacyReconciliationRoutes from "./routes/tibapay-legacy-reconciliation.js";
 import tibapayHospitalDestinationRoutes from "./routes/tibapay-hospital-destinations.js";
+import tibapayFacilityRoutes from "./routes/tibapay-facility.js";
+import tibapayFacilityAdminRoutes from "./routes/tibapay-facilities-admin.js";
+import { startTibaPayOutboxWorker } from "./lib/tibapay-outbox.js";
 import partnerOfferGuardRoutes from "./routes/partner-offer-guard.js";
 import messageRoutes from "./routes/messages.js";
 import supportTicketRoutes from "./routes/support-tickets.js";
@@ -146,11 +149,13 @@ app.use("/api", rateLimit({
   max: 120,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => req.path === "/payments/marzpay/webhook",
+  skip: (req) => req.path === "/payments/marzpay/webhook" || req.path.startsWith("/v1/partners/tibapay/"),
 }));
+// TibaPay's server is one caller acting for many patients; it gets its own budget.
+app.use("/api/v1/partners/tibapay", rateLimit({ windowMs: 60 * 1000, max: 1200, standardHeaders: true, legacyHeaders: false }));
 
 const jsonVerify = (req: express.Request, _res: express.Response, buffer: Buffer): void => {
-  if (req.originalUrl.startsWith("/api/payments/marzpay/webhook")) {
+  if (req.originalUrl.startsWith("/api/payments/marzpay/webhook") || req.originalUrl.startsWith("/api/v1/partners/tibapay/facility")) {
     (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.from(buffer);
   }
 };
@@ -213,11 +218,13 @@ app.use("/api", ussdRoutes);
 
 app.use("/api/auth", authPrivacyGuardRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/v1/partners/tibapay/facility", tibapayFacilityRoutes);
 app.use("/api/v1/partners/tibapay", tibapayPartnerRoutes);
 app.use("/api/v1/partners/tibapay", tibapayIntakeRoutes);
 app.use("/api/admin/tibapay/reviews", tibapayCreditReviewRoutes);
 app.use("/api/admin/tibapay/legacy-reconciliation", tibapayLegacyReconciliationRoutes);
 app.use("/api/admin/tibapay/hospital-destinations", tibapayHospitalDestinationRoutes);
+app.use("/api/admin/tibapay/facilities", tibapayFacilityAdminRoutes);
 app.use("/api/network", partnerFinancingRoutes);
 app.use("/api/network", networkFinancialFallbackGuard);
 app.use("/api/network", networkRoutes);
@@ -296,6 +303,7 @@ app.use(errorHandler);
 
 const stopReconciliationSweeper = startReconciliationSweeper();
 const stopOfferExpirySweeper = startOfferExpirySweeper();
+const stopTibaPayOutboxWorker = startTibaPayOutboxWorker();
 const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(JSON.stringify({ event: "server.started", port: PORT, realMoneyEnabled }));
 });
@@ -306,6 +314,7 @@ async function shutdown(signal: string, exitCode = 0) {
   shuttingDown = true;
   stopReconciliationSweeper();
   stopOfferExpirySweeper();
+  stopTibaPayOutboxWorker();
   const forceExit = setTimeout(() => process.exit(exitCode || 1), 10_000);
   forceExit.unref();
   server.close(async () => {

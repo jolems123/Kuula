@@ -21,6 +21,7 @@ const byUuid = new Map<string, Stored>();
 // When set, the next money request is recorded but answered with a 502, simulating a
 // response lost after MarzPay accepted the request.
 let loseNextResponse = false;
+let walletBalance = Number(process.env.FAKE_MARZPAY_BALANCE || 50_000_000);
 
 function money(raw: number) {
   return { formatted: raw.toLocaleString("en-US", { minimumFractionDigits: 2 }), raw, currency: "UGX" };
@@ -96,8 +97,15 @@ const server = http.createServer((req, res) => {
       return;
     }
 
+    // Test-only control: change the wallet balance the fake reports.
+    if (req.method === "POST" && url.pathname === "/__test/balance") {
+      walletBalance = Number(body.amount);
+      send(res, 200, { ok: true, balance: walletBalance });
+      return;
+    }
+
     if (req.method === "GET" && url.pathname === "/api/v1/balance") {
-      const raw = Number(process.env.FAKE_MARZPAY_BALANCE || 50_000_000);
+      const raw = walletBalance;
       send(res, 200, { status: "success", data: { account: { available_balance: money(raw), balance: money(raw) }, metadata: { country_code: "UG", currency: "UGX", sandbox_mode: true } } });
       return;
     }

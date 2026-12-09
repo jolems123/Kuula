@@ -1,4 +1,5 @@
 import { TibaPayCreditReviewPanel } from "../TibaPayCreditReviewPanel";
+import { TibaPayFacilitiesPanel } from "../TibaPayFacilitiesPanel";
 import { useEffect, useState } from "react";
 import { Building2, RefreshCw, ShieldCheck } from "lucide-react";
 import { AdminLayout, AdminCard, AdminPageHeader, StatusBadge } from "../AdminLayout";
@@ -84,6 +85,9 @@ export function AdminPartnerFinancingScreen({ onNavigate }: Props) {
   return <AdminLayout activeScreen="admin-partner-financing" onNavigate={onNavigate} title="Partner Financing">
     <AdminPageHeader title="Partner invoice & payee verification" subtitle="Restricted-purpose credit cannot become an offer until the invoice and an independently verified partner Mobile Money destination are confirmed." action={<button style={{ ...button, background: "white", color: "#334155", border: "1px solid #DCE6E0" }} onClick={() => void load()}><RefreshCw size={14}/> Refresh</button>} />
     {error && <div style={{ background: "#FFF1F1", color: "#991B1B", borderRadius: 10, padding: 12, marginBottom: 14, fontSize: 12 }}>{error}</div>}
+    <AdminCard>
+      {token&&<TibaPayFacilitiesPanel token={token}/>}
+    </AdminCard>
     <AdminCard>
       <h3 style={{marginTop:0}}>TibaPay healthcare review queue</h3>
       <p style={{fontSize:13,color:"#64748B"}}>Review-only requests. Existing Kuula exposure is a submission-time snapshot; historical TibaPay balances are not reconciled. No loan approval or payout is available here.</p>

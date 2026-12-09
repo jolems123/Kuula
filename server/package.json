@@ -23,10 +23,11 @@
     "db:seed:catalog": "tsx src/seed.ts --catalog-only",
     "db:seed:local": "tsx src/seed-local.ts",
     "db:studio": "prisma studio",
-    "test:tibapay": "tsx --test src/lib/tibapay-partner-auth.test.ts src/lib/tibapay-intake.test.ts src/lib/tibapay-credit-review.test.ts src/lib/tibapay-legacy-exposure.test.ts src/lib/tibapay-proposal.test.ts src/lib/tibapay-bill-closure.test.ts src/lib/tibapay-hospital-destination.test.ts src/lib/tibapay-lifecycle.test.ts src/lib/tibapay-sandbox-config.test.ts src/lib/tibapay-sandbox-journal.test.ts src/lib/provider-reconciliation.test.ts",
+    "test:tibapay": "tsx --test src/lib/tibapay-partner-auth.test.ts src/lib/tibapay-intake.test.ts src/lib/tibapay-credit-review.test.ts src/lib/tibapay-legacy-exposure.test.ts src/lib/tibapay-proposal.test.ts src/lib/tibapay-bill-closure.test.ts src/lib/tibapay-hospital-destination.test.ts src/lib/tibapay-lifecycle.test.ts src/lib/tibapay-sandbox-config.test.ts src/lib/tibapay-sandbox-journal.test.ts src/lib/provider-reconciliation.test.ts src/lib/tibapay-facility.test.ts",
     "verify:tibapay": "npm run db:generate && npm run build && npm run test:tibapay",
     "test:tibapay:lifecycle": "tsx --test src/lib/tibapay-lifecycle.test.ts",
-    "test:tibapay:sandbox-db": "tsx --test src/lib/tibapay-sandbox-config.test.ts src/lib/tibapay-sandbox-db.test.ts"
+    "test:tibapay:sandbox-db": "tsx --test src/lib/tibapay-sandbox-config.test.ts src/lib/tibapay-sandbox-db.test.ts",
+    "test:tibapay:e2e": "tsx src/test/tibapay-healthcare-lifecycle.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.600.0",

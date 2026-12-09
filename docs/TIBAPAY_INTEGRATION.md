@@ -52,3 +52,35 @@ The replay audit uses a monotonic pool-level event sequence, recomputes all tran
 The isolated sandbox now commits balanced gross contractual receivable, virtual wallet and deferred finance charge lines atomically with each confirmed payout, collection or collection reversal. Pending dispatch, authorization, cancellation and failed payout produce no financial entries. Replay recalculates the journal and compares exact stored entries. This gross-receivable model is intentionally not a production chart of accounts: deferred charges are not recognized as income, provider fees, impairment, treasury reconciliation and statutory accounting remain outstanding. The existing Kuula settlement ledger uses a different principal/interest allocation policy and must not receive these synthetic postings. Use a fresh dedicated local sandbox database for this schema revision; the harness is not a migration of prior sandbox or production records.
 
 Existing Kuula provider reconciliation now reports ambiguous references, duplicate provider identities, unknown statuses, invalid amounts and missing successful-payment amounts instead of silently matching them. The comparison is read-only and does not settle or retry a transaction. Raw daily completed-amount totals are not matched net cash. Production provider list contract, pagination and cross-day settlement handling still require real sandbox verification.
+
+## Phase 12 — binding healthcare facilities on the production loan engine
+Healthcare financing now runs on Kuula's existing loan, disbursement, repayment and ledger code, not on the synthetic sandbox (which remains a test harness only).
+
+**Flow.** Patient acknowledgement of an approved proposal converts it (state `converted`) into a real `loan_applications` row (`offered`) plus a direct-payee `partner_financing_requests` row whose payee is the verified hospital, in one transaction. The provisional hold is replaced, so the shared exposure guard always sees exactly one open commitment. The agreement terms are the approved proposal unchanged, plus disclosures; they are canonically hashed and immutable (`tibapay_facilities`, DB trigger). The patient signs through TibaPay with a typed name and a Kuula SMS code bound to the exact agreement hash (`loan_acceptance` OTP purpose, shared attempt lockout). Nothing is owed until MarzPay confirms the hospital was paid.
+
+**Treasury.** A finance officer who took no part in the credit decision reserves capital: under one advisory lock (`kuula:treasury`) Kuula checks the approved portfolio cap, re-verifies the hospital destination, plans the payout as `awaiting_release`, and requires the live MarzPay balance minus every committed payout (all products) to cover it including tariff. A different finance officer releases it after re-checking the signed agreement, KYC, destination, legs, per-transaction and daily limits, and live funds. Dispatch happens after commit. Unknown provider outcomes stay pending; capital is released only by cancellation before dispatch or after MarzPay confirms every attempt failed (`cancelUnpaidPayout`). Retries use the existing payouts-needing-attention flow.
+
+**Servicing and accounting.** Settlement and repayments use the existing MarzPay settlement code and journals (principal receivable, interest income, provider fee expense, mobile money clearing, unapplied customer funds, suspense, refunds). Installments fall due 30/60/90 days after confirmed settlement and are derived from Kuula's single repayment row. Repayments from TibaPay are idempotent per key and call the same collection function as the Kuula app (`lib/repayment-collection.ts`).
+
+**Sync.** Every state change writes a versioned snapshot to `tibapay_outbox_events` in the same transaction (append-only by trigger). A worker delivers events in version order to `https://api.tibapayapp.com/api/integrations/kuula/events`, HMAC-signed with a dedicated secret, with exponential backoff to 6 hours. TibaPay can also pull `facility/status`. Facility partner calls require the intake bearer token **and** an HMAC signature with timestamp and single-use nonce (`tibapay_request_nonces`).
+
+**Endpoints.** Partner (signed): `POST /api/v1/partners/tibapay/facility/{agreement,acceptance-code,accept,status,repayments,repayment-status,hospital-settlement}`. Staff: `GET /api/admin/tibapay/facilities`, `/portfolio`, `/:intakeId`, `/outbox`; `POST /:intakeId/{reserve,release,cancel}`, `/outbox/:id/retry`. The Partner Financing admin screen shows the healthcare desk (portfolio, capital, PAR, exceptions, queue, actions, audit history).
+
+### Go-live checklist (all values must come from approved policy; none has a default)
+| Setting | Purpose |
+|---|---|
+| `TIBAPAY_PARTNER_ENABLED`, `TIBAPAY_INTAKE_ENABLED`, `TIBAPAY_REVIEW_ENABLED`, `TIBAPAY_LEGACY_SYNC_ENABLED`, `TIBAPAY_PROPOSAL_ENABLED`, `TIBAPAY_DESTINATION_CHECK_ENABLED`, `TIBAPAY_ORIGINATION_ENABLED` | Feature gates, all `true` |
+| `TIBAPAY_PARTNER_TOKEN`, `TIBAPAY_INTAKE_TOKEN`, `TIBAPAY_REQUEST_SIGNING_SECRET`, `TIBAPAY_EVENTS_SIGNING_SECRET` | Four distinct 32-byte base64url secrets, mirrored in TibaPay |
+| `TIBAPAY_REVIEW_POLICY_VERSION`, `TIBAPAY_REVIEW_ANNUAL_RATE_BPS`, `TIBAPAY_REVIEW_MAX_PRINCIPAL_UGX`, `TIBAPAY_REVIEW_MAX_EXPOSURE_UGX`, `TIBAPAY_REVIEW_MIN_TERM_DAYS` | Approved healthcare credit policy |
+| `TIBAPAY_AGREEMENT_VERSION`, `TIBAPAY_AGREEMENT_APPROVAL_REF` | Legally approved agreement version and its approval record |
+| `TIBAPAY_OFFER_VALIDITY_HOURS`, `TIBAPAY_PORTFOLIO_CAP_UGX` | Offer window and board-approved healthcare capital limit |
+| `TIBAPAY_EVENTS_ENABLED=true`, `TIBAPAY_EVENTS_ORIGIN=https://api.tibapayapp.com` | Event delivery |
+| `TIBAPAY_SETTLEMENT_ENABLED=true` (with `REAL_MONEY_ENABLED=true`) | Hospital payouts; leave `false` until a supervised first payout |
+
+Also required in data: `UG_HEALTH_TIBAPAY` product active with approved min/max amount and term (30-day installments; the seeded 90–365-day term admits only 3 installments), `TIBAPAY_UG` partner active, a `credit_authority_limits` row for the final approver role, staff in `loan_officer`/`credit_manager`/`final_approver`/`finance` roles (two finance officers minimum), and each hospital's MarzPay partner destination profile verified with a daily limit by an officer other than the one who checks it against TibaPay.
+
+### Verification
+`npm --prefix server run verify:tibapay` (unit), `npm --prefix server run test:tibapay:e2e` against a local API started with test configuration, fake MarzPay and an events receiver (22 lifecycle checks including concurrency, replay, cap, liquidity, destination change, failed payout, expiry, revocation), and the cross-system test in the TibaPay repository (`tests/integration/kuula-cross-system.e2e.mjs`).
+
+### Rollback
+All schema changes are additive. Turning `TIBAPAY_ORIGINATION_ENABLED` off stops new offers immediately; `TIBAPAY_SETTLEMENT_ENABLED=false` stops releases. Existing signed facilities keep servicing through the normal repayment and settlement paths. Never delete facility, reservation or outbox rows: they are the audit record.

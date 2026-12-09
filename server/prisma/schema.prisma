@@ -637,6 +637,7 @@ model TibaPayHealthcareIntake {
   review TibaPayCreditReview?
   proposals TibaPayProposal[]
   closures TibaPayBillClosure[]
+  facility TibaPayFacility?
   createdAt   DateTime @default(now()) @map("created_at")
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
   @@index([userId, createdAt])
@@ -728,4 +729,90 @@ model TibaPayHospitalDestination {
  checkedAt DateTime? @map("checked_at")
  evidenceRef String? @map("evidence_ref") @db.VarChar(160)
  @@map("tibapay_hospital_destinations")
+}
+
+/// Binding healthcare facility: a Kuula loan application paid directly to a verified hospital.
+model TibaPayFacility {
+  intakeId         String    @id @map("intake_id") @db.Uuid
+  applicationId    String    @unique @map("application_id") @db.Uuid
+  proposalId       String    @unique @map("proposal_id") @db.Uuid
+  partnerRequestId String    @unique @map("partner_request_id") @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  billRef          String    @unique @map("bill_ref") @db.VarChar(100)
+  hospitalRef      String    @map("hospital_ref") @db.VarChar(100)
+  principal        BigInt
+  total            BigInt
+  agreementVersion String    @map("agreement_version") @db.VarChar(60)
+  agreementHash    String    @map("agreement_hash") @db.Char(64)
+  terms            Json
+  state            String    @default("offered") @db.VarChar(20)
+  offeredBy        String    @map("offered_by") @db.Uuid
+  offeredAt        DateTime  @default(now()) @map("offered_at")
+  offerExpiresAt   DateTime  @map("offer_expires_at")
+  challengeHash    String?   @map("challenge_hash") @db.Char(64)
+  challengeSentAt  DateTime? @map("challenge_sent_at")
+  acceptedAt       DateTime? @map("accepted_at")
+  settledAt        DateTime? @map("settled_at")
+  closedAt         DateTime? @map("closed_at")
+  eventVersion     Int       @default(0) @map("event_version")
+  lastSnapshotHash String?   @map("last_snapshot_hash") @db.Char(64)
+  updatedAt        DateTime  @default(now()) @map("updated_at")
+  intake      TibaPayHealthcareIntake    @relation(fields: [intakeId], references: [id], onDelete: Restrict)
+  reservation TibaPayCapitalReservation?
+  @@index([state, updatedAt])
+  @@index([userId])
+  @@index([hospitalRef, state])
+  @@map("tibapay_facilities")
+}
+
+model TibaPayCapitalReservation {
+  id                String    @id @db.Uuid
+  intakeId          String    @unique @map("intake_id") @db.Uuid
+  amount            BigInt
+  requiredFunds     BigInt    @map("required_funds")
+  state             String    @default("reserved") @db.VarChar(20)
+  liquiditySnapshot Json      @map("liquidity_snapshot")
+  reservedBy        String    @map("reserved_by") @db.Uuid
+  reservedAt        DateTime  @default(now()) @map("reserved_at")
+  consumedAt        DateTime? @map("consumed_at")
+  releasedBy        String?   @map("released_by") @db.Uuid
+  releasedAt        DateTime? @map("released_at")
+  releaseReason     String?   @map("release_reason")
+  batchId           String?   @unique @map("batch_id") @db.Uuid
+  facility TibaPayFacility @relation(fields: [intakeId], references: [intakeId], onDelete: Restrict)
+  @@index([state])
+  @@map("tibapay_capital_reservations")
+}
+
+model TibaPayOutboxEvent {
+  id               String    @id @db.Uuid
+  sequence         BigInt    @unique @default(autoincrement())
+  aggregateId      String    @map("aggregate_id") @db.Uuid
+  aggregateVersion Int       @map("aggregate_version")
+  eventType        String    @map("event_type") @db.VarChar(60)
+  payload          Json
+  createdAt        DateTime  @default(now()) @map("created_at")
+  attempts         Int       @default(0)
+  nextAttemptAt    DateTime  @default(now()) @map("next_attempt_at")
+  deliveredAt      DateTime? @map("delivered_at")
+  lastError        String?   @map("last_error") @db.VarChar(300)
+  @@unique([aggregateId, aggregateVersion])
+  @@map("tibapay_outbox_events")
+}
+
+model TibaPayRequestNonce {
+  nonce  String   @id @db.VarChar(64)
+  seenAt DateTime @default(now()) @map("seen_at")
+  @@index([seenAt])
+  @@map("tibapay_request_nonces")
+}
+
+model TibaPayRepaymentRequest {
+  idempotencyKey String   @id @map("idempotency_key") @db.VarChar(80)
+  intakeId       String   @map("intake_id") @db.Uuid
+  amount         BigInt
+  reference      String   @unique @db.VarChar(100)
+  createdAt      DateTime @default(now()) @map("created_at")
+  @@index([intakeId, createdAt])
+  @@map("tibapay_repayment_requests")
 }
