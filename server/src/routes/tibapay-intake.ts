@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import prisma from "../lib/prisma.js";
 import { authenticateToken, hasPermission, requireRoles, requirePermissions } from "../middleware/auth.js";
 import { AppError } from "../middleware/error-handler.js";
+import { parseLegacySnapshot } from "../lib/tibapay-legacy-exposure.js";
 import { partnerTokenMatches } from "../lib/tibapay-partner-auth.js";
 import { CONSENT_TEXT, CONSENT_VERSION, OPEN_LOAN_STATES, digest, makeConsentCode, normalizePartnerPhone, opaqueReference, parseIntake } from "../lib/tibapay-intake.js";
 
@@ -42,7 +43,7 @@ router.post("/customer/consent",enabled,authenticateToken,requireRoles("customer
   await prisma.$transaction(async tx=>{
     await lockUser(tx,userId); await verified(tx,userId);
     const existing=await tx.tibaPayBorrowerLink.findUnique({where:{userId}});
-    if(existing && (!existing.revokedAt || existing.partnerRef!==ref)) throw new AppError("Existing account link requires review",409);
+    if(existing && (existing.partnerRef!==ref || (!existing.revokedAt && existing.consentVersion===CONSENT_VERSION))) throw new AppError("Existing account link requires review",409);
     const data={partnerRef:ref,tokenHash:digest(code),version:CONSENT_VERSION,issuedAt:now,expiresAt,consumedAt:null};
     await tx.tibaPayLinkConsent.upsert({where:{userId},create:{userId,...data},update:data});
     await audit(tx,userId,"tibapay.consent_granted",userId);
@@ -57,6 +58,7 @@ router.post("/customer/revoke",authenticateToken,requireRoles("customer"),async(
     await tx.tibaPayLinkConsent.deleteMany({where:{userId}});
     await tx.tibaPayBorrowerLink.updateMany({where:{userId,revokedAt:null},data:{revokedAt:new Date()}});
     await tx.tibaPayHealthcareIntake.updateMany({where:{userId,status:"review_required"},data:{status:"withdrawn"}});
+    await tx.tibaPayLegacyExposure.updateMany({where:{userId},data:{verifiedAt:null,verifiedBy:null,verificationRef:null}});
     await audit(tx,userId,"tibapay.consent_revoked",userId);
   });
   res.json({revoked:true});
@@ -97,7 +99,7 @@ router.post("/applications",enabled,partner,async(req,res)=>{
       if(!initial) throw new AppError("Verified account link required",403);
       await lockUser(tx,initial.userId);
       const link=await tx.tibaPayBorrowerLink.findUnique({where:{partnerRef:input.partnerRef}});
-      if(!link || link.revokedAt) throw new AppError("Verified account link required",403);
+      if(!link || link.revokedAt || link.consentVersion!==CONSENT_VERSION) throw new AppError("Verified account link required",403);
       const user=await verified(tx,link.userId);
       if(normalizePartnerPhone(user.phone)!==phone) throw new AppError("Verified account mismatch",403);
       const existing=await tx.tibaPayHealthcareIntake.findUnique({where:{billRef:input.billRef}});
@@ -115,6 +117,28 @@ router.post("/applications",enabled,partner,async(req,res)=>{
     });
     res.status(result.duplicate?200:201).json({id:result.row.id,status:result.row.status,amount:Number(result.row.amount),duplicate:result.duplicate,approved:false,settlementEnabled:false});
   } catch(err) { if((err as {code?:string}).code==="P2002") throw new AppError("Bill reference already used; retry identical request",409); throw err; }
+});
+router.post("/legacy-exposure",enabled,partner,async(req,res)=>{
+  if(process.env.TIBAPAY_LEGACY_SYNC_ENABLED!=="true")throw new AppError("Legacy synchronization unavailable",404);
+  const ref=opaqueReference(req.body?.partnerRef),phone=normalizePartnerPhone(req.body?.phone),snapshot=parseLegacySnapshot(req.body?.snapshot);
+  const initial=await prisma.tibaPayBorrowerLink.findUnique({where:{partnerRef:ref}});
+  if(!initial)throw new AppError("Current verified account link required",403);
+  await prisma.$transaction(async tx=>{
+    await lockUser(tx,initial.userId);
+    const link=await tx.tibaPayBorrowerLink.findUnique({where:{partnerRef:ref}});
+    if(!link||link.revokedAt||link.consentVersion!==CONSENT_VERSION)throw new AppError("Current verified account link required",403);
+    const user=await verified(tx,link.userId);
+    if(normalizePartnerPhone(user.phone)!==phone)throw new AppError("Verified account mismatch",403);
+    const previous=await tx.tibaPayLegacyExposure.findUnique({where:{userId:user.id}});
+    const observedAt=new Date(snapshot.observedAt);
+    if(previous&&observedAt<previous.observedAt)throw new AppError("Older legacy snapshot rejected",409);
+    if(previous&&observedAt.getTime()===previous.observedAt.getTime()&&previous.snapshotHash!==snapshot.snapshotHash)throw new AppError("Conflicting legacy snapshot",409);
+    const data={snapshotHash:snapshot.snapshotHash,observedAt,receivedAt:new Date(),payload:snapshot};
+    const changed=previous?.snapshotHash!==snapshot.snapshotHash;
+    await tx.tibaPayLegacyExposure.upsert({where:{userId:user.id},create:{userId:user.id,...data},update:{...data,...(changed?{verifiedAt:null,verifiedBy:null,verificationRef:null}:{})}});
+    await tx.auditEvent.create({data:{subjectUserId:user.id,action:"tibapay.legacy_snapshot_received",resourceType:"tibapay_legacy_exposure",resourceId:user.id,metadata:{snapshotHash:snapshot.snapshotHash,...snapshot.totals}}});
+  });
+  res.json({received:true,snapshotHash:snapshot.snapshotHash,financialApproval:false});
 });
 router.post("/applications/status",enabled,partner,async(req,res)=>{
   const ref=opaqueReference(req.body?.partnerRef),phone=normalizePartnerPhone(req.body?.phone),billRef=opaqueReference(req.body?.billRef);

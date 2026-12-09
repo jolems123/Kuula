@@ -4,7 +4,8 @@ import prisma from "../lib/prisma.js";
 import { authenticateToken, hasPermission, requirePermissions } from "../middleware/auth.js";
 import { AppError } from "../middleware/error-handler.js";
 import { roleFitsLevel } from "../lib/credit-roles.js";
-import { OPEN_LOAN_STATES } from "../lib/tibapay-intake.js";
+import { freshVerifiedLegacy } from "../lib/tibapay-legacy-exposure.js";
+import { OPEN_LOAN_STATES, CONSENT_VERSION } from "../lib/tibapay-intake.js";
 import { calculateReview, parseEvidence, reviewPolicy } from "../lib/tibapay-credit-review.js";
 const router=Router();
 router.use(authenticateToken,requirePermissions("loan.review"));
@@ -22,20 +23,27 @@ async function caseLocked(tx:Prisma.TransactionClient,id:string){
  const row=await tx.tibaPayHealthcareIntake.findUnique({where:{id},include:{review:true,user:{select:{phoneVerified:true,kycVerified:true,deletedAt:true}}}});
  const link=await tx.tibaPayBorrowerLink.findUnique({where:{userId:initial.userId}});
  const kyc=await tx.kycSubmission.findFirst({where:{userId:initial.userId},orderBy:{version:"desc"},select:{status:true}});
- if(!row||row.status!=="review_required"||!link||link.revokedAt||row.user.deletedAt||!row.user.phoneVerified||!row.user.kycVerified||kyc?.status!=="verified")throw new AppError("Current verified consent and identity required",409);
+ if(!row||row.status!=="review_required"||!link||link.revokedAt||link.consentVersion!==CONSENT_VERSION||row.user.deletedAt||!row.user.phoneVerified||!row.user.kycVerified||kyc?.status!=="verified")throw new AppError("Current verified consent and identity required",409);
  return row;
 }
 async function audit(tx:Prisma.TransactionClient,actorId:string,userId:string,id:string,action:string,rationale:string){
  await tx.auditEvent.create({data:{actorId,subjectUserId:userId,resourceType:"tibapay_intake",resourceId:id,action,metadata:{rationale}}});
 }
 async function assessment(tx:Prisma.TransactionClient,row:{id:string;userId:string;amount:bigint;installments:number},evidence:ReturnType<typeof parseEvidence>){
- const [loans,repayments,pending]=await Promise.all([
+ const [loans,repayments,pending,legacy]=await Promise.all([
  tx.loanApplication.aggregate({where:{applicantId:row.userId,status:{in:OPEN_LOAN_STATES}},_sum:{amount:true}}),
  // Conservative: all unpaid scheduled amounts, not assumed monthly amortization.
  tx.repayment.findMany({where:{userId:row.userId,status:{notIn:["paid","completed","cancelled"]}},select:{total:true,amountPaid:true}}),
- tx.tibaPayHealthcareIntake.aggregate({where:{userId:row.userId,id:{not:row.id},status:"review_required"},_sum:{amount:true}})]);
+ tx.tibaPayHealthcareIntake.aggregate({where:{userId:row.userId,id:{not:row.id},status:"review_required"},_sum:{amount:true}}),
+ tx.tibaPayLegacyExposure.findUnique({where:{userId:row.userId}})]);
  const scheduledKuulaDebt=repayments.reduce((sum,r)=>sum+Math.max(0,Number(r.total-r.amountPaid)),0);
- return calculateReview({principal:Number(row.amount),installments:row.installments,openKuulaPrincipal:Number(loans._sum.amount??0n),scheduledKuulaDebt,pendingHealthcarePrincipal:Number(pending._sum.amount??0n),evidence,policy:reviewPolicy()});
+ const verifiedLegacy=freshVerifiedLegacy(legacy);
+ // Treat all verified outstanding legacy debt as due in the affordability period,
+ // and never reduce a previously attested obligation based on the snapshot.
+ const conservativeEvidence=verifiedLegacy?{...evidence,legacyTibaPayPrincipal:Math.max(evidence.legacyTibaPayPrincipal,verifiedLegacy.totals.exposurePrincipal),legacyTibaPayMonthlyDebt:Math.max(evidence.legacyTibaPayMonthlyDebt,verifiedLegacy.totals.outstanding)}:evidence;
+ const computed=calculateReview({principal:Number(row.amount),installments:row.installments,openKuulaPrincipal:Number(loans._sum.amount??0n),scheduledKuulaDebt,pendingHealthcarePrincipal:Number(pending._sum.amount??0n),evidence:conservativeEvidence,policy:reviewPolicy()});
+ return {...computed,legacySnapshotVerified:Boolean(verifiedLegacy),legacySnapshotHash:verifiedLegacy?.snapshotHash??null};
+
 }
 router.get("/staff/options",requirePermissions("admin.manage"),async(_req,res)=>{
  const staff=await prisma.user.findMany({where:{deletedAt:null,phoneVerified:true,role:{in:["loan_officer","officer","credit_manager","manager","final_approver","administrator","super_admin","admin"]}},select:{id:true,fullName:true,role:true},orderBy:{fullName:"asc"},take:250});
@@ -92,7 +100,7 @@ router.post("/:id/decision",async(req,res)=>{
   if(actor===review.officerId||actor===review.managerId)throw new AppError("Independent reviewer required",403);
   const evidence=parseEvidence(review.evidence as Record<string,unknown>);
   const computed=await assessment(tx,row,evidence);
-  if(action==="recommend"&&level===3&&(!review.assessment || ["policyVersion","annualNominalRateBps","principal","total","existingMonthlyDebt","affordableMonthly","combinedPrincipal"].some(key=>(computed as Record<string,unknown>)[key]!==(review.assessment as Record<string,unknown>)[key])))throw new AppError("Assessment changed; return for renewed review",409);
+  if(action==="recommend"&&level===3&&(!review.assessment || ["policyVersion","annualNominalRateBps","principal","total","existingMonthlyDebt","affordableMonthly","combinedPrincipal","legacySnapshotHash","legacySnapshotVerified"].some(key=>(computed as Record<string,unknown>)[key]!==(review.assessment as Record<string,unknown>)[key])))throw new AppError("Assessment changed; return for renewed review",409);
   if(action==="recommend"&&!computed.conditionallyEligible)throw new AppError("Affordability or policy conditions not met",409);
   const stage=action==="return"?"officer_review":action==="decline"?"not_recommended":level===2?"final_review":"conditional_recommendation";
   const updated=await tx.tibaPayCreditReview.update({where:{intakeId:id},data:{stage,assessment:computed,managerId:action==="return"?null:level===2?actor:review.managerId,finalApproverId:action==="return"?null:level===3?actor:null,decidedAt:new Date()}});

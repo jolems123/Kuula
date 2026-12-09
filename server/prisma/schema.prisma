@@ -53,6 +53,7 @@ model User {
   // Allowlisted partner that sent the customer to Kuula at sign-up (e.g. "tendlo"). Never personal data.
   referralSource  String?   @map("referral_source")
 
+  tibaLegacyExposure       TibaPayLegacyExposure?
   tibaConsent              TibaPayLinkConsent?
   tibaLink                 TibaPayBorrowerLink?
   tibaIntakes              TibaPayHealthcareIntake[]
@@ -658,4 +659,18 @@ model TibaPayCreditReview {
   intake TibaPayHealthcareIntake @relation(fields: [intakeId], references: [id], onDelete: Restrict)
   @@index([stage, updatedAt])
   @@map("tibapay_credit_reviews")
+}
+
+model TibaPayLegacyExposure {
+  userId String @id @map("user_id") @db.Uuid
+  snapshotHash String @map("snapshot_hash") @db.Char(64)
+  observedAt DateTime @map("observed_at")
+  receivedAt DateTime @default(now()) @map("received_at")
+  payload Json
+  verifiedBy String? @map("verified_by") @db.Uuid
+  verifiedAt DateTime? @map("verified_at")
+  verificationRef String? @map("verification_ref") @db.VarChar(160)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@index([verifiedAt])
+  @@map("tibapay_legacy_exposures")
 }

@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { AppError } from "../middleware/error-handler.js";
 
-export const CONSENT_VERSION = "tibapay-intake-v1";
-export const CONSENT_TEXT = "I authorize Kuula and TibaPay to link my verified accounts and share the minimum identity and hospital bill information required to review healthcare financing. This is not a loan offer or payment authorization.";
+export const CONSENT_VERSION = "tibapay-intake-v2";
+export const CONSENT_TEXT = "I authorize Kuula and TibaPay to link my verified accounts and share the minimum identity, hospital bill, legacy loan balances and settlement exception information required to review healthcare financing. This is not a loan offer or payment authorization.";
 export const OPEN_LOAN_STATES = ["pending", "resubmitted", "offered", "approved", "disbursing", "active", "overdue", "defaulted"];
 export function digest(value: string) { return createHash("sha256").update(value).digest("hex"); }
 export function makeConsentCode() { return randomBytes(32).toString("base64url"); }
