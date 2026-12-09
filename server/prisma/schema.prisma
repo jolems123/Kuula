@@ -711,3 +711,19 @@ model TibaPayBillClosure {
  closedAt DateTime @default(now()) @map("closed_at")
  @@map("tibapay_bill_closures")
 }
+
+model TibaPayHospitalDestination {
+ hospitalRef String @id @map("hospital_ref") @db.VarChar(100)
+ sourceHash String @map("source_hash") @db.Char(64)
+ accountHash String? @map("account_hash") @db.Char(64)
+ network String? @db.VarChar(10)
+ maskedAccount String? @map("masked_account") @db.VarChar(20)
+ sourceVerifiedAt DateTime? @map("source_verified_at")
+ observedAt DateTime @map("observed_at")
+ profileId String? @map("profile_id") @db.Uuid
+ profileVerifiedBy String? @map("profile_verified_by") @db.Uuid
+ checkedBy String? @map("checked_by") @db.Uuid
+ checkedAt DateTime? @map("checked_at")
+ evidenceRef String? @map("evidence_ref") @db.VarChar(160)
+ @@map("tibapay_hospital_destinations")
+}

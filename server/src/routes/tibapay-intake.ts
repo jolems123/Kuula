@@ -6,6 +6,7 @@ import { AppError } from "../middleware/error-handler.js";
 import { freshVerifiedLegacy, parseLegacySnapshot } from "../lib/tibapay-legacy-exposure.js";
 import { hashTerms, proposalEnabled, proposalState, publicProposal } from "../lib/tibapay-proposal.js";
 import {lockPartnerBill,matchesClosure,parseBillClosure} from "../lib/tibapay-bill-closure.js";
+import {parseHospitalDestination} from "../lib/tibapay-hospital-destination.js";
 import { partnerTokenMatches } from "../lib/tibapay-partner-auth.js";
 import { CONSENT_TEXT, CONSENT_VERSION, OPEN_LOAN_STATES, digest, makeConsentCode, normalizePartnerPhone, opaqueReference, parseIntake } from "../lib/tibapay-intake.js";
 
@@ -189,6 +190,20 @@ router.post("/applications/proposal-response",enabled,partner,async(req,res)=>{
    return updated;
  });
  res.json({proposal:publicProposal(result)});
+});
+router.post("/hospital/destination-snapshot",enabled,partner,async(req,res)=>{
+ if(process.env.TIBAPAY_DESTINATION_CHECK_ENABLED!=="true")throw new AppError("Hospital destination check unavailable",404);
+ const input=parseHospitalDestination(req.body||{});
+ await prisma.$transaction(async tx=>{
+  await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${"tibapay:destination:"+input.hospitalRef},0))::text`);
+  const previous=await tx.tibaPayHospitalDestination.findUnique({where:{hospitalRef:input.hospitalRef}});
+  if(previous&&input.observedAt<previous.observedAt)throw new AppError("Older destination snapshot rejected",409);
+  if(previous&&input.observedAt.getTime()===previous.observedAt.getTime()&&input.sourceHash!==previous.sourceHash)throw new AppError("Conflicting destination snapshot",409);
+  const unchanged=previous&&previous.sourceHash===input.sourceHash&&previous.accountHash===input.accountHash&&previous.network===input.network&&previous.sourceVerifiedAt?.getTime()===input.sourceVerifiedAt?.getTime();
+  await tx.tibaPayHospitalDestination.upsert({where:{hospitalRef:input.hospitalRef},create:input,update:{...input,...(unchanged?{}:{profileId:null,profileVerifiedBy:null,checkedBy:null,checkedAt:null,evidenceRef:null})}});
+  await tx.auditEvent.create({data:{action:"tibapay.hospital_destination_received",resourceType:"tibapay_hospital_destination",resourceId:input.hospitalRef,metadata:{sourceHash:input.sourceHash,verified:!!input.accountHash}}});
+ });
+ res.json({received:true,hospitalRef:input.hospitalRef,sourceHash:input.sourceHash,settlementEnabled:false});
 });
 router.post("/hospital/close-bill",enabled,partner,async(req,res)=>{
  if(process.env.TIBAPAY_BILL_CLOSURE_ENABLED!=="true")throw new AppError("Bill closure unavailable",404);
