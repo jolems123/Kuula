@@ -6,6 +6,8 @@ import { providerLimit, splitDisbursementAmount, type DisbursementNetwork } from
 import { normalizeUgandaMobileMoneyPhone } from "./marzpay.js";
 import { destinationAccountHash } from "./tibapay-hospital-destination.js";
 import { readAgreementTerms } from "./tibapay-facility.js";
+import { allocateRecourse } from "./tibapay-hospital-terms.js";
+import { outstandingRecourse } from "./tibapay-hospital-ops.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -90,15 +92,24 @@ async function committedToDestinationToday(tx: Tx, reference: string, network: s
 /**
  * Plans the hospital payout inside the reservation transaction. The batch is parked as
  * `awaiting_release`; nothing is sent until an independent finance officer releases it.
+ *
+ * The borrower's principal is the full bill. The hospital receives the bill less its
+ * signed discount and less any accepted recourse being recovered; both ride on the first
+ * leg so they are recognised exactly when real money first reaches the hospital.
  */
 export async function planHospitalPayout(tx: Tx, input: {
-  applicationId: string; userId: string; loanId: string; amount: number; profile: Profile; maxPerTransaction: number;
-}): Promise<{ batchId: string; legs: number[]; requiredFunds: number }> {
+  applicationId: string; userId: string; loanId: string; amount: number; discount: number; hospitalRef: string; profile: Profile; maxPerTransaction: number;
+}): Promise<{ batchId: string; legs: number[]; requiredFunds: number; discount: number; recourseOffset: number }> {
   const existing = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT id FROM disbursement_batches WHERE application_id=${input.applicationId}::uuid LIMIT 1`);
   if (existing[0]) throw new AppError("A payout already exists for this healthcare loan", 409);
+  if (!Number.isSafeInteger(input.discount) || input.discount < 0 || input.discount >= input.amount) throw new AppError("Hospital discount is invalid for this bill", 409);
   const limit = await providerLimit({ marketCode: "UG", provider: "marzpay", network: input.profile.network, beneficiaryType: "partner", beneficiaryReference: input.profile.beneficiary_reference });
   const maxSingle = Math.min(Number(limit.max_single_amount), input.maxPerTransaction);
-  const legs = splitDisbursementAmount(input.amount, maxSingle, Number(limit.min_amount));
+  const minAmount = Number(limit.min_amount);
+  const beforeOffset = input.amount - input.discount;
+  const recourse = allocateRecourse(await outstandingRecourse(tx, input.hospitalRef), beforeOffset, minAmount);
+  const cash = beforeOffset - recourse.offset;
+  const legs = splitDisbursementAmount(cash, maxSingle, minAmount);
   const daily = [limit.max_daily_amount, input.profile.max_daily_amount].filter((value): value is bigint => value !== null).map(Number);
   if (daily.length) {
     const already = await committedToDestinationToday(tx, input.profile.beneficiary_reference, input.profile.network, input.applicationId);
@@ -109,13 +120,21 @@ export async function planHospitalPayout(tx: Tx, input: {
     INSERT INTO disbursement_batches (id, application_id, user_id, loan_id, beneficiary_type, beneficiary_reference,
       market_code, provider, network, currency, approved_amount, total_planned, status)
     VALUES (${batchId}::uuid, ${input.applicationId}::uuid, ${input.userId}::uuid, ${input.loanId}, 'partner', ${input.profile.beneficiary_reference},
-      'UG', 'marzpay', ${input.profile.network}, 'UGX', ${BigInt(input.amount)}, ${BigInt(input.amount)}, 'awaiting_release')`);
+      'UG', 'marzpay', ${input.profile.network}, 'UGX', ${BigInt(input.amount)}, ${BigInt(cash)}, 'awaiting_release')`);
+  let firstLegId = "";
   for (let index = 0; index < legs.length; index += 1) {
+    const legId = randomUUID();
+    if (index === 0) firstLegId = legId;
     await tx.$executeRaw(Prisma.sql`
-      INSERT INTO disbursement_legs (id, batch_id, sequence, amount, status)
-      VALUES (${randomUUID()}::uuid, ${batchId}::uuid, ${index + 1}, ${BigInt(legs[index])}, 'planned')`);
+      INSERT INTO disbursement_legs (id, batch_id, sequence, amount, merchant_discount, recourse_offset, status)
+      VALUES (${legId}::uuid, ${batchId}::uuid, ${index + 1}, ${BigInt(legs[index])}, ${BigInt(index === 0 ? input.discount : 0)}, ${BigInt(index === 0 ? recourse.offset : 0)}, 'planned')`);
   }
-  return { batchId, legs, requiredFunds: requiredFundsFor(legs) };
+  for (const allocation of recourse.allocations) {
+    await tx.$executeRaw(Prisma.sql`
+      INSERT INTO tibapay_recourse_offsets (id, claim_id, batch_id, leg_id, amount, state)
+      VALUES (${randomUUID()}::uuid, ${allocation.claimId}::uuid, ${batchId}::uuid, ${firstLegId}::uuid, ${BigInt(allocation.amount)}, 'planned')`);
+  }
+  return { batchId, legs, requiredFunds: requiredFundsFor(legs), discount: input.discount, recourseOffset: recourse.offset };
 }
 
 /** Staff whose work on this healthcare loan disqualifies them from moving its money. */

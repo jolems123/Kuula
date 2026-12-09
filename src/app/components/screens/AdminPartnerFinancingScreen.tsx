@@ -1,5 +1,6 @@
 import { TibaPayCreditReviewPanel } from "../TibaPayCreditReviewPanel";
 import { TibaPayFacilitiesPanel } from "../TibaPayFacilitiesPanel";
+import { TibaPayHospitalTermsPanel } from "../TibaPayHospitalTermsPanel";
 import { useEffect, useState } from "react";
 import { Building2, RefreshCw, ShieldCheck } from "lucide-react";
 import { AdminLayout, AdminCard, AdminPageHeader, StatusBadge } from "../AdminLayout";
@@ -87,6 +88,9 @@ export function AdminPartnerFinancingScreen({ onNavigate }: Props) {
     {error && <div style={{ background: "#FFF1F1", color: "#991B1B", borderRadius: 10, padding: 12, marginBottom: 14, fontSize: 12 }}>{error}</div>}
     <AdminCard>
       {token&&<TibaPayFacilitiesPanel token={token}/>}
+    </AdminCard>
+    <AdminCard>
+      {token&&<TibaPayHospitalTermsPanel token={token}/>}
     </AdminCard>
     <AdminCard>
       <h3 style={{marginTop:0}}>TibaPay healthcare review queue</h3>

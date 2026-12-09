@@ -351,6 +351,8 @@ model Transaction {
   providerCurrency      String?   @map("provider_currency")
   providerFee           BigInt?   @map("provider_fee")
   customerFee           BigInt    @default(0) @map("customer_fee")
+  merchantDiscount      BigInt    @default(0) @map("merchant_discount")
+  recourseOffset        BigInt    @default(0) @map("recourse_offset")
   transactionId         String?   @map("transaction_id")
   reconciliationStatus  String    @default("unreconciled") @map("reconciliation_status")
   reconciledAt          DateTime? @map("reconciled_at")
@@ -756,6 +758,8 @@ model TibaPayFacility {
   closedAt         DateTime? @map("closed_at")
   eventVersion     Int       @default(0) @map("event_version")
   lastSnapshotHash String?   @map("last_snapshot_hash") @db.Char(64)
+  hospitalTermsId  String?   @map("hospital_terms_id") @db.Uuid
+  discountAmount   BigInt    @default(0) @map("discount_amount")
   updatedAt        DateTime  @default(now()) @map("updated_at")
   intake      TibaPayHealthcareIntake    @relation(fields: [intakeId], references: [id], onDelete: Restrict)
   reservation TibaPayCapitalReservation?
@@ -815,4 +819,63 @@ model TibaPayRepaymentRequest {
   createdAt      DateTime @default(now()) @map("created_at")
   @@index([intakeId, createdAt])
   @@map("tibapay_repayment_requests")
+}
+
+/// Hospital commercial terms signed by the hospital in TibaPay: discount and limited recourse.
+model TibaPayHospitalTerms {
+  id           String    @id @db.Uuid
+  hospitalRef  String    @map("hospital_ref") @db.VarChar(100)
+  version      Int
+  discountBps  Int       @map("discount_bps")
+  recourseDays Int       @map("recourse_days")
+  approvalRef  String    @map("approval_ref") @db.VarChar(120)
+  terms        Json
+  termsHash    String    @map("terms_hash") @db.Char(64)
+  state        String    @default("proposed") @db.VarChar(20)
+  proposedBy   String    @map("proposed_by") @db.Uuid
+  proposedAt   DateTime  @default(now()) @map("proposed_at")
+  acceptedAt   DateTime? @map("accepted_at")
+  signerRef    String?   @map("signer_ref") @db.VarChar(100)
+  signerName   String?   @map("signer_name") @db.VarChar(160)
+  @@unique([hospitalRef, version])
+  @@map("tibapay_hospital_terms")
+}
+
+model TibaPayRecourseClaim {
+  id                   String    @id @db.Uuid
+  intakeId             String    @map("intake_id") @db.Uuid
+  hospitalRef          String    @map("hospital_ref") @db.VarChar(100)
+  termsId              String    @map("terms_id") @db.Uuid
+  reason               String    @db.VarChar(30)
+  amount               BigInt
+  recoveredAmount      BigInt    @default(0) @map("recovered_amount")
+  evidenceRef          String    @map("evidence_ref") @db.VarChar(160)
+  rationale            String
+  state                String    @default("open") @db.VarChar(20)
+  openedBy             String    @map("opened_by") @db.Uuid
+  openedAt             DateTime  @default(now()) @map("opened_at")
+  respondedAt          DateTime? @map("responded_at")
+  responderRef         String?   @map("responder_ref") @db.VarChar(100)
+  responderName        String?   @map("responder_name") @db.VarChar(160)
+  responseNote         String?   @map("response_note")
+  resolvedBy           String?   @map("resolved_by") @db.Uuid
+  resolvedAt           DateTime? @map("resolved_at")
+  resolutionNote       String?   @map("resolution_note")
+  accrualTransactionId String?   @unique @map("accrual_transaction_id") @db.Uuid
+  @@index([hospitalRef, state])
+  @@map("tibapay_recourse_claims")
+}
+
+model TibaPayRecourseOffset {
+  id        String    @id @db.Uuid
+  claimId   String    @map("claim_id") @db.Uuid
+  batchId   String    @map("batch_id") @db.Uuid
+  legId     String    @map("leg_id") @db.Uuid
+  amount    BigInt
+  state     String    @default("planned") @db.VarChar(20)
+  createdAt DateTime  @default(now()) @map("created_at")
+  settledAt DateTime? @map("settled_at")
+  @@index([claimId, state])
+  @@index([legId, state])
+  @@map("tibapay_recourse_offsets")
 }

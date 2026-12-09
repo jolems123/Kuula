@@ -84,3 +84,14 @@ Also required in data: `UG_HEALTH_TIBAPAY` product active with approved min/max 
 
 ### Rollback
 All schema changes are additive. Turning `TIBAPAY_ORIGINATION_ENABLED` off stops new offers immediately; `TIBAPAY_SETTLEMENT_ENABLED=false` stops releases. Existing signed facilities keep servicing through the normal repayment and settlement paths. Never delete facility, reservation or outbox rows: they are the audit record.
+
+## Phase 13 — hospital partner terms: discount and limited recourse
+Kuula staff with `admin.manage` propose terms per hospital (discount in basis points, 0–20%; recourse window 1–180 days; the commercial approval reference). The hospital administrator signs them in TibaPay with registered name, PIN and explicit consent; Kuula stores the signed, hashed version (`tibapay_hospital_terms`, immutable by trigger, one accepted and one proposed per hospital). New terms apply only to bills offered after signature.
+
+**Discount.** Fixed on the facility at offer time (`discount_amount`). The borrower's agreement and debt are unchanged: the borrower owes the bill plus interest. Kuula pays the hospital the bill less the discount; the payout's first leg carries `merchant_discount`, and the journal credits `HOSPITAL_DISCOUNT_INCOME` when the provider confirms that leg. The partial-payout trigger now counts discount and netted recourse as settled bill value, so the repayment record always equals the agreed total.
+
+**Recourse.** Finance (`reconciliation.manage`) opens a claim within the window for a fraudulent, inflated, duplicate or undelivered bill, capped at what the hospital received. The hospital accepts or disputes in TibaPay. A disputed claim is upheld only by someone other than its opener (`loan.approve` or `admin.manage`; DB check). Acceptance or upholding posts a non-cash `hospital_recourse_accrual` transaction (debit `HOSPITAL_RECOURSE_RECEIVABLE`, credit `RECOURSE_RECOVERY_SUSPENSE`). The receivable is recovered by netting it from the hospital's next payouts, oldest claim first, always leaving at least the provider minimum to send; recovery is recognised only when that payout settles, and a cancelled payout releases what it had earmarked.
+
+**Finance decisions still required.** Whether discount income is recognised at settlement (as built) or deferred over the loan; and how `RECOURSE_RECOVERY_SUSPENSE` is cleared against the borrower's balance when a bill was fraudulent or the service was not delivered (the borrower's loan is not changed automatically).
+
+**Settings.** `TIBAPAY_HOSPITAL_TERMS_ENABLED=true` enables terms, signature and recourse. `TIBAPAY_HOSPITAL_TERMS_REQUIRED=true` additionally blocks offers for hospitals without signed terms.

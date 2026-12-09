@@ -15,6 +15,7 @@ import {
   planHospitalPayout, requiredFundsFor, verifiedHospitalDestination,
 } from "../lib/tibapay-treasury.js";
 import { emitFacilityEvent, facilitySnapshot } from "../lib/tibapay-outbox.js";
+import { releaseOffsetsForBatch } from "../lib/tibapay-hospital-ops.js";
 
 type Tx = Prisma.TransactionClient;
 const router = Router();
@@ -175,7 +176,7 @@ router.post("/:intakeId/reserve", requirePermissions("disbursement.release"), as
     if (exposure + Number(facility.principal) > config.portfolioCap) throw new AppError("The approved healthcare portfolio limit is fully committed", 409);
     const committed = await committedOutflows(tx);
     const profile = await verifiedHospitalDestination(tx, agreedDestination(facility.hospitalRef, facility.terms));
-    const plan = await planHospitalPayout(tx, { applicationId: application.id, userId: facility.userId, loanId: application.loanId, amount: Number(facility.principal), profile, maxPerTransaction: config.policy.maxPrincipal });
+    const plan = await planHospitalPayout(tx, { applicationId: application.id, userId: facility.userId, loanId: application.loanId, amount: Number(facility.principal), discount: Number(facility.discountAmount), hospitalRef: facility.hospitalRef, profile, maxPerTransaction: config.policy.maxPrincipal });
     const free = balance - committed.committed;
     if (free < plan.requiredFunds) {
       throw new AppError(`Insufficient verified capital: UGX ${Math.max(0, free).toLocaleString()} free after committed payouts, UGX ${plan.requiredFunds.toLocaleString()} required including provider charges`, 409);
@@ -185,9 +186,9 @@ router.post("/:intakeId/reserve", requirePermissions("disbursement.release"), as
     await tx.tibaPayFacility.update({ where: { intakeId }, data: { state: "reserved" } });
     await tx.loanApplication.update({ where: { id: application.id }, data: { status: "disbursing" } });
     await tx.partnerFinancingRequest.update({ where: { id: facility.partnerRequestId }, data: { status: "disbursing" } });
-    await tx.auditEvent.create({ data: { actorId: actor, subjectUserId: facility.userId, action: "tibapay.capital_reserved", resourceType: "tibapay_intake", resourceId: intakeId, metadata: { ...snapshot, batchId: plan.batchId, legs: plan.legs, note } } });
+    await tx.auditEvent.create({ data: { actorId: actor, subjectUserId: facility.userId, action: "tibapay.capital_reserved", resourceType: "tibapay_intake", resourceId: intakeId, metadata: { ...snapshot, batchId: plan.batchId, legs: plan.legs, hospitalDiscount: plan.discount, recourseOffset: plan.recourseOffset, note } } });
     await emitFacilityEvent(tx, intakeId, "capital.reserved");
-    return { batchId: plan.batchId, requiredFunds: plan.requiredFunds, legs: plan.legs };
+    return { batchId: plan.batchId, requiredFunds: plan.requiredFunds, legs: plan.legs, hospitalDiscount: plan.discount, recourseOffset: plan.recourseOffset };
   });
   res.json({ reserved: true, ...result });
 });
@@ -219,8 +220,10 @@ router.post("/:intakeId/release", requirePermissions("disbursement.release"), as
     if (!batch || batch.status !== "awaiting_release" || Number(batch.approved_amount) !== terms.principal || batch.beneficiary_reference !== profile.beneficiary_reference || batch.network !== profile.network) {
       throw new AppError("The planned payout no longer matches the verified hospital account or signed amount", 409);
     }
-    const legs = await tx.$queryRaw<Array<{ amount: bigint; status: string }>>(Prisma.sql`SELECT amount, status FROM disbursement_legs WHERE batch_id=${batch.id}::uuid ORDER BY sequence`);
-    if (legs.some((leg) => leg.status !== "planned") || legs.reduce((sum, leg) => sum + Number(leg.amount), 0) !== terms.principal) throw new AppError("Payout legs were modified", 409);
+    const legs = await tx.$queryRaw<Array<{ amount: bigint; merchant_discount: bigint; recourse_offset: bigint; status: string }>>(Prisma.sql`SELECT amount, merchant_discount, recourse_offset, status FROM disbursement_legs WHERE batch_id=${batch.id}::uuid ORDER BY sequence`);
+    const discount = legs.reduce((sum, leg) => sum + Number(leg.merchant_discount), 0);
+    if (legs.some((leg) => leg.status !== "planned") || discount !== Number(facility.discountAmount) ||
+        legs.reduce((sum, leg) => sum + Number(leg.amount) + Number(leg.merchant_discount) + Number(leg.recourse_offset), 0) !== terms.principal) throw new AppError("Payout legs were modified", 409);
     if (legs.some((leg) => Number(leg.amount) > config.policy.maxPrincipal)) throw new AppError("A payout leg exceeds the per-transaction limit", 409);
     const required = requiredFundsFor(legs.map((leg) => Number(leg.amount)));
     const committed = await committedOutflows(tx);
@@ -281,6 +284,7 @@ router.post("/:intakeId/cancel", async (req: Request, res: Response) => {
       const batches = await tx.$queryRaw<Array<{ status: string; total_settled: bigint }>>(Prisma.sql`SELECT status, total_settled FROM disbursement_batches WHERE id=${current.reservation.batchId}::uuid FOR UPDATE`);
       if (batches[0] && (batches[0].status !== "cancelled" || batches[0].total_settled > BigInt(0))) throw new AppError("The payout is not confirmed cancelled", 409);
     }
+    if (current.reservation?.batchId) await releaseOffsetsForBatch(tx, current.reservation.batchId);
     if (current.reservation && current.reservation.state !== "released") {
       await tx.tibaPayCapitalReservation.update({ where: { intakeId }, data: { state: "released", releasedBy: actor, releasedAt: new Date(), releaseReason: reason } });
     }
