@@ -158,7 +158,7 @@ router.post("/applications/status",enabled,partner,async(req,res)=>{
     const user=await verified(tx,link.userId);
     if(normalizePartnerPhone(user.phone)!==phone)throw new AppError("Verified account mismatch",403);
     const row=await tx.tibaPayHealthcareIntake.findUnique({where:{billRef},include:{review:{select:{stage:true}},proposals:{orderBy:{preparedAt:"desc"},take:1}}});
-    if(!row||row.userId!==user.id)throw new AppError("Healthcare request not found",404);
+    if(!row||row.userId!==user.id)return {found:false,approved:false,settlementEnabled:false};
     return {id:row.id,status:row.status,reviewStage:row.status==="withdrawn"?"withdrawn":row.review?.stage??"officer_review",amount:Number(row.amount),proposal:row.status==="review_required"&&proposalEnabled()&&row.proposals[0]?publicProposal(row.proposals[0]):null,approved:false,settlementEnabled:false};
   });
   res.json(result);
