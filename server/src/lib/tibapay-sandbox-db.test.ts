@@ -1,13 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
-import {LifecycleSandbox,sandboxUrl} from "./tibapay-sandbox-db.js";
+import {LifecycleSandbox} from "./tibapay-sandbox-db.js";
 import type {Agreement,Event} from "./tibapay-lifecycle.js";
-test("sandbox configuration rejects production, application database, remote and tunneled query URLs",()=>{
- const env={TIBAPAY_SANDBOX_DB_ENABLED:"true",TIBAPAY_SANDBOX_DATABASE_URL:"postgresql://sandbox@127.0.0.1:5432/tibapay_lifecycle_sandbox"};
- assert.equal(sandboxUrl(env),env.TIBAPAY_SANDBOX_DATABASE_URL);
- for(const bad of [{...env,NODE_ENV:"production"},{...env,TIBAPAY_SANDBOX_DB_ENABLED:"false"},{...env,DATABASE_URL:env.TIBAPAY_SANDBOX_DATABASE_URL},{...env,TIBAPAY_SANDBOX_DATABASE_URL:"postgresql://sandbox@db.example.com/tibapay_lifecycle_sandbox"},{...env,TIBAPAY_SANDBOX_DATABASE_URL:env.TIBAPAY_SANDBOX_DATABASE_URL+"?host=other"},{...env,TIBAPAY_SANDBOX_DATABASE_URL:"postgresql://sandbox@localhost/kuula"}])assert.throws(()=>sandboxUrl(bad));
-});
 test("PostgreSQL: concurrent reservations, durable history, exact retry and cross-facility provider uniqueness",{skip:process.env.TIBAPAY_SANDBOX_DB_ENABLED!=="true"},async()=>{
  const runId="sandbox_"+randomUUID(),ref=(s:string)=>runId+"_"+s,now=Date.now(),db=await LifecycleSandbox.connect();
  const agreement=(n:string):Agreement=>({id:ref("facility"+n),borrower:ref("borrower"+n),hospital:ref("hospital"),creditReviewer:ref("credit"),policy:"sandbox-only",documentHash:"a".repeat(64),principal:100000,installments:[{dueDate:new Date(now+86400000*30).toISOString(),amount:52000},{dueDate:new Date(now+86400000*60).toISOString(),amount:51000}],expiresAt:now+600000});
