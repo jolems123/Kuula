@@ -8,6 +8,8 @@ import {
 } from "./tibapay-facility.js";
 import { healthcareExposure, lockTreasury, verifiedHospitalDestination } from "./tibapay-treasury.js";
 import { emitFacilityEvent } from "./tibapay-outbox.js";
+import { discountFor, hospitalTermsEnabled, hospitalTermsRequired } from "./tibapay-hospital-terms.js";
+import { acceptedHospitalTerms } from "./tibapay-hospital-ops.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -73,6 +75,12 @@ export async function issueBindingOffer(tx: Tx, input: {
     throw new AppError("The hospital payout account must be freshly verified before an agreement is issued", 409);
   }
   const profile = await verifiedHospitalDestination(tx, { hospitalRef: intake.hospitalRef, sourceHash: source.sourceHash, profileId: source.profileId });
+
+  // The hospital's signed commercial terms fix the discount for this bill now; later
+  // changes to the terms never alter a bill Kuula has already agreed to finance.
+  const hospitalTerms = hospitalTermsEnabled() ? await acceptedHospitalTerms(tx, intake.hospitalRef) : null;
+  if (hospitalTermsRequired() && !hospitalTerms) throw new AppError("The hospital has not signed Kuula's partner terms", 409);
+  const discountAmount = hospitalTerms ? discountFor(proposalTerms.principal, hospitalTerms.discountBps) : 0;
 
   await lockTreasury(tx);
   if ((await healthcareExposure(tx)) + proposalTerms.principal > config.portfolioCap) {
@@ -164,6 +172,8 @@ export async function issueBindingOffer(tx: Tx, input: {
       terms: terms as unknown as Prisma.InputJsonValue,
       offeredBy: proposal.preparedBy,
       offerExpiresAt,
+      hospitalTermsId: hospitalTerms?.id ?? null,
+      discountAmount: BigInt(discountAmount),
     },
   });
   await tx.tibaPayHealthcareIntake.update({ where: { id: intake.id }, data: { status: "financing" } });

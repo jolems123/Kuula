@@ -36,6 +36,10 @@ export type RefundSourceAccount = "UNAPPLIED_CUSTOMER_FUNDS" | "LOAN_COLLECTIONS
 type SettlementSource = Pick<Transaction, "type" | "amount"> & {
   providerFee?: bigint | null;
   customerFee?: bigint;
+  /** Healthcare: part of the bill the hospital agreed to forgo (merchant discount). */
+  merchantDiscount?: bigint;
+  /** Healthcare: accepted hospital recourse recovered by netting it from this payout. */
+  recourseOffset?: bigint;
   allocation?: RepaymentAllocation | null;
   refundSourceAccount?: RefundSourceAccount | null;
 };
@@ -54,11 +58,25 @@ export function linesFor(transaction: SettlementSource): JournalLine[] {
   const recoveryLines: JournalLine[] = recovered > BigInt(0) ? [{ accountCode: "PAYMENT_FEE_INCOME", direction: "credit", amount: recovered }] : [];
   const feeLine: JournalLine[] = fee > BigInt(0) ? [{ accountCode: "PROVIDER_FEE_EXPENSE", direction: "debit", amount: fee }] : [];
   if (transaction.type === "loan_disbursement" || transaction.type === "loan_disbursement_leg") {
+    // The borrower owes the full bill; the hospital accepted less cash in full settlement.
+    // Discount and netted recourse are not cash, so the wallet moves only the amount sent.
+    const discount = transaction.merchantDiscount && transaction.merchantDiscount > BigInt(0) ? transaction.merchantDiscount : BigInt(0);
+    const offset = transaction.recourseOffset && transaction.recourseOffset > BigInt(0) ? transaction.recourseOffset : BigInt(0);
     return [
-      { accountCode: "LOAN_PRINCIPAL_RECEIVABLE", direction: "debit", amount: transaction.amount + agreed },
+      { accountCode: "LOAN_PRINCIPAL_RECEIVABLE", direction: "debit", amount: transaction.amount + agreed + discount + offset },
       ...feeLine,
       ...recoveryLines,
+      ...(discount > BigInt(0) ? [{ accountCode: "HOSPITAL_DISCOUNT_INCOME", direction: "credit" as const, amount: discount }] : []),
+      ...(offset > BigInt(0) ? [{ accountCode: "HOSPITAL_RECOURSE_RECEIVABLE", direction: "credit" as const, amount: offset }] : []),
       { accountCode: "MOBILE_MONEY_CLEARING", direction: "credit", amount: transaction.amount + fee },
+    ];
+  }
+  if (transaction.type === "hospital_recourse_accrual") {
+    // A hospital accepted (or Kuula upheld) recourse: the hospital now owes Kuula. The
+    // matching suspense awaits finance's decision on the borrower's balance.
+    return [
+      { accountCode: "HOSPITAL_RECOURSE_RECEIVABLE", direction: "debit", amount: transaction.amount },
+      { accountCode: "RECOURSE_RECOVERY_SUSPENSE", direction: "credit", amount: transaction.amount },
     ];
   }
   if (transaction.type === "customer_refund") {
@@ -108,7 +126,8 @@ export async function postSettlementJournal(
   if (existing) return;
 
   const isDisbursement = transaction.type === "loan_disbursement" || transaction.type === "loan_disbursement_leg";
-  const description = transaction.type === "customer_refund" ? "Provider-confirmed customer refund"
+  const description = transaction.type === "hospital_recourse_accrual" ? "Hospital recourse accepted under signed terms"
+    : transaction.type === "customer_refund" ? "Provider-confirmed customer refund"
     : isDisbursement ? "Provider-confirmed loan disbursement" : "Provider-confirmed loan repayment collection";
   await tx.journal.create({
     data: {

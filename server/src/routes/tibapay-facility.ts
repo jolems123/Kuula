@@ -3,8 +3,7 @@ import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import prisma from "../lib/prisma.js";
 import { AppError } from "../middleware/error-handler.js";
-import { partnerTokenMatches } from "../lib/tibapay-partner-auth.js";
-import { verifySignature } from "../lib/tibapay-signing.js";
+import { partner, signed } from "../lib/tibapay-partner-middleware.js";
 import { opaqueReference } from "../lib/tibapay-intake.js";
 import { linkedBorrower } from "../lib/tibapay-borrower.js";
 import { agreementHash, originationConfig, readAgreementTerms } from "../lib/tibapay-facility.js";
@@ -26,43 +25,6 @@ function gate(_req: Request, res: Response, next: NextFunction) {
     const status = error instanceof AppError ? error.statusCode : 503;
     res.status(status === 404 ? 404 : 503).json({ error: status === 404 ? "Healthcare financing unavailable" : "Healthcare financing is not activated" });
     return;
-  }
-  next();
-}
-
-function partner(req: Request, res: Response, next: NextFunction) {
-  const secret = process.env.TIBAPAY_INTAKE_TOKEN;
-  if (!secret || secret === process.env.TIBAPAY_PARTNER_TOKEN || !partnerTokenMatches(req.get("authorization"), secret)) {
-    res.status(401).json({ error: "Invalid partner credentials" });
-    return;
-  }
-  next();
-}
-
-/** Signed, single-use requests: a captured call cannot be replayed or altered. */
-async function signed(req: Request, res: Response, next: NextFunction) {
-  const secret = process.env.TIBAPAY_REQUEST_SIGNING_SECRET;
-  if (secret && (secret === process.env.TIBAPAY_INTAKE_TOKEN || secret === process.env.TIBAPAY_PARTNER_TOKEN || secret === process.env.TIBAPAY_EVENTS_SIGNING_SECRET)) {
-    res.status(503).json({ error: "Healthcare financing is not activated" });
-    return;
-  }
-  const check = verifySignature(secret, {
-    timestamp: req.get("x-tibapay-timestamp"),
-    nonce: req.get("x-tibapay-nonce"),
-    signature: req.get("x-tibapay-signature"),
-    method: req.method,
-    path: req.originalUrl.split("?")[0],
-    body: (req as Request & { rawBody?: Buffer }).rawBody,
-  });
-  if (!check.ok) {
-    res.status(check.reason === "not_configured" ? 503 : 401).json({ error: check.reason === "not_configured" ? "Healthcare financing is not activated" : "Invalid request signature" });
-    return;
-  }
-  try {
-    await prisma.tibaPayRequestNonce.create({ data: { nonce: check.nonce } });
-  } catch (error) {
-    if ((error as { code?: string }).code === "P2002") { res.status(409).json({ error: "Replayed request rejected" }); return; }
-    throw error;
   }
   next();
 }
@@ -255,7 +217,11 @@ router.post("/hospital-settlement", async (req: Request, res: Response) => {
   if (!facility || facility.hospitalRef !== hospitalRef) { res.json({ found: false }); return; }
   const snapshot = await facilitySnapshot(prisma as unknown as Tx, facility.intakeId);
   if (!snapshot) { res.json({ found: false }); return; }
+  const legs = await prisma.$queryRaw<Array<{ discount: bigint; offset: bigint; cash: bigint }>>(Prisma.sql`
+    SELECT COALESCE(SUM(l.merchant_discount),0)::bigint AS discount, COALESCE(SUM(l.recourse_offset),0)::bigint AS offset, COALESCE(SUM(l.amount),0)::bigint AS cash
+    FROM disbursement_legs l JOIN disbursement_batches b ON b.id=l.batch_id WHERE b.application_id=${facility.applicationId}::uuid`);
   res.json({
+    hospitalTerms: { discount: Number(facility.discountAmount), recourseDeducted: Number(legs[0]?.offset ?? 0), netPayable: legs[0] && Number(legs[0].cash) > 0 ? Number(legs[0].cash) : Number(facility.principal) - Number(facility.discountAmount) },
     found: true,
     hospitalRef,
     billRef,

@@ -8,6 +8,7 @@ import { writeAuditEvent } from "./audit.js";
 import { refundForTransaction } from "./refunds.js";
 import { payoutFee } from "./payment-fees.js";
 import { onDisbursementOutcome, onLoanMoneyAdjusted, onRepaymentOutcome } from "./tibapay-outbox.js";
+import { recoverOffsetsForLeg } from "./tibapay-hospital-ops.js";
 
 /**
  * Applies one final or interim MarzPay status (from an authenticated callback, a status
@@ -169,6 +170,7 @@ async function settleDisbursementLeg(event: MarzPayWebhookEvent, ledger: Transac
 
     if (event.isSuccess) {
       await postSettlementJournal(tx, { ...ledger, providerFee: event.charge === null ? ledger.providerFee : BigInt(event.charge) });
+      await recoverOffsetsForLeg(tx, leg.leg_id);
       await tx.$executeRaw(Prisma.sql`
         UPDATE disbursement_legs
         SET status='settled', provider_status=${event.status}, provider_transaction_id=${event.uuid || null}, settled_at=CURRENT_TIMESTAMP, updated_at=CURRENT_TIMESTAMP

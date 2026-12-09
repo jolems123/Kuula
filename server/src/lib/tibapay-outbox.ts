@@ -72,7 +72,8 @@ export async function facilitySnapshot(tx: Tx, intakeId: string, now = new Date(
     principal: Number(facility.principal),
     total,
     paid,
-    outstanding: ["active", "closed"].includes(facility.state) ? Math.max(0, total - paid) : 0,
+    // Kuula's repayment record is what is actually collected; it equals the agreed total.
+    outstanding: ["active", "closed"].includes(facility.state) ? Math.max(0, (repayment ? Number(repayment.total) : total) - paid) : 0,
     overdueAmount: facility.state === "active" ? view.overdueAmount : 0,
     daysPastDue: facility.state === "active" ? view.daysPastDue : 0,
     installments: view.installments,

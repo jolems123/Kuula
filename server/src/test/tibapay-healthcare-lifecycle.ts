@@ -32,11 +32,18 @@ async function check(name: string, run: () => Promise<void>) {
 
 // ---------------------------------------------------------------- HTTP helpers
 async function call(method: string, path: string, options: { token?: string; body?: unknown; base?: string; expect?: number; headers?: Record<string, string>; raw?: string } = {}) {
-  const response = await fetch((options.base ?? API) + path, {
-    method,
-    headers: { "Content-Type": "application/json", ...(options.token ? { Authorization: "Bearer " + options.token } : {}), ...(options.headers ?? {}) },
-    body: options.raw ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
-  });
+  let response!: Response;
+  // Kuula's per-address rate limit is a real control; the test waits rather than bypassing it.
+  // Signed requests are never retried (their nonce is single-use), so they are not sent twice.
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    response = await fetch((options.base ?? API) + path, {
+      method,
+      headers: { "Content-Type": "application/json", ...(options.token ? { Authorization: "Bearer " + options.token } : {}), ...(options.headers ?? {}) },
+      body: options.raw ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
+    });
+    if (response.status !== 429 || options.expect === 429 || options.headers?.["X-TibaPay-Nonce"]) break;
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
   const json = await response.json().catch(() => ({})) as any;
   if (options.expect !== undefined) assert.equal(response.status, options.expect, `${method} ${path} -> ${response.status} ${JSON.stringify(json)}`);
   else if (!response.ok) throw new Error(`${method} ${path} -> ${response.status} ${JSON.stringify(json)}`);
@@ -214,6 +221,8 @@ try {
   const carol = await borrower("Carol Healthcare Borrower");
   const dave = await borrower("Dave Healthcare Borrower");
   const erin = await borrower("Erin Healthcare Borrower");
+  const frank = await borrower("Frank Healthcare Borrower");
+  const gina = await borrower("Gina Healthcare Borrower");
 
   let a!: Awaited<ReturnType<typeof toOffer>>;
   await check("identity link, three-level review, proposal and binding offer on acknowledgement", async () => {
@@ -447,6 +456,98 @@ try {
     await call("POST", "/api/v1/partners/tibapay/customer/revoke", { token: erin.token, body: {} });
     assert.equal((await prisma.tibaPayFacility.findUniqueOrThrow({ where: { intakeId: e.intakeId } })).state, "cancelled");
     await facility("acceptance-code", { partnerRef: erin.partnerRef, phone: erin.phone, billRef: e.billRef, agreementHash: e.agreementHash }, 403);
+  });
+
+  // --- Hospital commercial terms: discount and limited recourse ---------------------
+  let termsId = "";
+  await check("hospital signs Kuula's discount and recourse terms through the signed partner channel", async () => {
+    await call("POST", `/api/admin/tibapay/hospitals/${hospitalRef}/terms`, { token: roles.approver.token, body: { discountBps: 300, recourseDays: 30, approvalRef: "board/test/terms", rationale: "Approver lacks admin rights and must be refused." }, expect: 403 });
+    const proposed = await call("POST", `/api/admin/tibapay/hospitals/${hospitalRef}/terms`, { token: admin.token, body: { discountBps: 300, recourseDays: 30, approvalRef: "board/test/terms", rationale: "Standard partner terms approved by credit committee." } });
+    termsId = proposed.terms.id;
+    const view = await facility("hospital/terms", { hospitalRef });
+    assert.equal(view.proposed.id, termsId);
+    assert.equal(view.accepted, null);
+    await facility("hospital/terms/accept", { hospitalRef, termsId, termsHash: "0".repeat(64), signerRef: "hospital-admin-001", signedByName: "Hospital Administrator", explicitConsent: true }, 409);
+    const signedTerms = await facility("hospital/terms/accept", { hospitalRef, termsId, termsHash: view.proposed.termsHash, signerRef: "hospital-admin-001", signedByName: "Hospital Administrator", explicitConsent: true });
+    assert.equal(signedTerms.terms.state, "accepted");
+    const again = await facility("hospital/terms/accept", { hospitalRef, termsId, termsHash: view.proposed.termsHash, signerRef: "hospital-admin-001", signedByName: "Hospital Administrator", explicitConsent: true });
+    assert.equal(again.terms.state, "accepted", "re-signing the same terms is idempotent");
+  });
+
+  let f!: Awaited<ReturnType<typeof toOffer>>;
+  await check("a financed bill pays the hospital the bill less its discount; the borrower still owes only the bill plus interest", async () => {
+    f = await toOffer(frank); await accept(frank, f);
+    const row = await prisma.tibaPayFacility.findUniqueOrThrow({ where: { intakeId: f.intakeId } });
+    assert.equal(row.hospitalTermsId, termsId);
+    assert.equal(Number(row.discountAmount), 9000);
+    assert.equal(f.terms.principal, 300000, "the patient's agreement is unchanged by hospital terms");
+    assert.equal(JSON.stringify(f.terms).includes("discount"), false, "hospital commercial terms are not disclosed in the patient's agreement");
+    await call("POST", `/api/admin/tibapay/facilities/${f.intakeId}/reserve`, { token: roles.financeA.token, body: { note: "Reserving capital for Frank's discounted bill." } });
+    await call("POST", `/api/admin/tibapay/facilities/${f.intakeId}/release`, { token: roles.financeB.token, body: { note: "Independent release for Frank's discounted bill." } });
+    const legs = await prisma.$queryRaw<Array<{ amount: bigint; merchant_discount: bigint; reference: string }>>(Prisma.sql`SELECT l.amount, l.merchant_discount, l.reference FROM disbursement_legs l JOIN disbursement_batches b ON b.id=l.batch_id WHERE b.application_id=${row.applicationId}::uuid ORDER BY l.sequence`);
+    assert.equal(legs.reduce((s, l) => s + Number(l.amount), 0), 291000);
+    assert.equal(Number(legs[0].merchant_discount), 9000);
+    await settleProvider(legs[0].reference, "completed");
+    const settled = await prisma.tibaPayFacility.findUniqueOrThrow({ where: { intakeId: f.intakeId } });
+    assert.equal(settled.state, "active");
+    const application = await prisma.loanApplication.findUniqueOrThrow({ where: { id: row.applicationId } });
+    const lines = await prisma.journalEntry.findMany({ where: { loanId: application.loanId! } });
+    const net = (code: string) => lines.filter((l) => l.accountCode === code).reduce((sum, l) => sum + (l.direction === "debit" ? Number(l.amount) : -Number(l.amount)), 0);
+    assert.equal(net("LOAN_PRINCIPAL_RECEIVABLE"), 300000);
+    assert.equal(net("HOSPITAL_DISCOUNT_INCOME"), -9000);
+    const repayment = await prisma.repayment.findFirstOrThrow({ where: { loanId: application.loanId! } });
+    assert.equal(Number(repayment.total), f.terms.totalRepayment, "the borrower owes exactly the agreed total, not a share scaled by the discount");
+    const status = await facility("status", { partnerRef: frank.partnerRef, phone: frank.phone, billRef: f.billRef });
+    assert.equal(status.snapshot.outstanding, f.terms.totalRepayment);
+    const hospital = await facility("hospital-settlement", { hospitalRef, billRef: f.billRef });
+    assert.deepEqual(hospital.hospitalTerms, { discount: 9000, recourseDeducted: 0, netPayable: 291000 });
+  });
+
+  let claimId = "";
+  await check("recourse: hospital disputes; the opener cannot decide; a second officer upholds with balanced accrual", async () => {
+    await call("POST", "/api/admin/tibapay/hospitals/recourse", { token: roles.financeA.token, body: { intakeId: f.intakeId, reason: "service_not_delivered", amount: 400000, evidenceRef: "WARD-LOG-TEST-01", rationale: "Claim larger than the hospital received must be refused." }, expect: 422 });
+    const opened = await call("POST", "/api/admin/tibapay/hospitals/recourse", { token: roles.financeA.token, body: { intakeId: f.intakeId, reason: "service_not_delivered", amount: 50000, evidenceRef: "WARD-LOG-TEST-01", rationale: "Ward log shows the scan was billed but never performed." } });
+    claimId = opened.claim.id;
+    const list = await facility("hospital/recourse", { hospitalRef });
+    assert.ok(list.claims.some((c: { id: string; billRef: string }) => c.id === claimId && c.billRef === f.billRef));
+    assert.equal(JSON.stringify(list).includes(frank.phone), false, "no borrower data reaches the hospital");
+    await facility("hospital/recourse/respond", { hospitalRef, claimId, action: "dispute", note: "short", signerRef: "hospital-admin-001", signedByName: "Hospital Administrator", explicitConsent: true }, 400);
+    await facility("hospital/recourse/respond", { hospitalRef, claimId, action: "dispute", note: "Our records show the scan was completed on the same day.", signerRef: "hospital-admin-001", signedByName: "Hospital Administrator", explicitConsent: true });
+    await facility("hospital/recourse/respond", { hospitalRef, claimId, action: "accept", signerRef: "hospital-admin-001", signedByName: "Hospital Administrator", explicitConsent: true }, 409);
+    await call("POST", `/api/admin/tibapay/hospitals/recourse/${claimId}/uphold`, { token: roles.financeA.token, body: { reason: "Finance officers cannot decide disputes they raised." }, expect: 403 });
+    // An administrator who opens a claim may not decide its dispute either.
+    const second = await call("POST", "/api/admin/tibapay/hospitals/recourse", { token: admin.token, body: { intakeId: f.intakeId, reason: "duplicate_bill", amount: 10000, evidenceRef: "DUP-CHECK-TEST-01", rationale: "Possible duplicate line item on the invoice." } });
+    await facility("hospital/recourse/respond", { hospitalRef, claimId: second.claim.id, action: "dispute", note: "The two line items are separate medicines.", signerRef: "hospital-admin-001", signedByName: "Hospital Administrator", explicitConsent: true });
+    await call("POST", `/api/admin/tibapay/hospitals/recourse/${second.claim.id}/uphold`, { token: admin.token, body: { reason: "Opener deciding own dispute must be refused." }, expect: 403 });
+    await call("POST", `/api/admin/tibapay/hospitals/recourse/${second.claim.id}/withdraw`, { token: roles.financeA.token, body: { reason: "Hospital explanation accepted; separate medicines." } });
+    await call("POST", `/api/admin/tibapay/hospitals/recourse/${claimId}/uphold`, { token: admin.token, body: { reason: "Imaging system audit confirms no scan was recorded." } });
+    const claim = await prisma.tibaPayRecourseClaim.findUniqueOrThrow({ where: { id: claimId } });
+    assert.equal(claim.state, "upheld");
+    const accrual = await prisma.journalEntry.findMany({ where: { journal: { transactionId: claim.accrualTransactionId! } } });
+    assert.equal(accrual.find((l) => l.accountCode === "HOSPITAL_RECOURSE_RECEIVABLE")?.direction, "debit");
+    assert.equal(accrual.find((l) => l.accountCode === "RECOURSE_RECOVERY_SUSPENSE")?.direction, "credit");
+  });
+
+  await check("the upheld claim is netted from the hospital's next payout and marked recovered when it settles", async () => {
+    const g = await toOffer(gina, 150_000); await accept(gina, g);
+    await call("POST", `/api/admin/tibapay/facilities/${g.intakeId}/reserve`, { token: roles.financeA.token, body: { note: "Reserving capital for Gina's bill with recourse netting." } });
+    const row = await prisma.tibaPayFacility.findUniqueOrThrow({ where: { intakeId: g.intakeId } });
+    const legs = await prisma.$queryRaw<Array<{ amount: bigint; merchant_discount: bigint; recourse_offset: bigint; reference: string | null }>>(Prisma.sql`SELECT l.amount, l.merchant_discount, l.recourse_offset, l.reference FROM disbursement_legs l JOIN disbursement_batches b ON b.id=l.batch_id WHERE b.application_id=${row.applicationId}::uuid ORDER BY l.sequence`);
+    assert.equal(Number(legs[0].merchant_discount), 4500);
+    assert.equal(Number(legs[0].recourse_offset), 50000);
+    assert.equal(legs.reduce((s, l) => s + Number(l.amount), 0), 95500);
+    await call("POST", `/api/admin/tibapay/facilities/${g.intakeId}/release`, { token: roles.financeB.token, body: { note: "Independent release with recourse netting." } });
+    const [leg] = await batchLegs(g.intakeId);
+    await settleProvider(leg.reference!, "completed");
+    const ginaRepayment = await prisma.repayment.findFirstOrThrow({ where: { loanId: (await prisma.loanApplication.findUniqueOrThrow({ where: { id: row.applicationId } })).loanId! } });
+    assert.equal(Number(ginaRepayment.total), g.terms.totalRepayment, "netted recourse never reduces what the borrower owes");
+    const claim = await prisma.tibaPayRecourseClaim.findUniqueOrThrow({ where: { id: claimId } });
+    assert.equal(claim.state, "recovered");
+    assert.equal(Number(claim.recoveredAmount), 50000);
+    const all = await prisma.journalEntry.findMany({ where: { accountCode: "HOSPITAL_RECOURSE_RECEIVABLE" } });
+    assert.equal(all.reduce((s, l) => s + (l.direction === "debit" ? Number(l.amount) : -Number(l.amount)), 0), 0, "the hospital's recourse balance is cleared");
+    const hospital = await facility("hospital-settlement", { hospitalRef, billRef: g.billRef });
+    assert.deepEqual(hospital.hospitalTerms, { discount: 4500, recourseDeducted: 50000, netPayable: 95500 });
   });
 
   await check("every facility event reached TibaPay with a valid signature", async () => {

@@ -54,6 +54,8 @@ interface LegRow {
   sequence: number;
   amount: bigint;
   customer_fee: bigint;
+  merchant_discount: bigint;
+  recourse_offset: bigint;
   status: string;
   transaction_id: string | null;
   reference: string | null;
@@ -303,7 +305,7 @@ async function claimNextLeg(batchId: string): Promise<{ batch: BatchRow; leg: Le
 
     const reference = createPaymentReference();
     const transaction = await tx.transaction.create({
-      data: { userId: batch.user_id, loanId: batch.loan_id, type: "loan_disbursement_leg", amount: leg.amount, customerFee: leg.customer_fee, status: "pending", reference, provider: batch.provider, providerStatus: "initiating", reconciliationStatus: "unreconciled" },
+      data: { userId: batch.user_id, loanId: batch.loan_id, type: "loan_disbursement_leg", amount: leg.amount, customerFee: leg.customer_fee, merchantDiscount: leg.merchant_discount ?? BigInt(0), recourseOffset: leg.recourse_offset ?? BigInt(0), status: "pending", reference, provider: batch.provider, providerStatus: "initiating", reconciliationStatus: "unreconciled" },
     });
     await tx.$executeRaw(Prisma.sql`
       UPDATE disbursement_legs SET status='dispatching', transaction_id=${transaction.id}::uuid, reference=${reference}, attempted_at=CURRENT_TIMESTAMP, updated_at=CURRENT_TIMESTAMP
