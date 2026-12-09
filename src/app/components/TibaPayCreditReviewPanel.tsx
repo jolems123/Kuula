@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { env } from "../config/env";
 
-type Review={stage:string;status:string;review:{assignedOfficerId?:string;assignedManagerId?:string;assignedFinalId?:string;assessment?:{total:number;affordableMonthly:number;combinedPrincipal:number;flags:string[];schedule:Array<{month:number;total:number}>}}|null};
+type Review={stage:string;status:string;proposalEnabled?:boolean;proposal?:{id:string;state:string;expiresAt:string;termsHash:string;terms:{principal:number;total:number}}|null;review:{assignedOfficerId?:string;assignedManagerId?:string;assignedFinalId?:string;assessment?:{total:number;affordableMonthly:number;combinedPrincipal:number;flags:string[];schedule:Array<{month:number;total:number}>}}|null};
 type Staff={id:string;fullName:string;role:string};
 const field={width:"100%",padding:8,border:"1px solid #CBD5E1",borderRadius:8,boxSizing:"border-box"} as const;
 const button={border:0,borderRadius:8,background:"#0B5E3A",color:"white",padding:"10px 14px",fontWeight:700} as const;
@@ -19,7 +19,7 @@ export function TibaPayCreditReviewPanel({token,id,onChanged}:{token:string;id:s
  const validMoney=amountFields.every(([key])=>/^\d+$/.test(form[key]||""));
  return <section style={{display:"grid",gap:10,padding:12,border:"1px solid #CBD5E1",borderRadius:10,marginTop:10}}>
  <strong>Credit review · {review?.stage.replaceAll("_"," ")||"Loading"}</strong>
- <p style={{margin:0,color:"#64748B",fontSize:12}}>Non-binding review. No credit reservation, approved loan or money movement.</p>
+ <p style={{margin:0,color:"#64748B",fontSize:12}}>Non-binding review and temporary borrower hold only. No capital commitment, approved loan or money movement.</p>
  {error&&<p role="alert" style={{color:"#991B1B"}}>{error}</p>}
  {review?.review?.assessment&&<div style={{fontSize:13}}><div>Illustrative repayment: UGX {review.review.assessment.total.toLocaleString("en-UG")}</div><div>Monthly capacity: UGX {review.review.assessment.affordableMonthly.toLocaleString("en-UG")}</div><div>Combined principal estimate: UGX {review.review.assessment.combinedPrincipal.toLocaleString("en-UG")}</div>{review.review.assessment.flags.map(flag=><div key={flag} style={{color:"#991B1B"}}>{flag.replaceAll("_"," ")}</div>)}{review.review.assessment.schedule.map(row=><div key={row.month}>Month {row.month}: UGX {row.total.toLocaleString("en-UG")}</div>)}</div>}
  {review?.stage==="officer_review"&&<>
@@ -31,8 +31,14 @@ export function TibaPayCreditReviewPanel({token,id,onChanged}:{token:string;id:s
  <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I have verified the invoice, income evidence and debt obligations.</label>
  <button type="button" style={button} disabled={busy||!confirmed||!validMoney||!form.evidenceReference||!form.observedAt||rationale.trim().length<20} onClick={()=>void submit("evidence",{...form,...Object.fromEntries(amountFields.map(([key])=>[key,Number(form[key])])),invoiceVerified:true,incomeVerified:true,debtsReviewed:true,rationale})}>Submit officer assessment</button>
  </>}
- {["officer_review","manager_review","final_review"].includes(review?.stage||"")&&<label>Review rationale (at least 20 characters)<textarea style={{...field,minHeight:80}} value={rationale} onChange={e=>setRationale(e.target.value)} maxLength={1000}/></label>}
+ {["officer_review","manager_review","final_review","conditional_recommendation"].includes(review?.stage||"")&&<label>Review rationale (at least 20 characters)<textarea style={{...field,minHeight:80}} value={rationale} onChange={e=>setRationale(e.target.value)} maxLength={1000}/></label>}
  {["manager_review","final_review"].includes(review?.stage||"")&&<div style={{display:"flex",flexWrap:"wrap",gap:8}}>{[["recommend","Recommend conditionally"],["return","Return to officer"],["decline","Do not recommend"]].map(([action,label])=><button type="button" key={action} style={button} disabled={busy||rationale.trim().length<20} onClick={()=>void submit("decision",{action,rationale})}>{label}</button>)}</div>}
+ {review?.stage==="conditional_recommendation"&&<div style={{display:"grid",gap:8}}>
+ {review.proposal&&<div style={{fontSize:13,overflowWrap:"anywhere"}}><strong>Illustration: {review.proposal.state}</strong><div>Principal UGX {review.proposal.terms.principal.toLocaleString("en-UG")}</div><div>Total UGX {review.proposal.terms.total.toLocaleString("en-UG")}</div><div>Expires {new Date(review.proposal.expiresAt).toLocaleString()}</div><div>Terms hash: {review.proposal.termsHash}</div></div>}
+ <p style={{fontSize:12,margin:0}}>Preparing a proposal requires a fresh independently verified legacy snapshot and matching approved policy review. It temporarily prevents overlapping credit, but does not approve a loan.</p>
+ {review.proposalEnabled&&<button type="button" style={button} disabled={busy||rationale.trim().length<20} onClick={()=>void submit("proposal",{rationale})}>Prepare non-binding proposal</button>}
+ <button type="button" style={{...button,background:"#475569"}} disabled={busy||rationale.trim().length<20} onClick={()=>void submit("reopen",{rationale})}>Release hold and reopen review</button>
+ </div>}
  <button type="button" style={{...button,background:"#E2E8F0",color:"#334155"}} disabled={busy} onClick={()=>void load()}>Refresh review</button>
  </section>;
 }
