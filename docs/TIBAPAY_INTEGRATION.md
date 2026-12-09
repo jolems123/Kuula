@@ -29,3 +29,6 @@ A PostgreSQL shared credit-gate row serializes business loan creation/increased 
 
 ## Phase 6 — hospital-scoped status
 The trusted TibaPay server may query an exact hospital/bill pair. Mismatched or absent pairs return the same not-found shape. The response contains only opaque references, invoice amount, coarse review status and explicit false settlement/authorization flags. No borrower identity, terms, affordability evidence, KYC or credit decision reasons leave Kuula through this endpoint. TibaPay must enforce its own hospital staff role and tenant ownership before calling it. No healthcare payout, receipt or ledger entry is produced.
+
+## Phase 7 — permanent bill closure
+A separate opt-in endpoint records a permanent bill closure, serialized against intake creation by the same bill-scoped transaction advisory lock. It checks hospital, amount, and known intake reference, withdraws non-binding intake, releases proposals and records a durable tombstone even when the first submission never reached Kuula. Replays require identical closure identity. Closed bill references can never be reused; no funded facilities are cancelled by this endpoint. TibaPay must require two independently authenticated administrators before invoking it. No funds move.

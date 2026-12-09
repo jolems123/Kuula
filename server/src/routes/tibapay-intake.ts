@@ -5,6 +5,7 @@ import { authenticateToken, hasPermission, requireRoles, requirePermissions } fr
 import { AppError } from "../middleware/error-handler.js";
 import { freshVerifiedLegacy, parseLegacySnapshot } from "../lib/tibapay-legacy-exposure.js";
 import { hashTerms, proposalEnabled, proposalState, publicProposal } from "../lib/tibapay-proposal.js";
+import {lockPartnerBill,matchesClosure,parseBillClosure} from "../lib/tibapay-bill-closure.js";
 import { partnerTokenMatches } from "../lib/tibapay-partner-auth.js";
 import { CONSENT_TEXT, CONSENT_VERSION, OPEN_LOAN_STATES, digest, makeConsentCode, normalizePartnerPhone, opaqueReference, parseIntake } from "../lib/tibapay-intake.js";
 
@@ -97,6 +98,8 @@ router.post("/applications",enabled,partner,async(req,res)=>{
   const input=parseIntake(req.body||{}), phone=normalizePartnerPhone(req.body?.phone);
   try {
     const result=await prisma.$transaction(async tx=>{
+      await lockPartnerBill(tx,input.billRef);
+      if(await tx.tibaPayBillClosure.findUnique({where:{billRef:input.billRef}}))throw new AppError("This hospital bill is permanently closed",409);
       const initial=await tx.tibaPayBorrowerLink.findUnique({where:{partnerRef:input.partnerRef}});
       if(!initial) throw new AppError("Verified account link required",403);
       await lockUser(tx,initial.userId);
@@ -186,6 +189,32 @@ router.post("/applications/proposal-response",enabled,partner,async(req,res)=>{
    return updated;
  });
  res.json({proposal:publicProposal(result)});
+});
+router.post("/hospital/close-bill",enabled,partner,async(req,res)=>{
+ if(process.env.TIBAPAY_BILL_CLOSURE_ENABLED!=="true")throw new AppError("Bill closure unavailable",404);
+ const input=parseBillClosure(req.body||{});
+ const closure=await prisma.$transaction(async tx=>{
+  await lockPartnerBill(tx,input.billRef);
+  const previous=await tx.tibaPayBillClosure.findUnique({where:{billRef:input.billRef}});
+  if(previous){if(!matchesClosure(previous,input))throw new AppError("Conflicting closure record",409);return previous;}
+  const initial=await tx.tibaPayHealthcareIntake.findUnique({where:{billRef:input.billRef}});
+  if(input.expectedIntakeId&&initial?.id!==input.expectedIntakeId)throw new AppError("Intake reference mismatch",409);
+  if(initial){
+    if(initial.hospitalRef!==input.hospitalRef||initial.amount!==BigInt(input.amount))throw new AppError("Bill facts mismatch",409);
+    await lockUser(tx,initial.userId);
+    const row=await tx.tibaPayHealthcareIntake.findUnique({where:{id:initial.id}});
+    if(!row||!["review_required","withdrawn"].includes(row.status))throw new AppError("Financially committed intake cannot be closed",409);
+    // This release is limited to the current non-binding review system.
+    // Future funded or binding agreements require their own close-out procedure.
+    await tx.tibaPayProposal.updateMany({where:{intakeId:row.id,state:{in:["prepared","acknowledged"]}},data:{state:"released"}});
+    await tx.tibaPayHealthcareIntake.update({where:{id:row.id},data:{status:"withdrawn"}});
+    await audit(tx,row.userId,"tibapay.bill_permanently_closed",row.id);
+  }
+  const created=await tx.tibaPayBillClosure.create({data:{billRef:input.billRef,hospitalRef:input.hospitalRef,amount:BigInt(input.amount),requestRef:input.requestRef,intakeId:initial?.id??null}});
+  await tx.auditEvent.create({data:{action:"tibapay.bill_closure_recorded",resourceType:"tibapay_bill_closure",resourceId:input.billRef,metadata:{requestRef:input.requestRef,hospitalRef:input.hospitalRef,remoteIntakeId:created.intakeId}}});
+  return created;
+ });
+ res.json({closed:true,billRef:closure.billRef,hospitalRef:closure.hospitalRef,requestRef:closure.requestRef,amount:Number(closure.amount),intakeId:closure.intakeId,settlementEnabled:false,paymentAuthorized:false});
 });
 router.post("/hospital/bill-status",enabled,partner,async(req,res)=>{
   // This endpoint serves hospital staff via the trusted TibaPay backend only.

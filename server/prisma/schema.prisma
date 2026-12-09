@@ -701,3 +701,13 @@ model TibaPayProposal {
   @@index([intakeId,preparedAt])
   @@map("tibapay_proposals")
 }
+
+model TibaPayBillClosure {
+ billRef String @id @map("bill_ref") @db.VarChar(100)
+ hospitalRef String @map("hospital_ref") @db.VarChar(100)
+ amount BigInt
+ intakeId String? @map("intake_id") @db.Uuid
+ requestRef String @unique @map("request_ref") @db.VarChar(100)
+ closedAt DateTime @default(now()) @map("closed_at")
+ @@map("tibapay_bill_closures")
+}
