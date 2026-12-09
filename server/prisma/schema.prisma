@@ -632,9 +632,27 @@ model TibaPayHealthcareIntake {
   payloadHash String   @map("payload_hash") @db.Char(64)
   status      String   @default("review_required") @db.VarChar(40)
   exposureSnapshot Json @map("exposure_snapshot")
+  review TibaPayCreditReview?
   createdAt   DateTime @default(now()) @map("created_at")
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@map("tibapay_healthcare_intakes")
+}
+
+model TibaPayCreditReview {
+  intakeId String @id @map("intake_id") @db.Uuid
+  stage String @default("officer_review") @db.VarChar(40)
+  evidence Json?
+  assessment Json?
+  officerId String? @map("officer_id") @db.Uuid
+  managerId String? @map("manager_id") @db.Uuid
+  finalApproverId String? @map("final_approver_id") @db.Uuid
+  reviewedAt DateTime? @map("reviewed_at")
+  decidedAt DateTime? @map("decided_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  intake TibaPayHealthcareIntake @relation(fields: [intakeId], references: [id], onDelete: Restrict)
+  @@index([stage, updatedAt])
+  @@map("tibapay_credit_reviews")
 }

@@ -116,9 +116,25 @@ router.post("/applications",enabled,partner,async(req,res)=>{
     res.status(result.duplicate?200:201).json({id:result.row.id,status:result.row.status,amount:Number(result.row.amount),duplicate:result.duplicate,approved:false,settlementEnabled:false});
   } catch(err) { if((err as {code?:string}).code==="P2002") throw new AppError("Bill reference already used; retry identical request",409); throw err; }
 });
+router.post("/applications/status",enabled,partner,async(req,res)=>{
+  const ref=opaqueReference(req.body?.partnerRef),phone=normalizePartnerPhone(req.body?.phone),billRef=opaqueReference(req.body?.billRef);
+  const link=await prisma.tibaPayBorrowerLink.findUnique({where:{partnerRef:ref}});
+  if(!link||link.revokedAt)throw new AppError("Verified account link required",403);
+  const result=await prisma.$transaction(async tx=>{
+    await lockUser(tx,link.userId);
+    const current=await tx.tibaPayBorrowerLink.findUnique({where:{partnerRef:ref}});
+    if(!current||current.revokedAt)throw new AppError("Verified account link required",403);
+    const user=await verified(tx,link.userId);
+    if(normalizePartnerPhone(user.phone)!==phone)throw new AppError("Verified account mismatch",403);
+    const row=await tx.tibaPayHealthcareIntake.findUnique({where:{billRef},include:{review:{select:{stage:true}}}});
+    if(!row||row.userId!==user.id)throw new AppError("Healthcare request not found",404);
+    return {id:row.id,status:row.status,reviewStage:row.status==="withdrawn"?"withdrawn":row.review?.stage??"officer_review",amount:Number(row.amount),approved:false,settlementEnabled:false};
+  });
+  res.json(result);
+});
 router.get("/admin/intakes",authenticateToken,requirePermissions("loan.review"),async(_req,res)=>{
   res.set("Cache-Control","no-store");
-  const rows=await prisma.tibaPayHealthcareIntake.findMany({where:{status:"review_required"},orderBy:{createdAt:"asc"},take:100,select:{id:true,userId:true,billRef:true,hospitalRef:true,amount:true,installments:true,status:true,exposureSnapshot:true,createdAt:true}});
+  const rows=await prisma.tibaPayHealthcareIntake.findMany({where:{status:"review_required"},orderBy:{createdAt:"asc"},take:100,select:{id:true,userId:true,billRef:true,hospitalRef:true,amount:true,installments:true,status:true,exposureSnapshot:true,createdAt:true,review:{select:{stage:true}}}});
   res.json({requests:rows.map(row=>({...row,amount:Number(row.amount)})),originationEnabled:false,settlementEnabled:false});
 });
 export default router;
