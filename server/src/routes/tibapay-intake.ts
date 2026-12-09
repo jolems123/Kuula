@@ -3,7 +3,8 @@ import { Prisma } from "@prisma/client";
 import prisma from "../lib/prisma.js";
 import { authenticateToken, hasPermission, requireRoles, requirePermissions } from "../middleware/auth.js";
 import { AppError } from "../middleware/error-handler.js";
-import { parseLegacySnapshot } from "../lib/tibapay-legacy-exposure.js";
+import { freshVerifiedLegacy, parseLegacySnapshot } from "../lib/tibapay-legacy-exposure.js";
+import { hashTerms, proposalEnabled, proposalState, publicProposal } from "../lib/tibapay-proposal.js";
 import { partnerTokenMatches } from "../lib/tibapay-partner-auth.js";
 import { CONSENT_TEXT, CONSENT_VERSION, OPEN_LOAN_STATES, digest, makeConsentCode, normalizePartnerPhone, opaqueReference, parseIntake } from "../lib/tibapay-intake.js";
 
@@ -59,6 +60,7 @@ router.post("/customer/revoke",authenticateToken,requireRoles("customer"),async(
     await tx.tibaPayBorrowerLink.updateMany({where:{userId,revokedAt:null},data:{revokedAt:new Date()}});
     await tx.tibaPayHealthcareIntake.updateMany({where:{userId,status:"review_required"},data:{status:"withdrawn"}});
     await tx.tibaPayLegacyExposure.updateMany({where:{userId},data:{verifiedAt:null,verifiedBy:null,verificationRef:null}});
+    await tx.tibaPayProposal.updateMany({where:{userId,state:{in:["prepared","acknowledged"]}},data:{state:"released"}});
     await audit(tx,userId,"tibapay.consent_revoked",userId);
   });
   res.json({revoked:true});
@@ -135,6 +137,7 @@ router.post("/legacy-exposure",enabled,partner,async(req,res)=>{
     if(previous&&observedAt.getTime()===previous.observedAt.getTime()&&previous.snapshotHash!==snapshot.snapshotHash)throw new AppError("Conflicting legacy snapshot",409);
     const data={snapshotHash:snapshot.snapshotHash,observedAt,receivedAt:new Date(),payload:snapshot};
     const changed=previous?.snapshotHash!==snapshot.snapshotHash;
+    if(changed)await tx.tibaPayProposal.updateMany({where:{userId:user.id,state:{in:["prepared","acknowledged"]}},data:{state:"released"}});
     await tx.tibaPayLegacyExposure.upsert({where:{userId:user.id},create:{userId:user.id,...data},update:{...data,...(changed?{verifiedAt:null,verifiedBy:null,verificationRef:null}:{})}});
     await tx.auditEvent.create({data:{subjectUserId:user.id,action:"tibapay.legacy_snapshot_received",resourceType:"tibapay_legacy_exposure",resourceId:user.id,metadata:{snapshotHash:snapshot.snapshotHash,...snapshot.totals}}});
   });
@@ -150,11 +153,39 @@ router.post("/applications/status",enabled,partner,async(req,res)=>{
     if(!current||current.revokedAt)throw new AppError("Verified account link required",403);
     const user=await verified(tx,link.userId);
     if(normalizePartnerPhone(user.phone)!==phone)throw new AppError("Verified account mismatch",403);
-    const row=await tx.tibaPayHealthcareIntake.findUnique({where:{billRef},include:{review:{select:{stage:true}}}});
+    const row=await tx.tibaPayHealthcareIntake.findUnique({where:{billRef},include:{review:{select:{stage:true}},proposals:{orderBy:{preparedAt:"desc"},take:1}}});
     if(!row||row.userId!==user.id)throw new AppError("Healthcare request not found",404);
-    return {id:row.id,status:row.status,reviewStage:row.status==="withdrawn"?"withdrawn":row.review?.stage??"officer_review",amount:Number(row.amount),approved:false,settlementEnabled:false};
+    return {id:row.id,status:row.status,reviewStage:row.status==="withdrawn"?"withdrawn":row.review?.stage??"officer_review",amount:Number(row.amount),proposal:proposalEnabled()&&row.proposals[0]?publicProposal(row.proposals[0]):null,approved:false,settlementEnabled:false};
   });
   res.json(result);
+});
+router.post("/applications/proposal-response",enabled,partner,async(req,res)=>{
+ if(!proposalEnabled())throw new AppError("Proposal response unavailable",404);
+ const ref=opaqueReference(req.body?.partnerRef),phone=normalizePartnerPhone(req.body?.phone),billRef=opaqueReference(req.body?.billRef);
+ const id=opaqueReference(req.body?.proposalId),hash=req.body?.termsHash,action=req.body?.action;
+ if(!/^[a-f0-9-]{36}$/i.test(id)||typeof hash!=="string"||! /^[a-f0-9]{64}$/.test(hash)||!["acknowledge","decline"].includes(action)||req.body?.nonBindingConfirmed!==true)throw new AppError("Explicit non-binding response required",400);
+ const initial=await prisma.tibaPayBorrowerLink.findUnique({where:{partnerRef:ref}});
+ if(!initial)throw new AppError("Verified account link required",403);
+ const result=await prisma.$transaction(async tx=>{
+   await lockUser(tx,initial.userId);
+   const link=await tx.tibaPayBorrowerLink.findUnique({where:{partnerRef:ref}});
+   if(!link||link.revokedAt||link.consentVersion!==CONSENT_VERSION)throw new AppError("Current account consent required",403);
+   const user=await verified(tx,link.userId);
+   if(normalizePartnerPhone(user.phone)!==phone)throw new AppError("Verified account mismatch",403);
+   const row=await tx.tibaPayProposal.findUnique({where:{id},include:{intake:true}});
+   if(!row||row.userId!==user.id||row.intake.billRef!==billRef||row.intake.status!=="review_required"||hash!==row.termsHash||hashTerms(row.terms)!==hash)throw new AppError("Matching proposal not found",404);
+   const state=proposalState(row),target=action==="acknowledge"?"acknowledged":"declined";
+   if(state===target)return row;
+   if(state!=="prepared"&&!(state==="acknowledged"&&target==="declined"))throw new AppError("Proposal no longer available",409);
+   if(target==="acknowledged"){
+     const current=freshVerifiedLegacy(await tx.tibaPayLegacyExposure.findUnique({where:{userId:user.id}}));
+     if(!current||current.snapshotHash!==row.legacyHash)throw new AppError("Reconciliation changed; request renewed review",409);
+   }
+   const updated=await tx.tibaPayProposal.update({where:{id},data:{state:target,respondedAt:new Date()}});
+   await audit(tx,user.id,"tibapay.proposal_"+target,id);
+   return updated;
+ });
+ res.json({proposal:publicProposal(result)});
 });
 router.get("/admin/intakes",enabled,authenticateToken,requirePermissions("loan.review"),async(req,res)=>{
   res.set("Cache-Control","no-store");

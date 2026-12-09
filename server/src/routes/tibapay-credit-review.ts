@@ -4,6 +4,7 @@ import prisma from "../lib/prisma.js";
 import { authenticateToken, hasPermission, requirePermissions } from "../middleware/auth.js";
 import { AppError } from "../middleware/error-handler.js";
 import { roleFitsLevel } from "../lib/credit-roles.js";
+import { lockCreditGate, makeProposalTerms, proposalEnabled, publicProposal } from "../lib/tibapay-proposal.js";
 import { freshVerifiedLegacy } from "../lib/tibapay-legacy-exposure.js";
 import { OPEN_LOAN_STATES, CONSENT_VERSION } from "../lib/tibapay-intake.js";
 import { calculateReview, parseEvidence, reviewPolicy } from "../lib/tibapay-credit-review.js";
@@ -68,11 +69,11 @@ router.post("/:id/assign",requirePermissions("admin.manage"),async(req,res)=>{
 router.get("/:id",async(req,res)=>{
  const id=uuid(String(req.params.id)), role=req.user!.role;
  if(![1,2,3].some(level=>roleFitsLevel(role,level)))throw new AppError("Credit reviewer required",403);
- const row=await prisma.tibaPayHealthcareIntake.findUnique({where:{id},include:{review:true}});
+ const row=await prisma.tibaPayHealthcareIntake.findUnique({where:{id},include:{review:true,proposals:{orderBy:{preparedAt:"desc"},take:1}}});
  if(!row)throw new AppError("Healthcare request not found",404);
  if(!hasPermission(role,"admin.manage") && ![row.review?.assignedOfficerId,row.review?.assignedManagerId,row.review?.assignedFinalId].includes(req.user!.userId))throw new AppError("Case outside assigned workload",403);
  await prisma.auditEvent.create({data:{actorId:req.user!.userId,subjectUserId:row.userId,action:"tibapay.review_viewed",resourceType:"tibapay_intake",resourceId:id}});
- res.json({id,stage:row.review?.stage??"officer_review",status:row.status,review:row.review,financialApproval:false});
+ res.json({id,stage:row.review?.stage??"officer_review",status:row.status,review:row.review,proposalEnabled:proposalEnabled(),proposal:row.proposals[0]?publicProposal(row.proposals[0]):null,financialApproval:false});
 });
 router.post("/:id/evidence",async(req,res)=>{
  if(!roleFitsLevel(req.user!.role,1))throw new AppError("Loan officer required",403);
@@ -108,5 +109,47 @@ router.post("/:id/decision",async(req,res)=>{
   return updated;
  });
  res.json({stage:result.stage,assessment:result.assessment,financialApproval:false,settlementEnabled:false});
+});
+router.post("/:id/proposal",requirePermissions("loan.approve"),async(req,res)=>{
+ if(!proposalEnabled())throw new AppError("Proposal preparation unavailable",404);
+ if(!roleFitsLevel(req.user!.role,3))throw new AppError("Final credit reviewer required",403);
+ const id=uuid(String(req.params.id)),actor=req.user!.userId,rationale=note(req.body?.rationale);
+ const result=await prisma.$transaction(async tx=>{
+  const row=await caseLocked(tx,id),review=row.review;
+  if(review?.stage!=="conditional_recommendation"||review.finalApproverId!==actor||review.assignedFinalId!==actor||!review.evidence||!review.assessment)throw new AppError("Assigned final recommendation required",409);
+  await lockCreditGate(tx,row.userId);
+  const legacy=await tx.tibaPayLegacyExposure.findUnique({where:{userId:row.userId}});
+  const fresh=freshVerifiedLegacy(legacy);
+  if(!fresh||!legacy?.verifiedBy||[review.officerId,review.managerId,review.finalApproverId].includes(legacy.verifiedBy))throw new AppError("Fresh independent legacy reconciliation required",409);
+  // Conservative pilot: no existing open Kuula loans or other pending healthcare requests.
+  if(await tx.loanApplication.count({where:{applicantId:row.userId,status:{in:OPEN_LOAN_STATES}}}))throw new AppError("Existing Kuula credit prevents provisional hold",409);
+  if(await tx.tibaPayHealthcareIntake.count({where:{userId:row.userId,id:{not:id},status:"review_required"}}))throw new AppError("Other healthcare requests must be resolved first",409);
+  const authority=await tx.$queryRaw<Array<{max_amount:bigint}>>(Prisma.sql`SELECT max_amount FROM credit_authority_limits WHERE role=${req.user!.role} LIMIT 1`);
+  if(!authority[0]||authority[0].max_amount<row.amount)throw new AppError("Configured approval authority required",403);
+  const computed=await assessment(tx,row,parseEvidence(review.evidence as Record<string,unknown>));
+  const keys=["policyVersion","annualNominalRateBps","principal","total","existingMonthlyDebt","affordableMonthly","combinedPrincipal","legacySnapshotHash","legacySnapshotVerified"];
+  if(!computed.conditionallyEligible||!computed.legacySnapshotVerified||keys.some(k=>(computed as Record<string,unknown>)[k]!==(review.assessment as Record<string,unknown>)[k]))throw new AppError("Review inputs changed; renew the credit review",409);
+  const now=new Date(), existing=await tx.tibaPayProposal.findFirst({where:{userId:row.userId,state:{in:["prepared","acknowledged"]},expiresAt:{gt:now}},orderBy:{preparedAt:"desc"}});
+  if(existing){if(existing.intakeId!==id)throw new AppError("Another provisional hold exists",409);return existing;}
+  const expiresAt=new Date(Math.min(now.getTime()+10*60000,legacy.observedAt.getTime()+15*60000,legacy.verifiedAt!.getTime()+24*3600000));
+  if(expiresAt.getTime()-now.getTime()<60000)throw new AppError("Refresh verified financial snapshot before preparing",409);
+  const {terms,termsHash}=makeProposalTerms(computed,row.billRef,row.hospitalRef);
+  const created=await tx.tibaPayProposal.create({data:{intakeId:id,userId:row.userId,principal:row.amount,terms,termsHash,legacyHash:fresh.snapshotHash,preparedBy:actor,preparedAt:now,expiresAt}});
+  await audit(tx,actor,row.userId,id,"tibapay.proposal_prepared",rationale);
+  return created;
+ });
+ res.json({proposal:publicProposal(result)});
+});
+router.post("/:id/reopen",requirePermissions("loan.approve"),async(req,res)=>{
+ if(!roleFitsLevel(req.user!.role,3))throw new AppError("Final credit reviewer required",403);
+ const id=uuid(String(req.params.id)),actor=req.user!.userId,rationale=note(req.body?.rationale);
+ await prisma.$transaction(async tx=>{
+  const row=await caseLocked(tx,id);
+  if(row.review?.assignedFinalId!==actor||row.review.stage!=="conditional_recommendation")throw new AppError("Assigned final reviewer required",403);
+  await tx.tibaPayProposal.updateMany({where:{intakeId:id,state:{in:["prepared","acknowledged"]}},data:{state:"released"}});
+  await tx.tibaPayCreditReview.update({where:{intakeId:id},data:{stage:"officer_review",managerId:null,finalApproverId:null}});
+  await audit(tx,actor,row.userId,id,"tibapay.review_reopened",rationale);
+ });
+ res.json({reopened:true});
 });
 export default router;

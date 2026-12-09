@@ -39,6 +39,10 @@ export function errorHandler(err: Error, req: Request, res: Response, _next: Nex
     return;
   }
 
+  if (/TibaPay provisional credit hold conflict/i.test(err?.message || "")) {
+    res.status(409).json({error:"An overlapping financing request is being reviewed. Retry after the temporary hold expires or contact support.",requestId:req.requestId??null});
+    return;
+  }
   if (err.name === "PrismaClientKnownRequestError") {
     res.status(400).json({ error: "Database operation failed", requestId: req.requestId ?? null });
     return;
