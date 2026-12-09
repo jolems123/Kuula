@@ -187,6 +187,15 @@ router.post("/applications/proposal-response",enabled,partner,async(req,res)=>{
  });
  res.json({proposal:publicProposal(result)});
 });
+router.post("/hospital/bill-status",enabled,partner,async(req,res)=>{
+  // This endpoint serves hospital staff via the trusted TibaPay backend only.
+  // Do not disclose borrower identity, KYC, credit evidence, terms or decline reasons.
+  const hospitalRef=opaqueReference(req.body?.hospitalRef),billRef=opaqueReference(req.body?.billRef);
+  const row=await prisma.tibaPayHealthcareIntake.findUnique({where:{billRef},select:{id:true,hospitalRef:true,billRef:true,amount:true,status:true,review:{select:{stage:true}}}});
+  if(!row||row.hospitalRef!==hospitalRef){res.json({found:false,settlementEnabled:false});return;}
+  const state=row.status==="withdrawn"?"withdrawn":row.review?.stage==="not_recommended"?"not_proceeding":row.review?.stage==="conditional_recommendation"?"review_complete":"under_review";
+  res.json({found:true,id:row.id,hospitalRef:row.hospitalRef,billRef:row.billRef,amount:Number(row.amount),state,settlementEnabled:false,paymentAuthorized:false});
+});
 router.get("/admin/intakes",enabled,authenticateToken,requirePermissions("loan.review"),async(req,res)=>{
   res.set("Cache-Control","no-store");
   const rows=await prisma.tibaPayHealthcareIntake.findMany({where:{status:"review_required",...(hasPermission(req.user!.role,"admin.manage")?{}:{review:{is:{OR:[{assignedOfficerId:req.user!.userId},{assignedManagerId:req.user!.userId},{assignedFinalId:req.user!.userId}]}}})},orderBy:{createdAt:"asc"},take:100,select:{id:true,userId:true,billRef:true,hospitalRef:true,amount:true,installments:true,status:true,exposureSnapshot:true,createdAt:true,review:{select:{stage:true}}}});
