@@ -19,6 +19,7 @@ import paymentRoutes from "./routes/payments.js";
 import disbursementRoutes from "./routes/disbursement-routes.js";
 import paymentProviderLimitRoutes from "./routes/payment-provider-limits.js";
 import partnerFinancingRoutes from "./routes/partner-financing-routes.js";
+import tibapayPartnerRoutes from "./routes/tibapay-partner.js";
 import partnerOfferGuardRoutes from "./routes/partner-offer-guard.js";
 import messageRoutes from "./routes/messages.js";
 import supportTicketRoutes from "./routes/support-tickets.js";
@@ -208,6 +209,7 @@ app.use("/api", ussdRoutes);
 
 app.use("/api/auth", authPrivacyGuardRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/v1/partners/tibapay", tibapayPartnerRoutes);
 app.use("/api/network", partnerFinancingRoutes);
 app.use("/api/network", networkFinancialFallbackGuard);
 app.use("/api/network", networkRoutes);
