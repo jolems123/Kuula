@@ -1,4 +1,5 @@
 import { PrismaClient, Prisma } from "@prisma/client";
+import { journalFor, type Line } from "./tibapay-sandbox-journal.js";
 import { applyEvent, fingerprint, makePool, openFacility, outstanding, type Agreement, type Event, type Facility, type Pool } from "./tibapay-lifecycle.js";
 
 // Deliberately not imported by any HTTP route, worker, or provider integration.
@@ -37,7 +38,7 @@ export class LifecycleSandbox {
           event_id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFERENCES tibapay_sim.pools(run_id), facility_id TEXT NOT NULL REFERENCES tibapay_sim.facilities(id),
           run_sequence BIGINT NOT NULL CHECK(run_sequence>0), version BIGINT NOT NULL CHECK(version>0), digest CHAR(64) NOT NULL, event JSONB NOT NULL, provider_ref TEXT UNIQUE,
           phase_before TEXT NOT NULL, phase_after TEXT NOT NULL, available_delta BIGINT NOT NULL, reserved_delta BIGINT NOT NULL, disbursed_delta BIGINT NOT NULL,
-          outstanding_delta BIGINT NOT NULL, recorded_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          outstanding_delta BIGINT NOT NULL, journal JSONB NOT NULL CHECK(jsonb_typeof(journal)='array'), recorded_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
           UNIQUE(run_id,run_sequence), UNIQUE(facility_id,version), CHECK(available_delta+reserved_delta+disbursed_delta=0))`;
         await tx.$executeRaw`CREATE OR REPLACE FUNCTION tibapay_sim.reject_history_change() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Sandbox event history is append-only'; END; $$`;
         await tx.$executeRaw`DROP TRIGGER IF EXISTS append_only ON tibapay_sim.events`;
@@ -88,10 +89,11 @@ export class LifecycleSandbox {
       assert(!next.duplicate,"Event projection/history mismatch");
       const providerRef=event.kind==="dispatch"||event.kind==="collection"||event.kind==="reversal"?event.reference:null;
       const version=row.version+1n;
+      const journal=journalFor(previous,next.facility,event);
       // Unique event id and provider ref are enforced globally, across all runs.
       // A failure anywhere rolls back the projection, reservation and event.
-      await tx.$executeRaw`INSERT INTO tibapay_sim.events(event_id,run_id,facility_id,run_sequence,version,digest,event,provider_ref,phase_before,phase_after,available_delta,reserved_delta,disbursed_delta,outstanding_delta)
-        VALUES (${event.id},${runId},${facilityId},${pools[0].event_count+1n},${version},${digest},${json(event)}::jsonb,${providerRef},${previous.phase},${next.facility.phase},${next.pool.available-pool.available},${next.pool.reserved-pool.reserved},${next.pool.disbursed-pool.disbursed},${outstanding(next.facility)-outstanding(previous)})`;
+      await tx.$executeRaw`INSERT INTO tibapay_sim.events(event_id,run_id,facility_id,run_sequence,version,digest,event,provider_ref,phase_before,phase_after,available_delta,reserved_delta,disbursed_delta,outstanding_delta,journal)
+        VALUES (${event.id},${runId},${facilityId},${pools[0].event_count+1n},${version},${digest},${json(event)}::jsonb,${providerRef},${previous.phase},${next.facility.phase},${next.pool.available-pool.available},${next.pool.reserved-pool.reserved},${next.pool.disbursed-pool.disbursed},${outstanding(next.facility)-outstanding(previous)},${json(journal)}::jsonb)`;
       await tx.$executeRaw`UPDATE tibapay_sim.pools SET available=${next.pool.available},reserved=${next.pool.reserved},disbursed=${next.pool.disbursed},event_count=event_count+1 WHERE run_id=${runId}`;
       await tx.$executeRaw`UPDATE tibapay_sim.facilities SET state=${json(next.facility)}::jsonb,version=${version},last_event_at=${BigInt(event.at)} WHERE id=${facilityId} AND run_id=${runId}`;
       return {...next,version:String(version)};
@@ -103,7 +105,7 @@ export class LifecycleSandbox {
       const pools=await tx.$queryRaw<PoolRow[]>`SELECT capacity,available,reserved,disbursed,event_count FROM tibapay_sim.pools WHERE run_id=${runId} FOR SHARE`;
       const persisted=pools[0];assert(persisted,"Virtual capital pool not found");
       const facilities=await tx.$queryRaw<Array<{id:string;initial_state:Facility;state:Facility;version:bigint}>>`SELECT id,initial_state,state,version FROM tibapay_sim.facilities WHERE run_id=${runId}`;
-      const events=await tx.$queryRaw<Array<{event_id:string;facility_id:string;run_sequence:bigint;version:bigint;digest:string;event:Event;phase_before:string;phase_after:string;available_delta:bigint;reserved_delta:bigint;disbursed_delta:bigint;outstanding_delta:bigint}>>`SELECT event_id,facility_id,run_sequence,version,digest,event,phase_before,phase_after,available_delta,reserved_delta,disbursed_delta,outstanding_delta FROM tibapay_sim.events WHERE run_id=${runId} ORDER BY run_sequence`;
+      const events=await tx.$queryRaw<Array<{event_id:string;facility_id:string;run_sequence:bigint;version:bigint;digest:string;event:Event;phase_before:string;phase_after:string;available_delta:bigint;reserved_delta:bigint;disbursed_delta:bigint;outstanding_delta:bigint;journal:Line[]}>>`SELECT event_id,facility_id,run_sequence,version,digest,event,phase_before,phase_after,available_delta,reserved_delta,disbursed_delta,outstanding_delta,journal FROM tibapay_sim.events WHERE run_id=${runId} ORDER BY run_sequence`;
       let pool=makePool(Number(persisted.capacity)),sequence=0n;
       const projections=new Map<string,{facility:Facility;version:bigint}>();
       for(const row of facilities){
@@ -118,6 +120,7 @@ export class LifecycleSandbox {
         const next=applyEvent(current.facility,pool,row.event);
         assert(!next.duplicate&&row.phase_before===current.facility.phase&&row.phase_after===next.facility.phase,"Journal transition mismatch");
         assert(Number(row.available_delta)===next.pool.available-pool.available&&Number(row.reserved_delta)===next.pool.reserved-pool.reserved&&Number(row.disbursed_delta)===next.pool.disbursed-pool.disbursed&&Number(row.outstanding_delta)===outstanding(next.facility)-outstanding(current.facility),"Journal balance delta mismatch");
+        assert(fingerprint(row.journal)===fingerprint(journalFor(current.facility,next.facility,row.event)),"Double-entry journal replay mismatch");
         pool=next.pool;projections.set(row.facility_id,{facility:next.facility,version:row.version});
       }
       assert(sequence===persisted.event_count&&fingerprint(pool)===fingerprint(poolFrom(persisted)),"Virtual capital projection mismatch");
@@ -131,7 +134,7 @@ export class LifecycleSandbox {
       const pools=await tx.$queryRaw<PoolRow[]>`SELECT capacity,available,reserved,disbursed,event_count FROM tibapay_sim.pools WHERE run_id=${runId} FOR SHARE`;
       const rows=await tx.$queryRaw<FacilityRow[]>`SELECT run_id,state,version,last_event_at FROM tibapay_sim.facilities WHERE id=${facilityId} AND run_id=${runId}`;
       assert(pools[0]&&rows[0],"Sandbox facility not found");
-      const history=await tx.$queryRaw<Array<{event_id:string;version:bigint;digest:string;event:Event;phase_before:string;phase_after:string;available_delta:bigint;reserved_delta:bigint;disbursed_delta:bigint;outstanding_delta:bigint}>>`SELECT event_id,version,digest,event,phase_before,phase_after,available_delta,reserved_delta,disbursed_delta,outstanding_delta FROM tibapay_sim.events WHERE run_id=${runId} AND facility_id=${facilityId} ORDER BY version`;
+      const history=await tx.$queryRaw<Array<{event_id:string;version:bigint;digest:string;event:Event;phase_before:string;phase_after:string;available_delta:bigint;reserved_delta:bigint;disbursed_delta:bigint;outstanding_delta:bigint;journal:Line[]}>>`SELECT event_id,version,digest,event,phase_before,phase_after,available_delta,reserved_delta,disbursed_delta,outstanding_delta,journal FROM tibapay_sim.events WHERE run_id=${runId} AND facility_id=${facilityId} ORDER BY version`;
       return {sandbox:true,facility:rows[0].state,pool:poolFrom(pools[0]),version:String(rows[0].version),history:history.map(h=>({...h,version:String(h.version),available_delta:Number(h.available_delta),reserved_delta:Number(h.reserved_delta),disbursed_delta:Number(h.disbursed_delta),outstanding_delta:Number(h.outstanding_delta)}))};
     });
   }
