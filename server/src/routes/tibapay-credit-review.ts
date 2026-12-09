@@ -1,7 +1,7 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { Prisma } from "@prisma/client";
 import prisma from "../lib/prisma.js";
-import { authenticateToken, requirePermissions } from "../middleware/auth.js";
+import { authenticateToken, hasPermission, requirePermissions } from "../middleware/auth.js";
 import { AppError } from "../middleware/error-handler.js";
 import { roleFitsLevel } from "../lib/credit-roles.js";
 import { OPEN_LOAN_STATES } from "../lib/tibapay-intake.js";
@@ -37,11 +37,32 @@ async function assessment(tx:Prisma.TransactionClient,row:{id:string;userId:stri
  const scheduledKuulaDebt=repayments.reduce((sum,r)=>sum+Math.max(0,Number(r.total-r.amountPaid)),0);
  return calculateReview({principal:Number(row.amount),installments:row.installments,openKuulaPrincipal:Number(loans._sum.amount??0n),scheduledKuulaDebt,pendingHealthcarePrincipal:Number(pending._sum.amount??0n),evidence,policy:reviewPolicy()});
 }
+router.get("/staff/options",requirePermissions("admin.manage"),async(_req,res)=>{
+ const staff=await prisma.user.findMany({where:{deletedAt:null,phoneVerified:true,role:{in:["loan_officer","officer","credit_manager","manager","final_approver","administrator","super_admin","admin"]}},select:{id:true,fullName:true,role:true},orderBy:{fullName:"asc"},take:250});
+ res.json({staff});
+});
+router.post("/:id/assign",requirePermissions("admin.manage"),async(req,res)=>{
+ const id=uuid(String(req.params.id)),actor=req.user!.userId;
+ const officer=uuid(String(req.body?.officerId||"")),manager=uuid(String(req.body?.managerId||"")),final=uuid(String(req.body?.finalApproverId||""));
+ const rationale=note(req.body?.rationale);
+ if(new Set([officer,manager,final]).size!==3)throw new AppError("Three separate reviewers required",400);
+ await prisma.$transaction(async tx=>{
+  const row=await caseLocked(tx,id);
+  if(row.review&&row.review.stage!=="officer_review")throw new AppError("Only cases awaiting officer review can be assigned",409);
+  const users=await tx.user.findMany({where:{id:{in:[officer,manager,final]},deletedAt:null,phoneVerified:true},select:{id:true,role:true}});
+  for(const [i,uid] of [officer,manager,final].entries())if(!roleFitsLevel(users.find(u=>u.id===uid)?.role,i+1))throw new AppError("Invalid reviewer role or account",400);
+  const data={assignedOfficerId:officer,assignedManagerId:manager,assignedFinalId:final};
+  await tx.tibaPayCreditReview.upsert({where:{intakeId:id},create:{intakeId:id,...data},update:data});
+  await audit(tx,actor,row.userId,id,"tibapay.review_assigned",rationale);
+ });
+ res.json({assigned:true});
+});
 router.get("/:id",async(req,res)=>{
  const id=uuid(String(req.params.id)), role=req.user!.role;
  if(![1,2,3].some(level=>roleFitsLevel(role,level)))throw new AppError("Credit reviewer required",403);
  const row=await prisma.tibaPayHealthcareIntake.findUnique({where:{id},include:{review:true}});
  if(!row)throw new AppError("Healthcare request not found",404);
+ if(!hasPermission(role,"admin.manage") && ![row.review?.assignedOfficerId,row.review?.assignedManagerId,row.review?.assignedFinalId].includes(req.user!.userId))throw new AppError("Case outside assigned workload",403);
  await prisma.auditEvent.create({data:{actorId:req.user!.userId,subjectUserId:row.userId,action:"tibapay.review_viewed",resourceType:"tibapay_intake",resourceId:id}});
  res.json({id,stage:row.review?.stage??"officer_review",status:row.status,review:row.review,financialApproval:false});
 });
@@ -50,7 +71,8 @@ router.post("/:id/evidence",async(req,res)=>{
  const id=uuid(String(req.params.id)),actor=req.user!.userId,evidence=parseEvidence(req.body||{}),rationale=note(req.body?.rationale);
  const result=await prisma.$transaction(async tx=>{
   const row=await caseLocked(tx,id);
-  if(row.review&&row.review.stage!=="officer_review")throw new AppError("Review already submitted",409);
+  if(row.review?.assignedOfficerId!==actor)throw new AppError("Case outside assigned workload",403);
+  if(row.review.stage!=="officer_review")throw new AppError("Review already submitted",409);
   const computed=await assessment(tx,row,evidence);
   const review=await tx.tibaPayCreditReview.upsert({where:{intakeId:id},create:{intakeId:id,stage:"manager_review",officerId:actor,evidence,assessment:computed,reviewedAt:new Date()},update:{stage:"manager_review",officerId:actor,evidence,assessment:computed,reviewedAt:new Date()}});
   await audit(tx,actor,row.userId,id,"tibapay.officer_review_submitted",rationale);
@@ -66,9 +88,11 @@ router.post("/:id/decision",async(req,res)=>{
   if(!review||!review.evidence)throw new AppError("Officer review required",409);
   const level=review.stage==="manager_review"?2:review.stage==="final_review"?3:0;
   if(!level||!roleFitsLevel(role,level))throw new AppError("Current review level not authorized",403);
+  if((level===2?review.assignedManagerId:review.assignedFinalId)!==actor)throw new AppError("Case outside assigned workload",403);
   if(actor===review.officerId||actor===review.managerId)throw new AppError("Independent reviewer required",403);
   const evidence=parseEvidence(review.evidence as Record<string,unknown>);
   const computed=await assessment(tx,row,evidence);
+  if(action==="recommend"&&level===3&&(!review.assessment || ["policyVersion","annualNominalRateBps","principal","total","existingMonthlyDebt","affordableMonthly","combinedPrincipal"].some(key=>(computed as Record<string,unknown>)[key]!==(review.assessment as Record<string,unknown>)[key])))throw new AppError("Assessment changed; return for renewed review",409);
   if(action==="recommend"&&!computed.conditionallyEligible)throw new AppError("Affordability or policy conditions not met",409);
   const stage=action==="return"?"officer_review":action==="decline"?"not_recommended":level===2?"final_review":"conditional_recommendation";
   const updated=await tx.tibaPayCreditReview.update({where:{intakeId:id},data:{stage,assessment:computed,managerId:action==="return"?null:level===2?actor:review.managerId,finalApproverId:action==="return"?null:level===3?actor:null,decidedAt:new Date()}});

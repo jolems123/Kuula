@@ -1,7 +1,7 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { Prisma } from "@prisma/client";
 import prisma from "../lib/prisma.js";
-import { authenticateToken, requireRoles, requirePermissions } from "../middleware/auth.js";
+import { authenticateToken, hasPermission, requireRoles, requirePermissions } from "../middleware/auth.js";
 import { AppError } from "../middleware/error-handler.js";
 import { partnerTokenMatches } from "../lib/tibapay-partner-auth.js";
 import { CONSENT_TEXT, CONSENT_VERSION, OPEN_LOAN_STATES, digest, makeConsentCode, normalizePartnerPhone, opaqueReference, parseIntake } from "../lib/tibapay-intake.js";
@@ -132,9 +132,9 @@ router.post("/applications/status",enabled,partner,async(req,res)=>{
   });
   res.json(result);
 });
-router.get("/admin/intakes",authenticateToken,requirePermissions("loan.review"),async(_req,res)=>{
+router.get("/admin/intakes",enabled,authenticateToken,requirePermissions("loan.review"),async(req,res)=>{
   res.set("Cache-Control","no-store");
-  const rows=await prisma.tibaPayHealthcareIntake.findMany({where:{status:"review_required"},orderBy:{createdAt:"asc"},take:100,select:{id:true,userId:true,billRef:true,hospitalRef:true,amount:true,installments:true,status:true,exposureSnapshot:true,createdAt:true,review:{select:{stage:true}}}});
+  const rows=await prisma.tibaPayHealthcareIntake.findMany({where:{status:"review_required",...(hasPermission(req.user!.role,"admin.manage")?{}:{review:{is:{OR:[{assignedOfficerId:req.user!.userId},{assignedManagerId:req.user!.userId},{assignedFinalId:req.user!.userId}]}}})},orderBy:{createdAt:"asc"},take:100,select:{id:true,userId:true,billRef:true,hospitalRef:true,amount:true,installments:true,status:true,exposureSnapshot:true,createdAt:true,review:{select:{stage:true}}}});
   res.json({requests:rows.map(row=>({...row,amount:Number(row.amount)})),originationEnabled:false,settlementEnabled:false});
 });
 export default router;

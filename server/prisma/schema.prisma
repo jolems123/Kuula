@@ -645,6 +645,9 @@ model TibaPayCreditReview {
   stage String @default("officer_review") @db.VarChar(40)
   evidence Json?
   assessment Json?
+  assignedOfficerId String? @map("assigned_officer_id") @db.Uuid
+  assignedManagerId String? @map("assigned_manager_id") @db.Uuid
+  assignedFinalId String? @map("assigned_final_id") @db.Uuid
   officerId String? @map("officer_id") @db.Uuid
   managerId String? @map("manager_id") @db.Uuid
   finalApproverId String? @map("final_approver_id") @db.Uuid
