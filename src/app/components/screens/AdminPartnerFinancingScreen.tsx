@@ -1,3 +1,5 @@
+import { TibaPayCreditReviewPanel } from "../TibaPayCreditReviewPanel";
+import { TibaPayFacilitiesPanel } from "../TibaPayFacilitiesPanel";
 import { useEffect, useState } from "react";
 import { Building2, RefreshCw, ShieldCheck } from "lucide-react";
 import { AdminLayout, AdminCard, AdminPageHeader, StatusBadge } from "../AdminLayout";
@@ -38,6 +40,10 @@ const money = (n: number) => `UGX ${Math.round(n).toLocaleString("en-UG")}`;
 export function AdminPartnerFinancingScreen({ onNavigate }: Props) {
   const token = useAppContext().state.session.token;
   const [requests, setRequests] = useState<PartnerRequest[]>([]);
+  const [healthIntakes, setHealthIntakes] = useState<Array<{id:string;userId:string;billRef:string;hospitalRef:string;amount:number;installments:number;status:string;exposureSnapshot:{openKuulaCount:number;openKuulaPrincipal:string;legacyTibaPayReconciled:boolean}}>>([]);
+  const [healthError, setHealthError] = useState("");
+  const [healthLoaded, setHealthLoaded] = useState(false);
+  const [selectedHealth,setSelectedHealth]=useState<string|null>(null);
   const [selected, setSelected] = useState<PartnerRequest | null>(null);
   const [network, setNetwork] = useState("mtn");
   const [reference, setReference] = useState("");
@@ -54,7 +60,13 @@ export function AdminPartnerFinancingScreen({ onNavigate }: Props) {
       if (selected) setSelected(result.requests.find((item) => item.id === selected.id) ?? null);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not load partner financing requests."); }
   };
-  useEffect(() => { void load(); }, [token]);
+  async function loadHealth() {
+    if (!token) return;
+    setHealthError(""); setHealthLoaded(false);
+    try { const result=await call<{requests:typeof healthIntakes}>(token,"/api/v1/partners/tibapay/admin/intakes"); setHealthIntakes(result.requests); setHealthLoaded(true); }
+    catch { setHealthError("Healthcare review queue could not be loaded."); }
+  }
+  useEffect(() => { void load(); void loadHealth(); }, [token]);
 
   const verify = async () => {
     if (!token || !selected || !reference.trim() || note.trim().length < 20 || busy) return;
@@ -73,7 +85,18 @@ export function AdminPartnerFinancingScreen({ onNavigate }: Props) {
   return <AdminLayout activeScreen="admin-partner-financing" onNavigate={onNavigate} title="Partner Financing">
     <AdminPageHeader title="Partner invoice & payee verification" subtitle="Restricted-purpose credit cannot become an offer until the invoice and an independently verified partner Mobile Money destination are confirmed." action={<button style={{ ...button, background: "white", color: "#334155", border: "1px solid #DCE6E0" }} onClick={() => void load()}><RefreshCw size={14}/> Refresh</button>} />
     {error && <div style={{ background: "#FFF1F1", color: "#991B1B", borderRadius: 10, padding: 12, marginBottom: 14, fontSize: 12 }}>{error}</div>}
-    <div style={{ display: "grid", gridTemplateColumns: "1.15fr 1fr", gap: 16 }}>
+    <AdminCard>
+      {token&&<TibaPayFacilitiesPanel token={token}/>}
+    </AdminCard>
+    <AdminCard>
+      <h3 style={{marginTop:0}}>TibaPay healthcare review queue</h3>
+      <p style={{fontSize:13,color:"#64748B"}}>Review-only requests. Existing Kuula exposure is a submission-time snapshot; historical TibaPay balances are not reconciled. No loan approval or payout is available here.</p>
+      <button type="button" style={button} onClick={()=>void loadHealth()}>Refresh healthcare requests</button>
+      {healthError&&<p role="alert">{healthError}</p>}
+      {healthLoaded&&healthIntakes.length===0&&<p>No pending healthcare reviews.</p>}
+      {healthLoaded&&healthIntakes.map(item=><div key={item.id} style={{borderTop:"1px solid #E2E8F0",padding:"12px 0",overflowWrap:"anywhere",fontSize:13}}><strong>{money(item.amount)} · {item.installments} month(s)</strong><div>Bill: {item.billRef}</div><div>Borrower: {item.userId}</div><div>Hospital: {item.hospitalRef}</div><div>Open Kuula facilities: {item.exposureSnapshot.openKuulaCount}; original principal: UGX {item.exposureSnapshot.openKuulaPrincipal}</div><div>Legacy TibaPay reconciliation required</div><button type="button" style={button} onClick={()=>setSelectedHealth(item.id===selectedHealth?null:item.id)}>{selectedHealth===item.id?"Close review":"Open credit review"}</button>{selectedHealth===item.id&&token&&<TibaPayCreditReviewPanel key={item.id} id={item.id} token={token} onChanged={()=>void loadHealth()}/>}</div>)}
+    </AdminCard>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: 16 }}>
       <AdminCard>
         <h3 style={{ marginTop: 0 }}>Verification queue</h3>
         {requests.length === 0 ? <p style={{ color: "#64748B", fontSize: 12 }}>No partner-credit requests require attention.</p> : requests.map((item) => <button key={item.id} onClick={() => setSelected(item)} style={{ width: "100%", border: selected?.id === item.id ? "2px solid #0B5E3A" : "1px solid #E2E8F0", background: selected?.id === item.id ? "#F0FDF4" : "white", borderRadius: 11, padding: 12, textAlign: "left", marginBottom: 9, cursor: "pointer" }}>

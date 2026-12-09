@@ -27,7 +27,8 @@
     "check:pricing-parity": "tsx scripts/check-pricing-parity.ts",
     "cap:sync": "npm run build && cap sync",
     "cap:android": "npm run cap:sync && cap open android",
-    "cap:ios": "npm run cap:sync && cap open ios"
+    "cap:ios": "npm run cap:sync && cap open ios",
+    "verify:tibapay": "npm --prefix server run verify:tibapay && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",

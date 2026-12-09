@@ -20,6 +20,7 @@ import { writeAuditEvent } from "../lib/audit.js";
 import { isBusinessLoanPurpose } from "../lib/business-loan-purpose.js";
 import { assertWithinApprovalAuthority } from "../lib/credit-authority.js";
 import { expireLapsedOffers } from "../lib/loan-offer-expiry.js";
+import { initiateRepaymentCollection } from "../lib/repayment-collection.js";
 import { parseReferralSource, type ReferralSource } from "../lib/referral-source.js";
 import {
   buildMarzPayWebhookUrl,
@@ -972,132 +973,8 @@ router.post("/repayment/payment-quote", authenticateToken, async (req: Request, 
 });
 
 router.post("/repayment/pay", authenticateToken, async (req: Request, res: Response) => {
-  const userId = req.user!.userId;
-  const repayment = await prisma.repayment.findFirst({
-    where: { userId, status: { not: "paid" } },
-    orderBy: { dueDate: "asc" },
-  });
-  if (!repayment) {
-    res.json({ repayment: null, attempt: { success: false, reason: "no-active-loan" }, isPending: false, isPartial: false });
-    return;
-  }
-  if (repayment.pendingCollectionRef) throw new AppError("A mobile-money repayment is already pending", 409);
-
-  const outstanding = Number(repayment.total) - Number(repayment.amountPaid);
-  const requested = req.body?.amount === undefined ? outstanding : Math.round(Number(req.body.amount));
-  if (!Number.isFinite(requested) || requested <= 0 || requested > outstanding) {
-    throw new AppError("Payment amount must be positive and cannot exceed the outstanding balance", 400);
-  }
-
-  const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user || user.deletedAt) throw new AppError("User not found", 404);
-  if (!user.phoneVerified) throw new AppError("Verify your phone before making a repayment", 403);
-
-  const phone = providerPhone(user.phone);
-  const application = await prisma.loanApplication.findFirst({ where: { applicantId: userId, loanId: repayment.loanId }, include: { agreementAcceptance: true } });
-  const recoverFees = Boolean(acceptedPaymentFees(application?.agreementAcceptance?.termsSnapshot));
-  let paymentQuote;
-  try { paymentQuote = collectionQuote(requested, recoverFees); }
-  catch (error) { throw new AppError(error instanceof Error ? error.message : "Payment quote unavailable", 400); }
-  if (recoverFees && (req.body?.feeConsent?.policyVersion !== paymentQuote.policyVersion || req.body?.feeConsent?.totalDebit !== paymentQuote.totalDebit)) throw new AppError("Review and confirm the total debit including provider fees before paying", 409);
-  const amount = providerAmount(paymentQuote.totalDebit);
-  const callbackUrl = providerCallbackUrl();
-  const reference = createPaymentReference();
-  const attempts = jsonAttempts(repayment.attempts);
-
-  await prisma.$transaction(async (tx) => {
-    const claim = await tx.repayment.updateMany({
-      where: { id: repayment.id, status: { not: "paid" }, pendingCollectionRef: null },
-      data: {
-        pendingCollectionRef: reference,
-        attempts: [...attempts, { at: new Date().toISOString(), method: "mobile-money-collection", amount, success: false, reason: "request-created", reference }] as Prisma.InputJsonValue,
-      },
-    });
-    if (claim.count !== 1) throw new AppError("A mobile-money repayment is already pending", 409);
-    await tx.transaction.create({
-      data: {
-        userId,
-        loanId: repayment.loanId,
-        type: "loan_payment",
-        amount: BigInt(amount),
-        customerFee: BigInt(paymentQuote.customerFee),
-        status: "pending",
-        reference,
-        provider: "marzpay",
-        providerStatus: "initiating",
-        reconciliationStatus: "unreconciled",
-      },
-    });
-  });
-
-  const result = await collectMoney({ phone, amount, reference, description: `Kuula repayment ${repayment.loanId}`, callbackUrl });
-  if (result.outcome === "unknown") {
-    // MarzPay may have sent the prompt. Keep the collection open so the callback or a
-    // status lookup can still credit the loan if the customer approves it.
-    await prisma.transaction.update({
-      where: { reference },
-      data: { providerStatus: "unknown", providerPayload: result.raw as Prisma.InputJsonValue, reconciliationStatus: "awaiting_provider" },
-    });
-    res.status(202).json({
-      repayment: { ...repayment, total: Number(repayment.total), amountPaid: Number(repayment.amountPaid), amount_paid: Number(repayment.amountPaid) },
-      attempt: { success: false, reason: "confirming-with-provider" },
-      isPending: true,
-      isPartial: requested < outstanding,
-      paymentQuote,
-      reference,
-      uuid: null,
-      message: "We are confirming this payment with Mobile Money. Do not pay again; your balance updates as soon as it is confirmed.",
-    });
-    return;
-  }
-  if (!result.accepted) {
-    const currentRepayment = await prisma.repayment.findUniqueOrThrow({ where: { id: repayment.id } });
-    await prisma.$transaction([
-      prisma.transaction.update({
-        where: { reference },
-        data: {
-          status: "failed",
-          providerStatus: result.status,
-          transactionId: result.uuid || null,
-          providerPayload: result.raw as Prisma.InputJsonValue,
-          reconciliationStatus: "reconciliation_required",
-        },
-      }),
-      prisma.repayment.update({
-        where: { id: repayment.id },
-        data: {
-          pendingCollectionRef: null,
-          attempts: [...jsonAttempts(currentRepayment.attempts), { at: new Date().toISOString(), method: "mobile-money-collection", amount, success: false, reason: "provider-request-rejected", reference, detail: result.message }] as Prisma.InputJsonValue,
-        },
-      }),
-    ]);
-    throw new AppError(`Mobile-money collection was not accepted: ${result.message}`, 502);
-  }
-
-  await prisma.transaction.update({
-    where: { reference },
-    data: { providerStatus: result.status || "processing", transactionId: result.uuid || null, providerPayload: result.raw as Prisma.InputJsonValue },
-  });
-  await writeAuditEvent({
-    actorId: userId,
-    subjectUserId: userId,
-    action: "loan.repayment_requested",
-    resourceType: "transaction",
-    resourceId: reference,
-    metadata: { loanId: repayment.loanId, amount, loanCredit: requested, customerFee: paymentQuote.customerFee },
-  });
-
-  res.json({
-    repayment: { ...repayment, total: Number(repayment.total), amountPaid: Number(repayment.amountPaid), amount_paid: Number(repayment.amountPaid) },
-    attempt: { success: false, reason: "pending-customer-approval" },
-    isPending: true,
-    isPartial: requested < outstanding,
-      paymentQuote,
-    amount,
-    reference,
-    uuid: result.uuid,
-    message: "Approve the mobile-money prompt on your phone to complete the repayment.",
-  });
+  const result = await initiateRepaymentCollection({ userId: req.user!.userId, amount: req.body?.amount, feeConsent: req.body?.feeConsent });
+  res.status(result.status).json(result.body);
 });
 
 export default router;

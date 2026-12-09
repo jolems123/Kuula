@@ -7,6 +7,7 @@ import { dispatchNextDisbursementLeg } from "./disbursements.js";
 import { writeAuditEvent } from "./audit.js";
 import { refundForTransaction } from "./refunds.js";
 import { payoutFee } from "./payment-fees.js";
+import { onDisbursementOutcome, onLoanMoneyAdjusted, onRepaymentOutcome } from "./tibapay-outbox.js";
 
 /**
  * Applies one final or interim MarzPay status (from an authenticated callback, a status
@@ -31,6 +32,7 @@ interface LinkedLeg {
   application_id: string;
   user_id: string;
   loan_id: string;
+  beneficiary_type: string;
 }
 
 /** Settled transactions whose MarzPay charge was estimated from the tariff; finance confirms it. */
@@ -114,7 +116,7 @@ async function holdForReconciliation(ledger: Transaction, event: MarzPayWebhookE
 async function settleDisbursementLeg(event: MarzPayWebhookEvent, ledger: Transaction): Promise<SettlementOutcome> {
   const linked = await prisma.$queryRaw<LinkedLeg[]>(Prisma.sql`
     SELECT l.id AS leg_id, l.batch_id, l.sequence, l.amount AS leg_amount, l.status AS leg_status,
-           b.approved_amount, b.total_planned, b.total_settled, b.application_id, b.user_id, b.loan_id
+           b.approved_amount, b.total_planned, b.total_settled, b.application_id, b.user_id, b.loan_id, b.beneficiary_type
     FROM disbursement_legs l
     JOIN disbursement_batches b ON b.id=l.batch_id
     WHERE l.reference=${event.reference}
@@ -196,8 +198,11 @@ async function settleDisbursementLeg(event: MarzPayWebhookEvent, ledger: Transac
         await tx.loanApplication.update({ where: { id: leg.application_id }, data: { status: "active", dueDate, disbursementRef: event.uuid || event.reference } });
         await tx.user.update({ where: { id: leg.user_id }, data: { loansTotal: { increment: 1 } } });
         await tx.notification.create({
-          data: { userId: leg.user_id, title: "Loan Disbursed", body: `UGX ${Number(leg.total_planned).toLocaleString()} has been sent to Mobile Money from your UGX ${Number(leg.approved_amount).toLocaleString()} principal. Disclosed customer disbursement fee: UGX ${Number(leg.approved_amount - leg.total_planned).toLocaleString()}.`, type: "success" },
+          data: leg.beneficiary_type === "partner"
+            ? { userId: leg.user_id, title: "Loan Disbursed", body: `Kuula has paid UGX ${Number(leg.total_planned).toLocaleString()} directly to your provider. Your repayment schedule starts today.`, type: "success" }
+            : { userId: leg.user_id, title: "Loan Disbursed", body: `UGX ${Number(leg.total_planned).toLocaleString()} has been sent to Mobile Money from your UGX ${Number(leg.approved_amount).toLocaleString()} principal. Disclosed customer disbursement fee: UGX ${Number(leg.approved_amount - leg.total_planned).toLocaleString()}.`, type: "success" },
         });
+        await onDisbursementOutcome(tx, leg.application_id, "settled");
       } else {
         await tx.$executeRaw(Prisma.sql`
           UPDATE disbursement_batches SET total_settled=${BigInt(totalSettled)}, status='partially_disbursed', failure_reason=NULL, updated_at=CURRENT_TIMESTAMP WHERE id=${leg.batch_id}::uuid
@@ -205,6 +210,7 @@ async function settleDisbursementLeg(event: MarzPayWebhookEvent, ledger: Transac
         await tx.notification.create({
           data: { userId: leg.user_id, title: "Loan Disbursement Progress", body: `UGX ${Number(leg.leg_amount).toLocaleString()} was sent successfully. The remaining approved amount is being processed.`, type: "info" },
         });
+        await onDisbursementOutcome(tx, leg.application_id, "partially_settled");
       }
       return { settled: true, complete, shouldDispatchNext: !complete };
     }
@@ -219,6 +225,7 @@ async function settleDisbursementLeg(event: MarzPayWebhookEvent, ledger: Transac
     await tx.$executeRaw(Prisma.sql`
       UPDATE disbursement_batches SET total_settled=${BigInt(totalSettled)}, status=${totalSettled > 0 ? "attention_required" : "failed"}, failure_reason='Provider declined or failed the disbursement', updated_at=CURRENT_TIMESTAMP WHERE id=${leg.batch_id}::uuid
     `);
+    await onDisbursementOutcome(tx, leg.application_id, "failed");
     await tx.notification.create({
       data: {
         userId: leg.user_id,
@@ -373,6 +380,7 @@ async function settleRepayment(tx: Prisma.TransactionClient, ledger: Transaction
       });
     }
     await tx.notification.create({ data: { userId: ledger.userId, title: "Payment Not Completed", body: "The mobile-money repayment was not completed. Your loan balance was not changed.", type: "warning" } });
+    await onRepaymentOutcome(tx, ledger.userId, ledger.loanId!, false);
     return false;
   }
 
@@ -381,6 +389,7 @@ async function settleRepayment(tx: Prisma.TransactionClient, ledger: Transaction
     // Money was received but there is nothing open to apply it to: a possible refund case.
     await postSettlementJournal(tx, { ...ledger, allocation: null });
     await tx.transaction.update({ where: { id: ledger.id }, data: { reconciliationStatus: "reconciliation_required" } });
+    await onLoanMoneyAdjusted(tx, ledger.userId, ledger.loanId, "repayment.unapplied");
     return true;
   }
   const application = await tx.loanApplication.findFirst({ where: { applicantId: ledger.userId, loanId: ledger.loanId! }, select: { interest: true, serviceFee: true } });
@@ -425,6 +434,7 @@ async function settleRepayment(tx: Prisma.TransactionClient, ledger: Transaction
       type: "success",
     },
   });
+  await onRepaymentOutcome(tx, ledger.userId, ledger.loanId!, true);
   return applied < paymentAmount;
 }
 
@@ -435,6 +445,7 @@ async function settleRefund(tx: Prisma.TransactionClient, ledger: Transaction, e
     await postSettlementJournal(tx, { ...ledger, refundSourceAccount: refund.sourceAccount });
     await tx.$executeRaw(Prisma.sql`UPDATE refund_requests SET status='completed', updated_at=CURRENT_TIMESTAMP WHERE id=${refund.id}::uuid`);
     await tx.notification.create({ data: { userId: refund.userId, title: "Refund Sent", body: `UGX ${Number(ledger.amount).toLocaleString()} has been refunded to your Mobile Money.`, type: "success" } });
+    await onLoanMoneyAdjusted(tx, refund.userId, ledger.loanId, "refund.completed");
     // Once everything a payment held has been refunded and confirmed, it no longer needs
     // a person's attention in the reconciliation queue.
     await tx.$executeRaw(Prisma.sql`

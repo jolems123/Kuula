@@ -1,7 +1,7 @@
 import type { User } from "@prisma/client";
 import prisma from "./prisma.js";
 import { AppError } from "../middleware/error-handler.js";
-import { generateOtpCode, hashOtp, otpExpiry, OTP_POLICY, type OtpPurpose } from "./otp.js";
+import { generateOtpCode, hashOtp, otpExpiry, otpLockExpiry, OTP_POLICY, verifyOtpHash, type OtpPurpose } from "./otp.js";
 import { sendOtpSms, smsConfigured } from "./sms.js";
 import { emailConfigured, sendTransactionalEmail } from "./email.js";
 import { isStaffRole } from "../middleware/auth.js";
@@ -66,5 +66,39 @@ export async function issueOtpForUser(user: User, purpose: OtpPurpose): Promise<
       error: error instanceof Error ? error.message : "Unknown SMS provider error",
     }));
     throw new AppError("Could not send the verification message. Try again later.", 503);
+  }
+}
+
+/**
+ * Checks a submitted code against the user's current OTP, counting failures and
+ * locking after the policy limit. Shared by sign-in and loan-agreement acceptance.
+ */
+export async function assertOtpForUser(user: Pick<User, "id" | "otpHash" | "otpPurpose" | "otpExpiresAt" | "otpAttempts" | "otpLockedUntil">, purpose: OtpPurpose, code: unknown): Promise<void> {
+  const supplied = typeof code === "string" ? code.trim() : "";
+  if (!/^\d{6}$/.test(supplied)) throw new AppError("Enter the 6-digit code", 400);
+
+  const now = new Date();
+  if (user.otpLockedUntil && user.otpLockedUntil > now) {
+    const seconds = Math.ceil((user.otpLockedUntil.getTime() - now.getTime()) / 1000);
+    throw new AppError(`Too many incorrect codes. Try again in ${seconds} seconds.`, 429);
+  }
+
+  if (
+    user.otpPurpose !== purpose
+    || !user.otpExpiresAt
+    || user.otpExpiresAt < now
+    || !verifyOtpHash(user.otpHash, user.id, purpose, supplied)
+  ) {
+    const attempts = (user.otpAttempts || 0) + 1;
+    const locked = attempts >= OTP_POLICY.maxAttempts;
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        otpAttempts: locked ? 0 : attempts,
+        otpLockedUntil: locked ? otpLockExpiry(now) : null,
+        ...(locked ? { otpHash: null, otpPurpose: null, otpExpiresAt: null } : {}),
+      },
+    });
+    throw new AppError(locked ? "Too many incorrect codes. Request a new code later." : "Invalid or expired code", locked ? 429 : 401);
   }
 }

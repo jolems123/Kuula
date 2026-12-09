@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-export type OtpPurpose = "phone_verify" | "password_reset" | "admin_login" | "staff_invite";
+export type OtpPurpose = "phone_verify" | "password_reset" | "admin_login" | "staff_invite" | "loan_acceptance";
 
 export const OTP_POLICY = {
   expiresMinutes: 10,

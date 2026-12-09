@@ -49,7 +49,9 @@ function messageFor(code: string, purpose: OtpPurpose): string {
       ? "complete Kuula staff sign in"
       : purpose === "staff_invite"
         ? "activate your Kuula staff account"
-        : "verify your Kuula phone number";
+        : purpose === "loan_acceptance"
+          ? "sign your Kuula healthcare loan agreement. Kuula pays the hospital directly"
+          : "verify your Kuula phone number";
   return `Your Kuula code is ${code}. Use it to ${action}. It expires in 10 minutes. Do not share this code.`;
 }
 
