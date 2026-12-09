@@ -1,0 +1,124 @@
+import { Router, Request, Response, NextFunction } from "express";
+import { Prisma } from "@prisma/client";
+import prisma from "../lib/prisma.js";
+import { authenticateToken, requireRoles, requirePermissions } from "../middleware/auth.js";
+import { AppError } from "../middleware/error-handler.js";
+import { partnerTokenMatches } from "../lib/tibapay-partner-auth.js";
+import { CONSENT_TEXT, CONSENT_VERSION, OPEN_LOAN_STATES, digest, makeConsentCode, normalizePartnerPhone, opaqueReference, parseIntake } from "../lib/tibapay-intake.js";
+
+const router = Router();
+function enabled(_req: Request, res: Response, next: NextFunction) {
+  res.set("Cache-Control", "no-store");
+  if (process.env.TIBAPAY_PARTNER_ENABLED !== "true" || process.env.TIBAPAY_INTAKE_ENABLED !== "true") { res.status(404).json({error:"Healthcare intake unavailable"}); return; }
+  next();
+}
+function partner(req: Request, res: Response, next: NextFunction) {
+  const secret = process.env.TIBAPAY_INTAKE_TOKEN;
+  if (!secret || secret === process.env.TIBAPAY_PARTNER_TOKEN || !partnerTokenMatches(req.get("authorization"), secret)) {
+    res.status(401).json({error:"Invalid intake credentials"}); return;
+  }
+  next();
+}
+async function verified(tx: Prisma.TransactionClient, userId: string) {
+  const user = await tx.user.findUnique({where:{id:userId},select:{id:true,phone:true,phoneVerified:true,kycVerified:true,deletedAt:true,role:true}});
+  const kyc = await tx.kycSubmission.findFirst({where:{userId},orderBy:{version:"desc"},select:{status:true}});
+  if (!user || user.deletedAt || !user.phoneVerified || !user.kycVerified || !["customer","user"].includes(user.role) || kyc?.status !== "verified") throw new AppError("Verified borrower account required",403);
+  return user;
+}
+async function lockUser(tx: Prisma.TransactionClient,userId:string) {
+  await tx.$queryRaw(Prisma.sql`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`);
+}
+async function audit(tx: Prisma.TransactionClient,userId:string,action:string,id:string) {
+  await tx.auditEvent.create({data:{subjectUserId:userId,action,resourceType:"tibapay_intake",resourceId:id,metadata:{source:"tibapay",consentVersion:CONSENT_VERSION}}});
+}
+router.get("/customer/consent", enabled, authenticateToken, requireRoles("customer"), (_req,res) => {
+  res.json({version:CONSENT_VERSION,text:CONSENT_TEXT,expiresInSeconds:600});
+});
+router.post("/customer/consent",enabled,authenticateToken,requireRoles("customer"),async(req,res)=>{
+  const userId=req.user!.userId;
+  const ref=opaqueReference(req.body?.partnerRef);
+  if(req.body?.accepted!==true || req.body?.version!==CONSENT_VERSION) throw new AppError("Explicit current consent required",400);
+  const code=makeConsentCode(), now=new Date(), expiresAt=new Date(now.getTime()+600000);
+  await prisma.$transaction(async tx=>{
+    await lockUser(tx,userId); await verified(tx,userId);
+    const existing=await tx.tibaPayBorrowerLink.findUnique({where:{userId}});
+    if(existing && (!existing.revokedAt || existing.partnerRef!==ref)) throw new AppError("Existing account link requires review",409);
+    const data={partnerRef:ref,tokenHash:digest(code),version:CONSENT_VERSION,issuedAt:now,expiresAt,consumedAt:null};
+    await tx.tibaPayLinkConsent.upsert({where:{userId},create:{userId,...data},update:data});
+    await audit(tx,userId,"tibapay.consent_granted",userId);
+  });
+  res.status(201).json({code,expiresAt,version:CONSENT_VERSION});
+});
+router.post("/customer/revoke",authenticateToken,requireRoles("customer"),async(req,res)=>{
+  res.set("Cache-Control","no-store");
+  const userId=req.user!.userId;
+  await prisma.$transaction(async tx=>{
+    await lockUser(tx,userId);
+    await tx.tibaPayLinkConsent.deleteMany({where:{userId}});
+    await tx.tibaPayBorrowerLink.updateMany({where:{userId,revokedAt:null},data:{revokedAt:new Date()}});
+    await tx.tibaPayHealthcareIntake.updateMany({where:{userId,status:"review_required"},data:{status:"withdrawn"}});
+    await audit(tx,userId,"tibapay.consent_revoked",userId);
+  });
+  res.json({revoked:true});
+});
+router.post("/link",enabled,partner,async(req,res)=>{
+  const ref=opaqueReference(req.body?.partnerRef), phone=normalizePartnerPhone(req.body?.phone);
+  const code=req.body?.code;
+  if(typeof code!=="string" || !/^[A-Za-z0-9_-]{43}$/.test(code)) throw new AppError("Invalid or expired consent",403);
+  const tokenHash=digest(code);
+  try {
+    const result=await prisma.$transaction(async tx=>{
+      const initial=await tx.tibaPayLinkConsent.findUnique({where:{tokenHash}});
+      if(!initial) throw new AppError("Invalid or expired consent",403);
+      await lockUser(tx,initial.userId);
+      const consent=await tx.tibaPayLinkConsent.findUnique({where:{tokenHash}});
+      if(!consent || consent.partnerRef!==ref || consent.version!==CONSENT_VERSION || consent.expiresAt<=new Date()) throw new AppError("Invalid or expired consent",403);
+      const user=await verified(tx,consent.userId);
+      if(normalizePartnerPhone(user.phone)!==phone) throw new AppError("Verified account mismatch",403);
+      const existing=await tx.tibaPayBorrowerLink.findUnique({where:{userId:user.id}});
+      if(existing && existing.partnerRef!==ref) throw new AppError("Existing account link requires review",409);
+      if(consent.consumedAt) {
+        if(existing && !existing.revokedAt) return existing;
+        throw new AppError("Invalid or expired consent",403);
+      }
+      const linked=await tx.tibaPayBorrowerLink.upsert({where:{userId:user.id},create:{userId:user.id,partnerRef:ref,consentVersion:CONSENT_VERSION},update:{revokedAt:null,linkedAt:new Date(),consentVersion:CONSENT_VERSION}});
+      await tx.tibaPayLinkConsent.update({where:{userId:user.id},data:{consumedAt:new Date()}});
+      await audit(tx,user.id,"tibapay.borrower_linked",linked.id);
+      return linked;
+    });
+    res.json({linked:true,linkId:result.id});
+  } catch(err) { if((err as {code?:string}).code==="P2002") throw new AppError("Existing account link requires review",409); throw err; }
+});
+router.post("/applications",enabled,partner,async(req,res)=>{
+  const input=parseIntake(req.body||{}), phone=normalizePartnerPhone(req.body?.phone);
+  try {
+    const result=await prisma.$transaction(async tx=>{
+      const initial=await tx.tibaPayBorrowerLink.findUnique({where:{partnerRef:input.partnerRef}});
+      if(!initial) throw new AppError("Verified account link required",403);
+      await lockUser(tx,initial.userId);
+      const link=await tx.tibaPayBorrowerLink.findUnique({where:{partnerRef:input.partnerRef}});
+      if(!link || link.revokedAt) throw new AppError("Verified account link required",403);
+      const user=await verified(tx,link.userId);
+      if(normalizePartnerPhone(user.phone)!==phone) throw new AppError("Verified account mismatch",403);
+      const existing=await tx.tibaPayHealthcareIntake.findUnique({where:{billRef:input.billRef}});
+      if(existing) {
+        if(existing.userId!==user.id || existing.payloadHash!==input.payloadHash) throw new AppError("Bill reference already used",409);
+        return {row:existing,duplicate:true};
+      }
+      const [loans,pending]=await Promise.all([
+        tx.loanApplication.aggregate({where:{applicantId:user.id,status:{in:OPEN_LOAN_STATES}},_sum:{amount:true},_count:true}),
+        tx.tibaPayHealthcareIntake.aggregate({where:{userId:user.id,status:"review_required"},_sum:{amount:true},_count:true}),
+      ]);
+      const row=await tx.tibaPayHealthcareIntake.create({data:{userId:user.id,billRef:input.billRef,hospitalRef:input.hospitalRef,amount:BigInt(input.amount),installments:input.installments,payloadHash:input.payloadHash,exposureSnapshot:{openKuulaCount:loans._count,openKuulaPrincipal:String(loans._sum.amount??0n),pendingHealthcareCount:pending._count,pendingHealthcarePrincipal:String(pending._sum.amount??0n),legacyTibaPayReconciled:false,authoritative:false}}});
+      await audit(tx,user.id,"tibapay.healthcare_intake_received",row.id);
+      return {row,duplicate:false};
+    });
+    res.status(result.duplicate?200:201).json({id:result.row.id,status:result.row.status,amount:Number(result.row.amount),duplicate:result.duplicate,approved:false,settlementEnabled:false});
+  } catch(err) { if((err as {code?:string}).code==="P2002") throw new AppError("Bill reference already used; retry identical request",409); throw err; }
+});
+router.get("/admin/intakes",authenticateToken,requirePermissions("loan.review"),async(_req,res)=>{
+  res.set("Cache-Control","no-store");
+  const rows=await prisma.tibaPayHealthcareIntake.findMany({where:{status:"review_required"},orderBy:{createdAt:"asc"},take:100,select:{id:true,userId:true,billRef:true,hospitalRef:true,amount:true,installments:true,status:true,exposureSnapshot:true,createdAt:true}});
+  res.json({requests:rows.map(row=>({...row,amount:Number(row.amount)})),originationEnabled:false,settlementEnabled:false});
+});
+export default router;
