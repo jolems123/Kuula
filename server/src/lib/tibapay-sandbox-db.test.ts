@@ -37,6 +37,6 @@ test("PostgreSQL: concurrent reservations, durable history, exact retry and cros
    await db.process(runId,loser.id,{...event("confirmed"),kind:"payout_confirmed",reference:ref("provider2"),amount:100000});
    await db.process(runId,loser.id,{...event("collection"),kind:"collection",reference:ref("receipt"),amount:60000});
    const reopened=await LifecycleSandbox.connect();
-   try{const after=await reopened.read(runId,loser.id);assert.deepEqual(after.facility.paid,[52000,8000]);assert.equal(after.pool.disbursed,100000);assert.equal(after.version,"6");assert.equal(after.history.length,6);assert.equal(after.history.at(-1)?.outstanding_delta,-60000);}finally{await reopened.close();}
+   try{const after=await reopened.read(runId,loser.id);assert.deepEqual(after.facility.paid,[52000,8000]);assert.equal(after.pool.disbursed,100000);assert.equal(after.version,"6");assert.equal(after.history.length,6);assert.equal(after.history.at(-1)?.outstanding_delta,-60000);const audit=await reopened.auditRun(runId);assert.equal(audit.verified,true);assert.equal(audit.facilities,2);assert.equal(audit.events,11);assert.deepEqual(audit.pool,after.pool);}finally{await reopened.close();}
  }finally{await db.close();}
 });
