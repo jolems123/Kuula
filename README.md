@@ -17,9 +17,11 @@ Kuula has a broad customer and operator interface, Android/iOS packaging,
 PostgreSQL data models, Node/Express APIs, KYC submission, loan application
 workflows, repayment operations, reporting, and multilingual screens.
 
-The repository is still under production hardening. **Do not use the current
-build for live disbursement or repayment collection until the
-real-money integrations and accounting controls are completed and tested.**
+Kuula has a deployed business-lending engine with MarzPay settlement,
+independent finance release, repayment allocation, and reconciliation. TibaPay
+healthcare facilities are separately gated by approved policy and configuration.
+Deployment availability is not evidence of successful live-money settlement.
+See [Production assurance](docs/PRODUCTION_ASSURANCE.md) for release gates.
 
 ## Product direction — business lending only
 

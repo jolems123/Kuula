@@ -199,6 +199,24 @@ app.get("/api/ready", async (_req, res) => {
         ,CASE WHEN to_regclass('public.loan_application_draft_photos') IS NULL THEN 'loan_application_draft_photos' END
         ,CASE WHEN to_regclass('public.support_tickets') IS NULL THEN 'support_tickets' END
         ,CASE WHEN to_regclass('public.collection_activities') IS NULL THEN 'collection_activities' END
+        ,CASE WHEN to_regclass('public.journal_entries') IS NULL THEN 'journal_entries' END
+        ,CASE WHEN to_regclass('public.tibapay_link_consents') IS NULL THEN 'tibapay_link_consents' END
+        ,CASE WHEN to_regclass('public.tibapay_borrower_links') IS NULL THEN 'tibapay_borrower_links' END
+        ,CASE WHEN to_regclass('public.tibapay_healthcare_intakes') IS NULL THEN 'tibapay_healthcare_intakes' END
+        ,CASE WHEN to_regclass('public.tibapay_credit_reviews') IS NULL THEN 'tibapay_credit_reviews' END
+        ,CASE WHEN to_regclass('public.tibapay_legacy_exposures') IS NULL THEN 'tibapay_legacy_exposures' END
+        ,CASE WHEN to_regclass('public.tibapay_credit_gates') IS NULL THEN 'tibapay_credit_gates' END
+        ,CASE WHEN to_regclass('public.tibapay_proposals') IS NULL THEN 'tibapay_proposals' END
+        ,CASE WHEN to_regclass('public.tibapay_bill_closures') IS NULL THEN 'tibapay_bill_closures' END
+        ,CASE WHEN to_regclass('public.tibapay_hospital_destinations') IS NULL THEN 'tibapay_hospital_destinations' END
+        ,CASE WHEN to_regclass('public.tibapay_facilities') IS NULL THEN 'tibapay_facilities' END
+        ,CASE WHEN to_regclass('public.tibapay_capital_reservations') IS NULL THEN 'tibapay_capital_reservations' END
+        ,CASE WHEN to_regclass('public.tibapay_outbox_events') IS NULL THEN 'tibapay_outbox_events' END
+        ,CASE WHEN to_regclass('public.tibapay_request_nonces') IS NULL THEN 'tibapay_request_nonces' END
+        ,CASE WHEN to_regclass('public.tibapay_repayment_requests') IS NULL THEN 'tibapay_repayment_requests' END
+        ,CASE WHEN to_regclass('public.tibapay_hospital_terms') IS NULL THEN 'tibapay_hospital_terms' END
+        ,CASE WHEN to_regclass('public.tibapay_recourse_claims') IS NULL THEN 'tibapay_recourse_claims' END
+        ,CASE WHEN to_regclass('public.tibapay_recourse_offsets') IS NULL THEN 'tibapay_recourse_offsets' END
       ], NULL) AS missing_tables
     `;
     if (schema.missing_tables.length) {

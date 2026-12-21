@@ -93,7 +93,10 @@ test("password-only staff signup cannot grant access or overwrite an existing pa
     assert.equal((await post("/staff/pending-staff/approve", {}, actorToken())).status, 403);
     assert.equal(approved, false);
     actorRole = "super_admin";
-    assert.equal((await post("/staff/pending-staff/approve", {}, actorToken())).status, 200);
+    assert.equal((await post("/staff/pending-staff/approve", {}, actorToken())).status, 400);
+    assert.equal(approved, false);
+    const approval = { reason: "Verified staff identity and assigned role against HR records." };
+    assert.equal((await post("/staff/pending-staff/approve", approval, actorToken())).status, 200);
     const signedIn = await post("/admin-login", credentials);
     assert.equal(signedIn.status, 200);
     const signedInPayload = await signedIn.json() as any;
@@ -114,7 +117,7 @@ test("password-only staff signup cannot grant access or overwrite an existing pa
     }
     approved = false;
     targetRole = "manager";
-    const legacyApproval = await post("/staff/pending-staff/approve", {}, actorToken());
+    const legacyApproval = await post("/staff/pending-staff/approve", approval, actorToken());
     assert.equal(legacyApproval.status, 200);
     assert.equal(approvedRole, "credit_manager");
   } finally {
