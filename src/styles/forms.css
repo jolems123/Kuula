@@ -1,0 +1,127 @@
+/* Shared Kuula Growth form system. A compound field has exactly one border,
+   owned by its wrapper; standalone controls own their own focus indicator. */
+:root {
+  --form-border: #A4B7CC;
+  --form-background: #FCFDFE;
+  --form-text: #132C48;
+  --form-placeholder: #64748B;
+  --form-focus: #1768B5;
+  --form-invalid: #B42318;
+  --form-radius: 12px;
+  --form-height: 48px;
+}
+
+.kx-glass, .kuula-input-group--dark {
+  --form-border: #7891AA;
+  --form-background: rgba(255,255,255,.09);
+  --form-text: #fff;
+  --form-placeholder: #C1D0E0;
+  --form-focus: #D5AC45;
+  --form-invalid: #FFADAD;
+}
+
+.kx-field { gap: 8px; min-width: 0; }
+.kx-field + .kx-field { margin-top: 18px; }
+.kx-label { font-size: 14px; font-weight: 600; line-height: 1.4; }
+.kx-hint { font-size: 13px; line-height: 1.5; }
+fieldset { min-width: 0; }
+legend { font-weight: 600; }
+
+/* Native standalone fields; don't turn checkboxes, file pickers or sliders
+   into text boxes, or interfere with OTP cells and intentionally unframed inputs. */
+:is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"],[type="color"],[type="button"],[type="submit"],[type="reset"],[type="image"],.kx-otp__cell), select, textarea):not(.kx-control *, .kuula-input-group *, [style*="border: none"], [style*="border: 0"], [style*="border: 0px"]) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--form-height);
+  padding: 10px 14px;
+  border: 1px solid var(--form-border) !important;
+  border-radius: var(--form-radius) !important;
+  background-color: var(--form-background) !important;
+  color: var(--form-text) !important;
+  font: inherit;
+  font-size: 16px !important;
+  line-height: 1.4;
+}
+select:not(.kx-control *, .kuula-input-group *) { padding-right: 32px; }
+textarea:not(.kx-control *, .kuula-input-group *) { min-height: 108px; resize: vertical; }
+:is(input, textarea)::placeholder { color: var(--form-placeholder); opacity: 1; }
+:is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: #1768B5; }
+:is(input[type="checkbox"], input[type="radio"]) { flex-shrink: 0; min-width: 16px; min-height: 16px; }
+input[type="file"] { max-width: 100%; min-width: 0; font-size: 14px; }
+input[type="file"]::file-selector-button { min-height: 44px; border: 1px solid var(--form-border); border-radius: 8px; background: #EDF5FC; color: #103B70; padding: 8px 12px; font-weight: 600; cursor: pointer; }
+:is(input, select, textarea):disabled { cursor: not-allowed; opacity: .65; }
+
+/* Use a single continuous 2px focus stroke, without a second outline. */
+:is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"]), select, textarea):not(.kx-control *, .kuula-input-group *):focus {
+  outline: none !important;
+  border-color: var(--form-focus) !important;
+  box-shadow: 0 0 0 1px var(--form-focus) !important;
+}
+:is(input, select, textarea)[aria-invalid="true"]:not(.kx-control *, .kuula-input-group *) {
+  border-color: var(--form-invalid) !important;
+}
+:is(input, select, textarea)[aria-invalid="true"]:not(.kx-control *, .kuula-input-group *):focus {
+  box-shadow: 0 0 0 1px var(--form-invalid) !important;
+}
+
+/* Shared password, phone, search and currency fields. */
+:is(.kx-control, .kuula-input-group) {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--form-height);
+  height: auto;
+  border: 1px solid var(--form-border);
+  border-radius: var(--form-radius);
+  background: var(--form-background);
+  color: var(--form-text);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.kuula-input-group { gap: 8px; }
+.kx-glass .kx-control { border-color: var(--form-border); background: var(--form-background); }
+:is(.kx-control, .kuula-input-group):focus-within,
+.kx-glass .kx-control:focus-within {
+  border-color: var(--form-focus);
+  box-shadow: 0 0 0 1px var(--form-focus);
+}
+:is(.kx-control, .kuula-input-group) > :is(input,select,textarea),
+.kx .kx-control > .kx-input {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  height: auto;
+  padding: 10px 12px;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--form-text) !important;
+  font-size: 16px;
+  line-height: 1.4;
+}
+:is(.kx-control, .kuula-input-group) > :is(input,textarea)::placeholder { color: var(--form-placeholder); opacity: 1; }
+.kuula-input-group > input { padding: 10px 0; }
+.kuula-input-group--amount { padding: 0 12px; }
+.kuula-input-group--amount > input { font-size: clamp(22px, 5vw, 30px) !important; font-weight: 800; color: #1768B5 !important; }
+.kx-control__action { flex: 0 0 44px; width: 44px; min-height: 44px; margin-right: 1px; }
+.kx-control__action:focus-visible { outline: 2px solid var(--form-focus) !important; outline-offset: -3px !important; box-shadow: none !important; }
+:is(.kx-control, .kuula-input-group):has(.kx-control__action:focus-visible) { box-shadow: none; border-color: var(--form-border); }
+:is(.kx-control, .kuula-input-group):is(.is-invalid, :has([aria-invalid="true"])),
+.kx-glass .kx-control.is-invalid { border-color: var(--form-invalid); }
+:is(.kx-control, .kuula-input-group):is(.is-invalid, :has([aria-invalid="true"])):focus-within {
+  border-color: var(--form-invalid);
+  box-shadow: 0 0 0 1px var(--form-invalid);
+}
+
+.kx .kx-otp__cell:focus { border-color: var(--form-focus); outline: none !important; box-shadow: 0 0 0 1px var(--form-focus) !important; }
+
+/* Keep a keyboard indicator visible in system high-contrast mode. */
+@media (forced-colors: active) {
+  :is(.kx-control, .kuula-input-group):focus-within,
+  :is(input,select,textarea):not(.kx-control *, .kuula-input-group *):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
+}

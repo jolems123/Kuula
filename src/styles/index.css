@@ -6,3 +6,6 @@
 @import './kuula-ui.css';
 /* Shared final layer for customer and staff visual consistency. */
 @import './fintech-finish.css';
+
+/* Form controls own their focus and sizing after all surface themes. */
+@import './forms.css';

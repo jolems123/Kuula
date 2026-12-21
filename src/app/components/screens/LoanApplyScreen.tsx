@@ -385,7 +385,7 @@ export function LoanApplyScreen({ onNavigate }: Props) {
   const moneyInput = (label: string, value: number, setter: (value: number) => void, hint: string) => (
     <label style={{ display: "block" }}>
       <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#42556C", marginBottom: 6 }}><UiText text={label} /></span>
-      <div style={{ display: "flex", alignItems: "center", border: "1px solid #D8E2ED", borderRadius: 12, background: "white", padding: "0 12px" }}>
+      <div className="kuula-input-group" style={{ padding: "0 12px" }}>
         <span style={{ fontSize: 12, color: "#66788C", fontWeight: 700 }}><UiText text={"UGX"} /></span>
         <input id={label === "Average monthly business sales" ? "loan-income" : label === "Total monthly operating expenses" ? "loan-expenses" : "loan-debt"} type="number" min={0} step={1} value={value} onChange={(e) => setter(Number(e.target.value))} style={{ flex: 1, height: 46, border: 0, outline: 0, paddingLeft: 10, fontWeight: 700, color: "#132C48" }} />
       </div>
@@ -442,7 +442,7 @@ export function LoanApplyScreen({ onNavigate }: Props) {
         )}
         <div className="p-5 rounded-2xl" style={{ background: "white", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", opacity: canApply ? 1 : 0.6 }}>
           <label style={{ fontSize: 12, fontWeight: 700, color: "#475569" }}>{t("loanApply.loanAmount").toUpperCase()}</label>
-          <div className="flex items-baseline gap-2 mt-2"><span style={{ fontSize: 15, fontWeight: 700, color: "#475569" }}><UiText text={"UGX"} /></span><input id="loan-amount" aria-label={uiText("Requested loan amount")} disabled={!canApply} type="number" value={amount} onChange={(e) => { const v = Number(e.target.value); if (canApply) setAmount(v); }} style={{ fontSize: 34, fontWeight: 800, color: "#1768B5", border: "none", outline: "none", background: "transparent", width: "100%" }} /></div>
+          <div className="kuula-input-group kuula-input-group--amount mt-2"><span style={{ fontSize: 15, fontWeight: 700, color: "#475569" }}><UiText text={"UGX"} /></span><input id="loan-amount" aria-label={uiText("Requested loan amount")} disabled={!canApply} type="number" value={amount} onChange={(e) => { const v = Number(e.target.value); if (canApply) setAmount(v); }} style={{ fontSize: 34, fontWeight: 800, color: "#1768B5", border: "none", outline: "none", background: "transparent", width: "100%" }} /></div>
           <input disabled={!canApply} type="range" min={MIN_AMOUNT} max={rangeMax} step={50000} value={amount} onChange={(e) => setAmount(Number(e.target.value))} style={{ width: "100%", accentColor: "#1768B5", marginTop: 12 }} />
           <div className="flex justify-between"><span style={{ fontSize: 11, color: "#9CA3AF" }}>{formatUGX(MIN_AMOUNT)}</span><span style={{ fontSize: 11, color: "#9CA3AF" }}>{formatUGX(maxEligibleAmount)}</span></div>
         </div>

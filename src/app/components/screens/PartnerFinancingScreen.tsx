@@ -144,7 +144,7 @@ export function PartnerFinancingScreen({ onNavigate }: Props) {
 
           <section style={{ marginTop: 14, background: "white", border: "1px solid #DFE7F0", borderRadius: 18, padding: 16 }}>
             <label style={{ fontSize: 11, fontWeight: 800, color: "#475569" }}><UiText text={"AMOUNT"} /></label>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 7 }}>
+            <div className="kuula-input-group kuula-input-group--amount" style={{ marginTop: 7 }}>
               <span style={{ color: "#66756C", fontWeight: 800 }}><UiText text={"UGX"} /></span>
               <input type="number" value={amount} min={effective?.minAmount ?? 0} max={maxAmount} onChange={(e) => setAmount(Math.max(0, Math.round(Number(e.target.value) || 0)))} style={{ border: 0, outline: 0, fontSize: 28, fontWeight: 900, color: "#1768B5", width: "100%", background: "transparent" }} />
             </div>

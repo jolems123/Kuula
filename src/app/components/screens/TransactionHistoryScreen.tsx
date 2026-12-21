@@ -114,7 +114,7 @@ export function TransactionHistoryScreen({ onNavigate }: Props) {
           <button onClick={downloadStatement} disabled={loading} aria-label={uiText("Download statement")} style={{ height: 36, padding: "0 10px", borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", color: "white", display: "flex", gap: 6, alignItems: "center", fontSize: 11, fontWeight: 700, cursor: loading ? "default" : "pointer", opacity: loading ? 0.55 : 1 }}>
             <Download size={14} /><UiText text={" Statement "} /></button>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.15)", borderRadius: 10, padding: "8px 12px" }}>
+        <div className="kuula-input-group kuula-input-group--dark" style={{ padding: "0 12px" }}>
           <Search size={14} color="rgba(255,255,255,0.7)" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={uiText("Search transactions...")} style={{ background: "transparent", border: "none", outline: "none", fontSize: 13, color: "white", flex: 1 }} />
         </div>

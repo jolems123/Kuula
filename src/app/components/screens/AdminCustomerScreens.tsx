@@ -52,7 +52,7 @@ export function AdminCustomerListScreen({ onNavigate }: Props) {
         title="All Customers"
         subtitle={loading ? "Loading…" : `${customers.length} registered users`}
         action={
-          <div style={{ display:"flex",alignItems:"center",gap:8,background:"white",borderRadius:8,padding:"6px 12px",border:"1px solid #E2E8F0",width:220 }}>
+          <div className="kuula-input-group" style={{ padding:"0 12px",width:220,maxWidth:"100%" }}>
             <Search size={14} color="#94A3B8"/>
             <input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search customers..." style={{ border:"none",outline:"none",fontSize:13,color:"#374151",flex:1 }}/>
           </div>
