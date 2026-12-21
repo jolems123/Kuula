@@ -42,7 +42,7 @@ app.use((req, res, next) => {
 // Website pages on a website host: "/" and clean paths such as "/pricing". Older links
 // to the single-page site and to ".html" paths redirect to the clean address.
 const sendSitePage = (res, page, status = 200) => {
-  res.status(status).setHeader("Cache-Control", "public, max-age=300");
+  res.status(status).setHeader("Cache-Control", "no-cache");
   res.sendFile(path.join(siteDir, `${page}.html`));
 };
 app.use((req, res, next) => {
@@ -60,6 +60,7 @@ app.use(express.static(distDir, {
   maxAge: "1h",
   setHeaders(res, filePath) {
     if (filePath.endsWith("index.html")) res.setHeader("Cache-Control", "no-store");
+    if (/[/\\]site[/\\]site\.css$/i.test(filePath) || /[/\\](?:kuula-logo|kuula-icon)\.svg$/i.test(filePath)) res.setHeader("Cache-Control", "no-cache");
     if (/\.[a-f0-9]{8,}\.(js|css)$/i.test(filePath)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
   },
 }));

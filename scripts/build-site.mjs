@@ -2,12 +2,14 @@
 // so every page shares the same header, navigation and footer. Run after editing:
 //   node scripts/build-site.mjs
 // The output is committed; scripts/serve-web.mjs serves it for the website hosts.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "public", "site");
+const styleVersion = createHash("sha256").update(readFileSync(path.join(outDir, "site.css"))).digest("hex").slice(0, 12);
 const APP = "https://app.kuulapp.com";
 const APPLY = `${APP}/#/create-account`;
 const SIGN_IN = `${APP}/#/welcome`;
@@ -52,7 +54,7 @@ function layout({ slug, title, description, body }) {
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="https://www.kuulapp.com${href}">
 <link rel="icon" href="/kuula-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/site/site.css">
+<link rel="stylesheet" href="/site/site.css?v=${styleVersion}">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
