@@ -2,7 +2,7 @@ import {useEffect,useState} from "react";
 import {env} from "../config/env";
 import {AdminCard} from "./AdminLayout";
 type Destination={hospitalRef:string;sourceHash:string;network:string|null;maskedAccount:string|null;sourceVerifiedAt:string|null;observedAt:string;profileId:string|null;checkedAt:string|null;sourceFresh:boolean;verificationRecorded:boolean};
-const btn={border:0,borderRadius:8,background:"#0B5E3A",color:"white",padding:"10px 14px",fontWeight:700} as const;
+const btn={border:0,borderRadius:8,background:"#1768B5",color:"white",padding:"10px 14px",fontWeight:700} as const;
 async function request<T>(token:string,path:string,body?:unknown):Promise<T>{
  const response=await fetch(env.API_BASE_URL+"/api/admin/tibapay/hospital-destinations"+path,{method:body===undefined?"GET":"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Destination check unavailable");return result as T;

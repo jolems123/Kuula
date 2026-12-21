@@ -16,7 +16,7 @@ export function ContactSupportScreen({ onNavigate }: Props) {
   const goBack = useReturnNavigation("help-support");
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F9FAFB" }}>
-      <div style={{ display: "flex", alignItems: "center", padding: "16px 16px 14px", background: "linear-gradient(135deg, #0B5E3A, #064A2E)" }}>
+      <div style={{ display: "flex", alignItems: "center", padding: "16px 16px 14px", background: "linear-gradient(135deg, #1768B5, #103B70)" }}>
         <button onClick={goBack} aria-label={uiText("Back")} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", display: "grid", placeItems: "center", cursor: "pointer" }}>
           <ArrowLeft size={18} color="white" />
         </button>
@@ -30,7 +30,7 @@ export function ContactSupportScreen({ onNavigate }: Props) {
 
         <div style={{ display: "grid", gap: 12 }}>
           <button onClick={() => onNavigate("user-support-chat")} style={{ width: "100%", textAlign: "left", background: "white", border: "1px solid #E5E7EB", borderRadius: 16, padding: 16, display: "flex", gap: 12, alignItems: "center", cursor: "pointer" }}>
-            <span style={{ width: 42, height: 42, borderRadius: 12, background: "#F3FAF7", display: "grid", placeItems: "center" }}><MessageCircle size={20} color="#0B5E3A" /></span>
+            <span style={{ width: 42, height: 42, borderRadius: 12, background: "#F1F7FC", display: "grid", placeItems: "center" }}><MessageCircle size={20} color="#1768B5" /></span>
             <div><strong style={{ display: "block", fontSize: 14, color: "#1F2937" }}><UiText text={"In-app support"} /></strong><span style={{ fontSize: 11.5, color: "#6B7280" }}><UiText text={"Send a message through Kuula's authenticated support channel."} /></span></div>
           </button>
 

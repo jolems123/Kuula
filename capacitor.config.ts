@@ -15,14 +15,14 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: {
       launchShowDuration: 1500,
-      backgroundColor: '#064A2E',
+      backgroundColor: '#103B70',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
       androidSplashResourceName: 'splash',
     },
     StatusBar: {
       style: 'LIGHT',
-      backgroundColor: '#064A2E',
+      backgroundColor: '#103B70',
       overlaysWebView: false,
     },
   },

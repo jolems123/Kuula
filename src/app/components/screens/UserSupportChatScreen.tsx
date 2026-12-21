@@ -83,8 +83,8 @@ export function UserSupportChatScreen({ onNavigate }: Props) {
     new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F8FAF9" }}>
-      <div style={{ background: "#0B5E3A", padding: "16px 16px 14px", display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F8FAFC" }}>
+      <div style={{ background: "#1768B5", padding: "16px 16px 14px", display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
         <button aria-label={uiText("Back")} onClick={goBack} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.16)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
           <ArrowLeft size={18} color="white" />
         </button>
@@ -112,7 +112,7 @@ export function UserSupportChatScreen({ onNavigate }: Props) {
                 <div style={{
                   padding: "10px 14px",
                   borderRadius: isMine ? "18px 18px 4px 18px" : "18px 18px 18px 4px",
-                  background: isMine ? "#0B5E3A" : "white",
+                  background: isMine ? "#1768B5" : "white",
                   color: isMine ? "white" : "#1F2937",
                   fontSize: 13,
                   lineHeight: 1.5,
@@ -136,13 +136,13 @@ export function UserSupportChatScreen({ onNavigate }: Props) {
           placeholder={uiText("Type a message...")}
           rows={1}
           maxLength={2000}
-          style={{ flex: 1, borderRadius: 20, border: "1.5px solid #DCE6E0", padding: "10px 16px", fontSize: 13, resize: "none", outline: "none", fontFamily: "inherit", lineHeight: 1.4, maxHeight: 100, overflowY: "auto" }}
+          style={{ flex: 1, borderRadius: 20, border: "1.5px solid #DCE5EE", padding: "10px 16px", fontSize: 13, resize: "none", outline: "none", fontFamily: "inherit", lineHeight: 1.4, maxHeight: 100, overflowY: "auto" }}
         />
         <button
           aria-label={uiText("Send support message")}
           disabled={!inputText.trim() || sending}
           onClick={() => { void handleSend(); }}
-          style={{ width: 44, height: 44, borderRadius: 22, background: inputText.trim() && !sending ? "#0B5E3A" : "#D9E2DD", border: "none", cursor: inputText.trim() && !sending ? "pointer" : "default", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
+          style={{ width: 44, height: 44, borderRadius: 22, background: inputText.trim() && !sending ? "#1768B5" : "#D9E2DD", border: "none", cursor: inputText.trim() && !sending ? "pointer" : "default", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
         >
           <Send size={18} color={inputText.trim() && !sending ? "white" : "#87968E"} />
         </button>

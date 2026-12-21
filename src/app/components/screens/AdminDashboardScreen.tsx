@@ -115,12 +115,12 @@ export function AdminDashboardScreen({ onNavigate }: Props) {
           </div>
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -16 }}>
-              <CartesianGrid vertical={false} stroke="#eef3f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#8c9892" }} axisLine={false} tickLine={false} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#8c9892" }} axisLine={false} tickLine={false} />
-              <Tooltip cursor={{ fill: "rgba(11, 94, 58, .06)" }} contentStyle={{ borderRadius: 10, border: "1px solid #e3ebe6", boxShadow: "0 8px 24px -12px rgba(4,53,31,.3)", fontSize: 13 }} />
+              <CartesianGrid vertical={false} stroke="#EEF3F8" />
+              <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#8996A7" }} axisLine={false} tickLine={false} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#8996A7" }} axisLine={false} tickLine={false} />
+              <Tooltip cursor={{ fill: "rgba(23,104,181, .06)" }} contentStyle={{ borderRadius: 10, border: "1px solid #DFE7F0", boxShadow: "0 8px 24px -12px rgba(12,45,84,.3)", fontSize: 13 }} />
               <Bar dataKey="loans" name="Applications" radius={[6, 6, 0, 0]} maxBarSize={44}>
-                {chartData.map((_, i) => <Cell key={i} fill={i === chartData.length - 1 ? "#0b5e3a" : "#bfe0cd"} />)}
+                {chartData.map((_, i) => <Cell key={i} fill={i === chartData.length - 1 ? "#1768B5" : "#bfe0cd"} />)}
               </Bar>
             </BarChart>
           </ResponsiveContainer>

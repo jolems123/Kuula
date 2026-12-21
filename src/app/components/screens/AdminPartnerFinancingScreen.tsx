@@ -34,8 +34,8 @@ async function call<T>(token: string, path: string, init?: RequestInit): Promise
   return body as T;
 }
 
-const input: React.CSSProperties = { width: "100%", height: 42, border: "1px solid #DCE6E0", borderRadius: 9, padding: "0 10px", boxSizing: "border-box" };
-const button: React.CSSProperties = { border: 0, background: "#0B5E3A", color: "white", borderRadius: 9, padding: "10px 14px", fontWeight: 800, cursor: "pointer" };
+const input: React.CSSProperties = { width: "100%", height: 42, border: "1px solid #DCE5EE", borderRadius: 9, padding: "0 10px", boxSizing: "border-box" };
+const button: React.CSSProperties = { border: 0, background: "#1768B5", color: "white", borderRadius: 9, padding: "10px 14px", fontWeight: 800, cursor: "pointer" };
 const money = (n: number) => `UGX ${Math.round(n).toLocaleString("en-UG")}`;
 
 export function AdminPartnerFinancingScreen({ onNavigate }: Props) {
@@ -84,7 +84,7 @@ export function AdminPartnerFinancingScreen({ onNavigate }: Props) {
   };
 
   return <AdminLayout activeScreen="admin-partner-financing" onNavigate={onNavigate} title="Partner Financing">
-    <AdminPageHeader title="Partner invoice & payee verification" subtitle="Restricted-purpose credit cannot become an offer until the invoice and an independently verified partner Mobile Money destination are confirmed." action={<button style={{ ...button, background: "white", color: "#334155", border: "1px solid #DCE6E0" }} onClick={() => void load()}><RefreshCw size={14}/> Refresh</button>} />
+    <AdminPageHeader title="Partner invoice & payee verification" subtitle="Restricted-purpose credit cannot become an offer until the invoice and an independently verified partner Mobile Money destination are confirmed." action={<button style={{ ...button, background: "white", color: "#334155", border: "1px solid #DCE5EE" }} onClick={() => void load()}><RefreshCw size={14}/> Refresh</button>} />
     {error && <div style={{ background: "#FFF1F1", color: "#991B1B", borderRadius: 10, padding: 12, marginBottom: 14, fontSize: 12 }}>{error}</div>}
     <AdminCard>
       {token&&<TibaPayFacilitiesPanel token={token}/>}
@@ -103,7 +103,7 @@ export function AdminPartnerFinancingScreen({ onNavigate }: Props) {
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: 16 }}>
       <AdminCard>
         <h3 style={{ marginTop: 0 }}>Verification queue</h3>
-        {requests.length === 0 ? <p style={{ color: "#64748B", fontSize: 12 }}>No partner-credit requests require attention.</p> : requests.map((item) => <button key={item.id} onClick={() => setSelected(item)} style={{ width: "100%", border: selected?.id === item.id ? "2px solid #0B5E3A" : "1px solid #E2E8F0", background: selected?.id === item.id ? "#F0FDF4" : "white", borderRadius: 11, padding: 12, textAlign: "left", marginBottom: 9, cursor: "pointer" }}>
+        {requests.length === 0 ? <p style={{ color: "#64748B", fontSize: 12 }}>No partner-credit requests require attention.</p> : requests.map((item) => <button key={item.id} onClick={() => setSelected(item)} style={{ width: "100%", border: selected?.id === item.id ? "2px solid #1768B5" : "1px solid #E2E8F0", background: selected?.id === item.id ? "#F0FDF4" : "white", borderRadius: 11, padding: 12, textAlign: "left", marginBottom: 9, cursor: "pointer" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><strong>{item.customer.fullName}</strong><StatusBadge status={item.status}/></div>
           <div style={{ marginTop: 5, fontSize: 11, color: "#64748B" }}>{item.product.name} · {item.partner.name}</div>
           <div style={{ marginTop: 4, fontSize: 12, fontWeight: 800 }}>{money(item.amount)} · {item.invoiceReference || "No invoice reference"}</div>
@@ -112,7 +112,7 @@ export function AdminPartnerFinancingScreen({ onNavigate }: Props) {
 
       <AdminCard>
         {!selected ? <div style={{ textAlign: "center", padding: 28, color: "#64748B" }}><Building2 size={30}/><p>Select a partner-credit request.</p></div> : <>
-          <div style={{ display: "flex", gap: 9, alignItems: "center" }}><ShieldCheck size={20} color="#0B5E3A"/><h3 style={{ margin: 0 }}>Verify settlement destination</h3></div>
+          <div style={{ display: "flex", gap: 9, alignItems: "center" }}><ShieldCheck size={20} color="#1768B5"/><h3 style={{ margin: 0 }}>Verify settlement destination</h3></div>
           <div style={{ marginTop: 14, display: "grid", gap: 7, fontSize: 12 }}>
             <div><span style={{ color: "#64748B" }}>Customer:</span> <strong>{selected.customer.fullName}</strong></div>
             <div><span style={{ color: "#64748B" }}>KYC:</span> <strong>{selected.customer.kycVerified ? "Verified" : "Not verified"}</strong></div>
@@ -125,7 +125,7 @@ export function AdminPartnerFinancingScreen({ onNavigate }: Props) {
           <div style={{ height: 1, background: "#E2E8F0", margin: "14px 0" }}/>
           <label style={{ fontSize: 11, fontWeight: 800, color: "#475569" }}>NETWORK<select value={network} onChange={(e) => setNetwork(e.target.value)} style={{ ...input, marginTop: 5 }}><option value="mtn">MTN MoMo</option><option value="airtel">Airtel Money</option></select></label>
           <label style={{ display: "block", marginTop: 10, fontSize: 11, fontWeight: 800, color: "#475569" }}>VERIFIED PARTNER MOBILE MONEY NUMBER<input value={reference} onChange={(e) => setReference(e.target.value)} style={{ ...input, marginTop: 5 }} placeholder="+256…" /></label>
-          <label style={{ display: "block", marginTop: 10, fontSize: 11, fontWeight: 800, color: "#475569" }}>VERIFICATION NOTE<textarea value={note} onChange={(e) => setNote(e.target.value)} style={{ width: "100%", minHeight: 90, border: "1px solid #DCE6E0", borderRadius: 9, padding: 10, marginTop: 5, boxSizing: "border-box" }} placeholder="Record how the invoice and settlement account were independently verified…" /></label>
+          <label style={{ display: "block", marginTop: 10, fontSize: 11, fontWeight: 800, color: "#475569" }}>VERIFICATION NOTE<textarea value={note} onChange={(e) => setNote(e.target.value)} style={{ width: "100%", minHeight: 90, border: "1px solid #DCE5EE", borderRadius: 9, padding: 10, marginTop: 5, boxSizing: "border-box" }} placeholder="Record how the invoice and settlement account were independently verified…" /></label>
           <p style={{ fontSize: 10.5, lineHeight: 1.5, color: "#64748B" }}>This action succeeds only if this exact number/network already has an active verified partner destination profile under Payment Provider Limits.</p>
           <button disabled={busy || !reference.trim() || note.trim().length < 20} onClick={() => void verify()} style={{ ...button, width: "100%", opacity: busy || !reference.trim() || note.trim().length < 20 ? .55 : 1 }}>{busy ? "Verifying…" : "Verify invoice & payee"}</button>
         </>}

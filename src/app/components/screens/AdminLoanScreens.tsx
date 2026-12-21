@@ -54,7 +54,7 @@ function BusinessPhotoReview({ token, applicationId }: { token: string; applicat
     <strong style={{ fontSize: 14 }}>Applicant business photographs</strong>
     <p style={{ color: "#64748B", fontSize: 12 }}>Compare premises, applicant identity and other evidence. Images alone do not establish authenticity.</p>
     {loading ? <p style={{ fontSize: 12 }}>Loading private evidence...</p> : <>
-      <p style={{ color: missing.length ? "#B45309" : "#0B5E3A", fontSize: 12 }}>
+      <p style={{ color: missing.length ? "#B45309" : "#1768B5", fontSize: 12 }}>
         {!photos.length ? "No optional business photos provided" : missing.length ? "Optional photos not provided: " + missing.join(", ") : "Photos received — authenticity still requires review"}
       </p>
       {photos.map(photo => <button key={photo.id} type="button" onClick={() => void open(photo.id)}
@@ -207,7 +207,7 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
         action={
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             {pendingCount > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: "#F59E0B", background: "#FEF3C7", padding: "6px 14px", borderRadius: 8 }}>{pendingCount} Pending</span>}
-            {canAssignOfficer && <button type="button" onClick={() => onNavigate("admin-officer-assignment")} style={{ padding: "8px 12px", borderRadius: 8, border: "none", background: "#0B5E3A", color: "white", fontWeight: 700, cursor: "pointer" }}>Assign field officers</button>}
+            {canAssignOfficer && <button type="button" onClick={() => onNavigate("admin-officer-assignment")} style={{ padding: "8px 12px", borderRadius: 8, border: "none", background: "#1768B5", color: "white", fontWeight: 700, cursor: "pointer" }}>Assign field officers</button>}
           </div>
         }
       />
@@ -245,7 +245,7 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
         <AdminTable
           columns={["Applicant / business", "Amount", "Loan purpose", "Applied", "Decision", "Status", "Action"]}
           rows={filtered.map((a) => [
-            <div key={a.id + "-name"}><strong>{a.applicantName || "—"}</strong>{a.businessProfile && <div style={{ fontSize: 11, color: "#64748B" }}>{a.businessProfile.businessName} · {a.businessProfile.sector}</div>}{a.referralSource && <div style={{ fontSize: 11, color: "#0B5E3A", fontWeight: 700 }}>Referred by {referralLabel(a.referralSource)}</div>}</div>,
+            <div key={a.id + "-name"}><strong>{a.applicantName || "—"}</strong>{a.businessProfile && <div style={{ fontSize: 11, color: "#64748B" }}>{a.businessProfile.businessName} · {a.businessProfile.sector}</div>}{a.referralSource && <div style={{ fontSize: 11, color: "#1768B5", fontWeight: 700 }}>Referred by {referralLabel(a.referralSource)}</div>}</div>,
             <strong key={a.id + "-amount"} style={{ whiteSpace: "nowrap", fontSize: 15, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{ugx(a.amount)}</strong>,
             <span key={a.id + "-purpose"} style={{ fontSize: 14, lineHeight: 1.5 }}>{a.purpose}</span>,
             <span key={a.id + "-applied"} style={{ whiteSpace: "nowrap", fontSize: 14 }}>{fmtDate(a.createdAt)}</span>,
@@ -255,13 +255,13 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
               <div key={a.id + "-act"} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <button type="button" className="kx-btn kx-btn--secondary" style={{ minHeight: 40, padding: "9px 13px", fontSize: 14, whiteSpace: "nowrap" }} onClick={(e) => { e.stopPropagation(); setSelectedId(a.id); setReviewNotes(a.businessReviewNotes ?? ""); setReviewError(""); }}>View details</button>
                 <button type="button" onClick={(e) => { e.stopPropagation(); setSelectedId(a.id); setReviewNotes(a.businessReviewNotes ?? ""); setReviewError(""); }}
-                  style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #0B5E3A", background: "white", color: "#0B5E3A", fontWeight: 700, fontSize: 11 }}>Review business</button>
+                  style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #1768B5", background: "white", color: "#1768B5", fontWeight: 700, fontSize: 11 }}>Review business</button>
                 {canAssignOfficer && <button type="button" onClick={(e) => {
                   e.stopPropagation();
                   setCreditOperationsSelection({ applicationId: a.id, applicantName: a.applicantName });
                   onNavigate("admin-officer-assignment");
                 }}
-                  style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #0B5E3A", background: "white", color: "#0B5E3A", fontWeight: 700, fontSize: 11 }}>Assign officer</button>}
+                  style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #1768B5", background: "white", color: "#1768B5", fontWeight: 700, fontSize: 11 }}>Assign officer</button>}
                 {a.businessProfile && <span style={{ fontSize: 10, color: "#556B5D" }}>{a.businessReviewStatus === "verified" ? "Verified" : "Needs verification"}</span>}
                 <button disabled={busyId === a.id || (Boolean(a.businessProfile) && a.businessReviewStatus !== "verified")} title={a.businessProfile && a.businessReviewStatus !== "verified" ? "Complete the documented business verification before approval" : "Approve loan"} onClick={(e) => { e.stopPropagation(); void decide(a.id, "approved"); }}
                   style={{ padding: "4px 10px", borderRadius: 6, background: "#178654", color: "white", border: "none", fontSize: 11, fontWeight: 600, opacity: a.businessProfile && a.businessReviewStatus !== "verified" ? 0.4 : 1, cursor: busyId === a.id ? "not-allowed" : "pointer" }}>
@@ -321,10 +321,10 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
                   ["Existing debt payments (declared)", ugx(selected.businessProfile.monthlyExistingDebt)],
                   ["Guarantor contacts", selected.businessProfile.guarantors?.map(guarantor => `${guarantor.name} (${guarantor.phone})`).join(" · ") || "Not supplied on this application"],
                   ["Business verification", selected.businessReviewStatus ?? "Pending"],
-                ] as [string, string][]).map(([label, value]) => <div key={label}><dt style={{ color: "#68766F", marginBottom: 4 }}>{label}</dt><dd style={{ fontWeight: 700, margin: 0, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{value}</dd></div>)}
+                ] as [string, string][]).map(([label, value]) => <div key={label}><dt style={{ color: "#66788C", marginBottom: 4 }}>{label}</dt><dd style={{ fontWeight: 700, margin: 0, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{value}</dd></div>)}
               </dl>
               {token && <BusinessPhotoReview token={token} applicationId={selected.id} />}
-              <p style={{ fontSize: 12, color: "#68766F", marginTop: 12 }}>Declarations require independent document / field evidence. Do not mark verified based only on what the borrower entered.</p>
+              <p style={{ fontSize: 12, color: "#66788C", marginTop: 12 }}>Declarations require independent document / field evidence. Do not mark verified based only on what the borrower entered.</p>
               {["pending", "resubmitted"].includes(selected.status) && (
                 <div style={{ marginTop: 16 }}>
                   <label htmlFor="business-review-notes" style={{ display: "block", fontSize: 13, fontWeight: 700 }}>Verification findings and supporting evidence reference</label>
@@ -368,7 +368,7 @@ export function AdminActiveLoansListScreen({ onNavigate }: Props) {
       <ExportToolbar title="Authorized active facilities" filename="kuula-active-facilities" columns={["Customer","Application ID","Amount (UGX)","Applied","Status"]} rows={apps.map(a=>[a.applicantName||"—",a.id,a.amount,fmtDate(a.createdAt),a.status])} disabled={loading}/>
       <ListSearch value={recordSearch} onChange={setRecordSearch} placeholder="Search active customer or loan ID" />
       <div style={{ display:"flex",gap:14,marginBottom:20 }}>
-        <StatCard label="Active Loans" value={loading ? "…" : String(apps.length)} color="#0B5E3A" icon={<></>} />
+        <StatCard label="Active Loans" value={loading ? "…" : String(apps.length)} color="#1768B5" icon={<></>} />
         <StatCard label="Total Amount" value={loading ? "…" : `UGX ${(apps.reduce((s, a) => s + a.amount, 0) / 1000000).toFixed(1)}M`} color="#178654" icon={<></>} />
         <StatCard label="Pending Decisions" value={loading ? "…" : String(apps.filter(a => a.status === "pending").length)} color="#F59E0B" icon={<></>} />
       </div>

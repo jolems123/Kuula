@@ -60,7 +60,7 @@ export function PrivacySecurityScreen({ onNavigate }: Props) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F9FAFB", paddingTop: 0 }}>
-      <div style={{ display: "flex", alignItems: "center", padding: "16px 16px 14px", background: "linear-gradient(135deg, #0B5E3A, #064A2E)" }}>
+      <div style={{ display: "flex", alignItems: "center", padding: "16px 16px 14px", background: "linear-gradient(135deg, #1768B5, #103B70)" }}>
         <button onClick={goBack} aria-label={uiText("Back")} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
           <ArrowLeft size={18} color="white" />
         </button>
@@ -73,14 +73,14 @@ export function PrivacySecurityScreen({ onNavigate }: Props) {
 
         <div style={card}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: showChange ? 16 : 0 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 12, background: "#F3FAF7", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Lock size={18} color="#0B5E3A" />
+            <div style={{ width: 40, height: 40, borderRadius: 12, background: "#F1F7FC", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Lock size={18} color="#1768B5" />
             </div>
             <div style={{ flex: 1 }}>
               <p style={{ fontSize: 14, fontWeight: 700, color: "#1F2937", margin: 0 }}><UiText text={"Change PIN"} /></p>
               <p style={{ fontSize: 11, color: "#9CA3AF", margin: "2px 0 0" }}>{PIN_LENGTH}<UiText text={"-digit app PIN"} /></p>
             </div>
-            <button type="button" onClick={() => { setShowChange(!showChange); setError(""); }} style={{ padding: "6px 12px", borderRadius: 8, background: "#F3FAF7", border: "none", color: "#0B5E3A", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+            <button type="button" onClick={() => { setShowChange(!showChange); setError(""); }} style={{ padding: "6px 12px", borderRadius: 8, background: "#F1F7FC", border: "none", color: "#1768B5", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
               <UiText text={showChange ? "Cancel" : "Change"} />
             </button>
           </div>
@@ -92,7 +92,7 @@ export function PrivacySecurityScreen({ onNavigate }: Props) {
               </label>
               <label style={{ fontSize: 12, color: "#6B7280" }}><UiText text={"Confirm new PIN "} /><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={PIN_LENGTH} value={confirmPin} onChange={(e) => setConfirmPin(digitsOnly(e.target.value))} style={input} />
               </label>
-              <button type="submit" disabled={busy} style={{ width: "100%", height: 44, marginTop: 4, borderRadius: 10, background: "linear-gradient(135deg, #0B5E3A, #064A2E)", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
+              <button type="submit" disabled={busy} style={{ width: "100%", height: 44, marginTop: 4, borderRadius: 10, background: "linear-gradient(135deg, #1768B5, #103B70)", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
                 <UiText text={busy ? "Saving…" : "Set New PIN"} />
               </button>
             </form>
@@ -119,7 +119,7 @@ export function PrivacySecurityScreen({ onNavigate }: Props) {
           ].map((item, i) => (
             <button key={item.target} type="button" onClick={() => onNavigate(item.target)} style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", border: "none", background: "none", borderBottom: i === 0 ? "1px solid #F3F4F6" : "none", cursor: "pointer" }}>
               <span style={{ fontSize: 13, color: "#374151" }}><UiText text={item.label} /></span>
-              <span style={{ fontSize: 12, color: "#0B5E3A", fontWeight: 700 }}><UiText text={"View →"} /></span>
+              <span style={{ fontSize: 12, color: "#1768B5", fontWeight: 700 }}><UiText text={"View →"} /></span>
             </button>
           ))}
         </div>

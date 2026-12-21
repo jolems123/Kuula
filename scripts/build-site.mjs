@@ -23,6 +23,7 @@ const ugx = (value) => `UGX ${value.toLocaleString("en-US")}`;
 
 const NAV = [
   ["/business-loans", "Business loans"],
+  ["/tibapay", "TibaPay"],
   ["/how-it-works", "How it works"],
   ["/pricing", "Pricing"],
   ["/eligibility", "Who can apply"],
@@ -43,7 +44,7 @@ function layout({ slug, title, description, body }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${pageTitle}</title>
 <meta name="description" content="${description}">
-<meta name="theme-color" content="#0b5e3a">
+<meta name="theme-color" content="#1768B5">
 <link rel="canonical" href="https://www.kuulapp.com${href}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kuula">
@@ -57,7 +58,7 @@ function layout({ slug, title, description, body }) {
 <a class="skip" href="#content">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/"><img src="/kuula-icon.svg" alt="" width="36" height="36">Kuula</a>
+    <a class="brand" href="/"><img src="/kuula-logo.svg" alt="Kuula" width="122" height="41"></a>
     <nav class="nav" aria-label="Main">${navLinks}</nav>
     <div class="header-actions">
       <a class="button button-quiet" href="${SIGN_IN}">Sign in</a>
@@ -77,12 +78,13 @@ ${body.trim()}
     <div class="footer-grid">
       <div class="footer-brand">
         <h2>Kuula Microfinance Limited</h2>
-        <p>Business loans for traders, shop owners and growing businesses in Uganda. Business lending only; every loan is subject to review and approval.</p>
+        <p>Business loans for traders, shop owners and growing businesses in Uganda. Every loan is subject to review and approval. TibaPay is a separate hospital-verified financing product.</p>
       </div>
       <div>
         <h2>Borrowing</h2>
         <ul>
           <li><a href="/business-loans">Business loans</a></li>
+          <li><a href="/tibapay">TibaPay</a></li>
           <li><a href="/how-it-works">How it works</a></li>
           <li><a href="/pricing">Pricing</a></li>
           <li><a href="/eligibility">Who can apply</a></li>
@@ -139,13 +141,13 @@ const pages = [
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <h1>Business loans with the cost written down before you say yes.</h1>
+      <h1>Business finance that moves you forward.</h1>
       <p class="lede">Kuula lends to traders, shop owners and growing businesses in Uganda. Apply on your phone, get reviewed by a real credit team, and receive the money on MTN or Airtel Mobile Money.</p>
       <div class="actions">
         <a class="button button-primary" href="${APPLY}">Apply now</a>
         <a class="button button-quiet" href="/pricing">See what a loan costs</a>
       </div>
-      <p class="small-print">Business lending only. Every application is reviewed, and not every application is approved.</p>
+      <p class="small-print">Business loans only through this application. Every application is reviewed; approval is not guaranteed.</p>
     </div>
     <div>
       <div class="receipt" role="figure" aria-label="Example loan cost">
@@ -210,6 +212,7 @@ const pages = [
     </div>
   </div>
 </section>
+<section class="section partner-band"><div class="wrap two"><div><h2>Healthcare financing through TibaPay</h2><p>TibaPay is a separate Kuula product for hospital-verified treatment financing, subject to facility participation and credit approval.</p></div><div><a class="button button-quiet" href="/tibapay">Learn about TibaPay</a></div></div></section>
 ${closing("Ready to grow your business?", "Create your account in a few minutes and apply when you are ready.")}
 `,
   },
@@ -556,6 +559,19 @@ ${closing("Still deciding?", "Create an account and look around. Nothing is char
     </div>
   </div>
 </section>
+`,
+  },
+  {
+    slug: "tibapay",
+    title: "TibaPay",
+    description: "Hospital-verified healthcare financing from Kuula Microfinance Limited, subject to eligibility and availability.",
+    body: `
+<section class="hero partner-hero"><div class="wrap hero-grid"><div>
+  <h1>Healthcare financing for your treatment.</h1>
+  <p class="lede">TibaPay is a separate product of Kuula Microfinance Limited, designed for verified medical bills at participating hospitals. Financing is subject to eligibility, facility participation and credit approval.</p>
+  <div class="actions"><a class="button button-primary" href="/contact">Ask about TibaPay</a><a class="button button-quiet" href="${APP}/#/partner-financing">Check your financing status</a></div>
+</div><div class="receipt"><p>Maximum financing amount</p><p class="figure">UGX 2,000,000</p><p>Subject to assessment and approval. Your approved amount, terms and full repayment cost may differ.</p></div></div></section>
+<section class="section"><div class="wrap two"><div><h2>How it works</h2><ol class="steps"><li><div><h3>Hospital verification</h3><p>A participating hospital verifies the treatment and eligible bill.</p></div></li><li><div><h3>Credit assessment</h3><p>Kuula reviews affordability and eligibility.</p></div></li><li><div><h3>Review the offer</h3><p>Review the approved amount, terms and total repayment cost before accepting.</p></div></li></ol></div><div class="aside-box"><h3>Important to know</h3><p>Financing is not guaranteed. Confirm facility participation and current service availability before relying on a financing offer. TibaPay is separate from Kuula's ordinary business lending.</p><a href="/contact">Contact Kuula</a></div></div></section>
 `,
   },
   {

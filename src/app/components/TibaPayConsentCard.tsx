@@ -3,7 +3,7 @@ import { env } from "../config/env";
 
 type Consent = {version:string;text:string;expiresInSeconds:number};
 const card={background:"white",borderRadius:16,padding:16,display:"grid",gap:10} as const;
-const button={border:0,borderRadius:9,background:"#0B5E3A",color:"white",padding:"10px 14px",fontWeight:700} as const;
+const button={border:0,borderRadius:9,background:"#1768B5",color:"white",padding:"10px 14px",fontWeight:700} as const;
 async function request<T>(token:string,path:string,body?:unknown):Promise<T>{
  const response=await fetch(env.API_BASE_URL+"/api/v1/partners/tibapay/customer/"+path,{method:body===undefined?"GET":"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
  if(!response.ok) throw new Error(response.status===404?"Healthcare linking is not enabled.":"Account linking could not be completed. Verify your identity and retry.");

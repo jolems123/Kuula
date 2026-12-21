@@ -5,7 +5,7 @@ type Totals={loanCount:number;exposurePrincipal:number;outstanding:number;except
 type RecordRow={userId:string;snapshotHash:string;observedAt:string;verifiedAt:string|null;totals:Totals};
 type Detail={userId:string;verifiedAt:string|null;snapshot:{snapshotHash:string;observedAt:string;totals:Totals;rows:Array<{loanRef:string;status:string;principal:number;fee:number;settled:number;recordedPaid:number;outstanding:number;flags:string[]}>}};
 const money=(n:number)=>"UGX "+n.toLocaleString("en-UG");
-const btn={border:0,borderRadius:8,background:"#0B5E3A",color:"white",padding:"10px 14px",fontWeight:700} as const;
+const btn={border:0,borderRadius:8,background:"#1768B5",color:"white",padding:"10px 14px",fontWeight:700} as const;
 async function request<T>(token:string,path:string,body?:unknown):Promise<T>{
  const response=await fetch(env.API_BASE_URL+"/api/admin/tibapay/legacy-reconciliation"+path,{method:body===undefined?"GET":"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Legacy reconciliation unavailable");return result as T;

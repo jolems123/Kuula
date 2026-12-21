@@ -4,7 +4,7 @@ import { env } from "../config/env";
 type Review={stage:string;status:string;proposalEnabled?:boolean;proposal?:{id:string;state:string;expiresAt:string;termsHash:string;terms:{principal:number;total:number}}|null;review:{assignedOfficerId?:string;assignedManagerId?:string;assignedFinalId?:string;assessment?:{total:number;affordableMonthly:number;combinedPrincipal:number;flags:string[];schedule:Array<{month:number;total:number}>}}|null};
 type Staff={id:string;fullName:string;role:string};
 const field={width:"100%",padding:8,border:"1px solid #CBD5E1",borderRadius:8,boxSizing:"border-box"} as const;
-const button={border:0,borderRadius:8,background:"#0B5E3A",color:"white",padding:"10px 14px",fontWeight:700} as const;
+const button={border:0,borderRadius:8,background:"#1768B5",color:"white",padding:"10px 14px",fontWeight:700} as const;
 const amountFields=[["verifiedMonthlyIncome","Verified monthly income (UGX)"],["monthlyEssentialExpenses","Essential monthly expenses (UGX)"],["otherMonthlyDebt","Other monthly debt (UGX)"],["legacyTibaPayMonthlyDebt","Legacy TibaPay monthly debt (UGX)"],["legacyTibaPayPrincipal","Legacy TibaPay principal (UGX)"]] as const;
 async function request<T>(token:string,path:string,body?:unknown):Promise<T>{
  const response=await fetch(env.API_BASE_URL+"/api/admin/tibapay/reviews/"+path,{method:body===undefined?"GET":"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});

@@ -23,7 +23,7 @@ export function CustomerPrivacyPolicyScreen({ onNavigate }: Props) {
   const goBack = useReturnNavigation(state.session.isAuthenticated ? "about-app" : "welcome");
   return (
     <div style={{ display:"flex",flexDirection:"column",height:"100%",background:"#F9FAFB",paddingTop: 0 }}>
-      <div style={{ display:"flex",alignItems:"center",padding:"16px 16px 14px",background:"linear-gradient(135deg,#0B5E3A,#064A2E)" }}>
+      <div style={{ display:"flex",alignItems:"center",padding:"16px 16px 14px",background:"linear-gradient(135deg,#1768B5,#103B70)" }}>
         <button onClick={goBack} aria-label={uiText("Back")} style={{ width:36,height:36,borderRadius:10,background:"rgba(255,255,255,0.2)",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer" }}><ArrowLeft size={18} color="white"/></button>
         <span style={{ fontSize:17,fontWeight:700,color:"white",marginLeft:12 }}><UiText text={"Privacy Policy"} /></span>
       </div>
@@ -50,7 +50,7 @@ export function CustomerPrivacyPolicyScreen({ onNavigate }: Props) {
           ))}
           <div style={{ borderTop:"1px solid #F3F4F6", paddingTop:12, marginTop:4, textAlign:"center" }}>
             <p style={{ fontSize:11,color:"#9CA3AF",margin:"0 0 4px" }}><UiText text={"This policy is also published at:"} /></p>
-            <p style={{ fontSize:12,color:"#0B5E3A",fontWeight:700,margin:0 }}>https://kuula.ug/privacy</p>
+            <p style={{ fontSize:12,color:"#1768B5",fontWeight:700,margin:0 }}>https://kuula.ug/privacy</p>
             <p style={{ fontSize:11,color:"#9CA3AF",margin:"8px 0 0" }}><UiText text={"Questions? privacy@kuula.ug · 0800 123 456 (toll-free)"} /></p>
           </div>
         </div>
@@ -65,7 +65,7 @@ export function CustomerTermsScreen({ onNavigate }: Props) {
   const goBack = useReturnNavigation(state.session.isAuthenticated ? "about-app" : "welcome");
   return (
     <div style={{ display:"flex",flexDirection:"column",height:"100%",background:"#F9FAFB",paddingTop: 0 }}>
-      <div style={{ display:"flex",alignItems:"center",padding:"16px 16px 14px",background:"linear-gradient(135deg,#0B5E3A,#064A2E)" }}>
+      <div style={{ display:"flex",alignItems:"center",padding:"16px 16px 14px",background:"linear-gradient(135deg,#1768B5,#103B70)" }}>
         <button onClick={goBack} aria-label={uiText("Back")} style={{ width:36,height:36,borderRadius:10,background:"rgba(255,255,255,0.2)",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer" }}><ArrowLeft size={18} color="white"/></button>
         <span style={{ fontSize:17,fontWeight:700,color:"white",marginLeft:12 }}><UiText text={"Terms of Service"} /></span>
       </div>
@@ -90,7 +90,7 @@ export function CustomerTermsScreen({ onNavigate }: Props) {
           ))}
           <div style={{ borderTop:"1px solid #F3F4F6", paddingTop:12, marginTop:4, textAlign:"center" }}>
             <p style={{ fontSize:11,color:"#9CA3AF",margin:"0 0 4px" }}><UiText text={"These terms are also published at:"} /></p>
-            <p style={{ fontSize:12,color:"#0B5E3A",fontWeight:700,margin:0 }}>https://kuula.ug/terms</p>
+            <p style={{ fontSize:12,color:"#1768B5",fontWeight:700,margin:0 }}>https://kuula.ug/terms</p>
             <p style={{ fontSize:11,color:"#9CA3AF",margin:"8px 0 0" }}><UiText text={"Questions? support@kuula.ug · 0800 123 456 (toll-free)"} /></p>
           </div>
         </div>
@@ -121,7 +121,7 @@ export function AdminBackupRestoreScreen({ onNavigate }: Props) {
                 <span style={{ fontSize:12,fontWeight:700,color:"#065F46" }}>Backup complete! Saved to AWS S3.</span>
               </div>
             ) : (
-              <button onClick={()=>{ setBacking(true); setTimeout(()=>{ setBacking(false); setBacked(true); },3000); }} style={{ height:42,borderRadius:10,background:"linear-gradient(135deg,#0B5E3A,#064A2E)",color:"white",border:"none",fontSize:13,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8 }}>
+              <button onClick={()=>{ setBacking(true); setTimeout(()=>{ setBacking(false); setBacked(true); },3000); }} style={{ height:42,borderRadius:10,background:"linear-gradient(135deg,#1768B5,#103B70)",color:"white",border:"none",fontSize:13,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8 }}>
                 {backing ? <><Database size={14} style={{ animation:"spin 1s linear infinite" }}/>Backing up...</> : <><Download size={14}/>Run Backup Now</>}
               </button>
             )}

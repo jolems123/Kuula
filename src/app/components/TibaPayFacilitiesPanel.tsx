@@ -24,7 +24,7 @@ const STATES = ["", "offered", "accepted", "reserved", "disbursing", "active", "
 const money = (n: number | null | undefined) => n === null || n === undefined ? "Unavailable" : "UGX " + Math.round(n).toLocaleString("en-UG");
 const pct = (n: number) => (n * 100).toFixed(1) + "%";
 const field = { width: "100%", padding: 8, border: "1px solid #CBD5E1", borderRadius: 8, boxSizing: "border-box" } as const;
-const button = { border: 0, borderRadius: 8, background: "#0B5E3A", color: "white", padding: "10px 14px", fontWeight: 700, cursor: "pointer" } as const;
+const button = { border: 0, borderRadius: 8, background: "#1768B5", color: "white", padding: "10px 14px", fontWeight: 700, cursor: "pointer" } as const;
 const grid = { display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" } as const;
 const tile = { border: "1px solid #E2E8F0", borderRadius: 10, padding: 12, background: "#F8FAFC", minWidth: 0 } as const;
 

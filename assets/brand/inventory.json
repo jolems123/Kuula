@@ -2,11 +2,11 @@
   "canonical": {
     "logo": {
       "path": "assets/kuula-logo-dark.png",
-      "sha256": "429a74d38a82ee565c938e989cc353f8d1116619f02cda4cc49594941b392609"
+      "sha256": "a004dc314f7e0480b0bceec60bcabf566ae232df8dc9e3f5ffa14f54bbba9119"
     },
     "icon": {
       "path": "assets/kuula-icon-1024.png",
-      "sha256": "e82c24df8c36cd1f4955400fcb6673c24052bc1aa72e4c73e8bb5c21190d0614"
+      "sha256": "182741461cbb78ca60d1b175a1162acf42f11aa3f52726eff7bddc7751579d0f"
     }
   },
   "deprecatedFilenames": [
@@ -46,5 +46,6 @@
       "path": "assets/kuula-splash-ink.png",
       "classification": "DERIVATIVE"
     }
-  ]
+  ],
+  "identity": "B / Growth — #103B70, #1768B5, #47B8DC, #D5AC45"
 }

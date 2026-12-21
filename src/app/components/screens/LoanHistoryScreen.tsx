@@ -20,12 +20,12 @@ function fmtDate(value: string | null | undefined) {
 const STATUS_STYLE: Record<string, { color: string; bg: string; label: string }> = {
   pending:     { color: "#7C5B14", bg: "#FFF9E5", label: "Under review" },
   resubmitted: { color: "#7C5B14", bg: "#FFF9E5", label: "Resubmitted" },
-  offered:     { color: "#064A2E", bg: "#EEF7F2", label: "Offer available" },
+  offered:     { color: "#103B70", bg: "#EEF7F2", label: "Offer available" },
   disbursing:  { color: "#1E40AF", bg: "#EFF6FF", label: "Settlement pending" },
-  approved:    { color: "#064A2E", bg: "#EEF7F2", label: "Approved" },
-  active:      { color: "#064A2E", bg: "#EEF7F2", label: "Active" },
+  approved:    { color: "#103B70", bg: "#EEF7F2", label: "Approved" },
+  active:      { color: "#103B70", bg: "#EEF7F2", label: "Active" },
   overdue:     { color: "#991B1B", bg: "#FEF2F2", label: "Overdue" },
-  paid:        { color: "#425149", bg: "#F3F5F4", label: "Paid" },
+  paid:        { color: "#42556C", bg: "#F3F5F4", label: "Paid" },
   rejected:    { color: "#991B1B", bg: "#FEF2F2", label: "Not approved" },
   failed:      { color: "#991B1B", bg: "#FEF2F2", label: "Failed" },
   expired:     { color: "#6B7280", bg: "#F3F4F6", label: "Offer expired" },
@@ -92,11 +92,11 @@ export function LoanHistoryScreen({ onNavigate }: Props) {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, background: "#F5F8F6", color: "#183128" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, background: "#F4F7FA", color: "#183128" }}>
 
       <header style={{ background: "white", borderBottom: "1px solid #DEE8E2", padding: "clamp(18px, 2.6vw, 32px) clamp(16px, 3vw, 40px) 20px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 8 }}>
-          <button type="button" aria-label={uiText("Back home")} onClick={() => onNavigate("home")} style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 12, background: "#E9F4ED", border: "none", display: "grid", placeItems: "center", cursor: "pointer" }}><ArrowLeft size={22} color="#0B5E3A" /></button>
+          <button type="button" aria-label={uiText("Back home")} onClick={() => onNavigate("home")} style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 12, background: "#E9F4ED", border: "none", display: "grid", placeItems: "center", cursor: "pointer" }}><ArrowLeft size={22} color="#1768B5" /></button>
           <div>
             <h1 style={{ fontSize: "clamp(24px, 2.5vw, 32px)", fontWeight: 800, letterSpacing: "-0.035em", color: "#143B2B", margin: 0 }}>Credit history</h1>
             <p style={{ color: "#667D70", fontSize: 15, margin: "4px 0 0" }}>Your applications, agreements and repayment progress in one place</p>
@@ -116,7 +116,7 @@ export function LoanHistoryScreen({ onNavigate }: Props) {
         <nav aria-label="Filter credit history" style={{ display: "flex", gap: 9, marginTop: 22, flexWrap: "wrap" }}>
           {(["all", "offers", "active", "completed", "rejected"] as FilterType[]).map(item => (
             <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}
-              style={{ padding: "11px 17px", minHeight: 44, borderRadius: 10, border: filter === item ? "1px solid #0B5E3A" : "1px solid #DFE9E2", background: filter === item ? "#0B5E3A" : "#FFFFFF", color: filter === item ? "#FFFFFF" : "#435A4C", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
+              style={{ padding: "11px 17px", minHeight: 44, borderRadius: 10, border: filter === item ? "1px solid #1768B5" : "1px solid #DFE9E2", background: filter === item ? "#1768B5" : "#FFFFFF", color: filter === item ? "#FFFFFF" : "#435A4C", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
               {item === "all" ? "All" : item === "offers" ? "Offers to review" : item === "active" ? "Open / Active" : item === "completed" ? "Paid" : "Not approved"}
             </button>
           ))}
@@ -128,7 +128,7 @@ export function LoanHistoryScreen({ onNavigate }: Props) {
         {error && <p role="alert" style={{ textAlign: "center", padding: 24, color: "#B42318" }}><UiText text={error} /></p>}
 
         {!loading && !error && filtered.map((loan) => {
-          const style = STATUS_STYLE[loan.status] ?? { color: "#425149", bg: "#F3F5F4", label: loan.status.replace(/_/g, " ") };
+          const style = STATUS_STYLE[loan.status] ?? { color: "#42556C", bg: "#F3F5F4", label: loan.status.replace(/_/g, " ") };
           const canOpenLiveDetail = ["active", "overdue"].includes(loan.status);
           const canOpenOffer = ["pending", "resubmitted", "offered", "disbursing", "rejected", "failed"].includes(loan.status);
           const action = canOpenLiveDetail ? () => { setSelectedLoanApplicationId(loan.id); onNavigate("loan-detail"); } : canOpenOffer ? () => { setSelectedLoanApplicationId(loan.id); onNavigate("loan-approval"); } : undefined;
@@ -158,7 +158,7 @@ export function LoanHistoryScreen({ onNavigate }: Props) {
             <article key={loan.id} style={{ background: "#FFFFFF", borderRadius: 20, padding: "clamp(20px, 2.6vw, 32px)", boxShadow: "0 5px 28px rgba(20,50,30,.055)", border: "1px solid #E3EDE6" }}>
               <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
                 <div style={{ display: "flex", gap: 14, alignItems: "flex-start", minWidth: 0 }}>
-                  <div style={{ width: 50, height: 50, flexShrink: 0, borderRadius: 14, background: "#E9F5EE", display: "grid", placeItems: "center" }}><FileText size={24} color="#0B5E3A" /></div>
+                  <div style={{ width: 50, height: 50, flexShrink: 0, borderRadius: 14, background: "#E9F5EE", display: "grid", placeItems: "center" }}><FileText size={24} color="#1768B5" /></div>
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 14, color: "#60766B", marginBottom: 3, fontWeight: 600 }}>Business credit · {loan.termDays} days</div>
                     <div style={{ fontSize: "clamp(23px, 2.3vw, 30px)", fontWeight: 800, color: "#152A20", letterSpacing: "-0.03em" }}>{ugx(loan.amount)}</div>
@@ -195,10 +195,10 @@ export function LoanHistoryScreen({ onNavigate }: Props) {
                 {loan.status === "offered" && <p style={{ margin: "15px 0 0", color: "#225A3B", fontSize: 15 }}>Your offer is ready. Review the agreement before accepting.</p>}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginTop: 22 }}>
-                {loan.status === "disbursing" && <button type="button" onClick={() => { setSelectedLoanApplicationId(loan.id); onNavigate("loan-agreement"); }} style={{ border: 0, borderRadius: 11, padding: "14px 18px", background: "#0B5E3A", color: "white", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>View payment status</button>}
-                {isFunded && <button type="button" onClick={() => { setSelectedLoanApplicationId(loan.id); onNavigate("loan-detail"); }} style={{ border: 0, borderRadius: 11, padding: "14px 18px", background: "#0B5E3A", color: "white", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>View repayments</button>}
-                {loan.status === "offered" && <button type="button" onClick={() => { setSelectedLoanApplicationId(loan.id); onNavigate("loan-agreement"); }} style={{ border: 0, borderRadius: 11, padding: "14px 18px", background: "#0B5E3A", color: "white", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>{loan.agreementAccepted ? "View signed agreement" : "Review & sign agreement"}</button>}
-                {action && loan.status !== "offered" && loan.status !== "disbursing" && !isFunded && <button type="button" onClick={action} style={{ display: "inline-flex", gap: 8, alignItems: "center", border: "1px solid #BDD9C7", borderRadius: 11, padding: "13px 17px", background: "white", color: "#0B5E3A", fontSize: 15, fontWeight: 750, cursor: "pointer" }}>View application details <ChevronRight size={18}/></button>}
+                {loan.status === "disbursing" && <button type="button" onClick={() => { setSelectedLoanApplicationId(loan.id); onNavigate("loan-agreement"); }} style={{ border: 0, borderRadius: 11, padding: "14px 18px", background: "#1768B5", color: "white", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>View payment status</button>}
+                {isFunded && <button type="button" onClick={() => { setSelectedLoanApplicationId(loan.id); onNavigate("loan-detail"); }} style={{ border: 0, borderRadius: 11, padding: "14px 18px", background: "#1768B5", color: "white", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>View repayments</button>}
+                {loan.status === "offered" && <button type="button" onClick={() => { setSelectedLoanApplicationId(loan.id); onNavigate("loan-agreement"); }} style={{ border: 0, borderRadius: 11, padding: "14px 18px", background: "#1768B5", color: "white", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>{loan.agreementAccepted ? "View signed agreement" : "Review & sign agreement"}</button>}
+                {action && loan.status !== "offered" && loan.status !== "disbursing" && !isFunded && <button type="button" onClick={action} style={{ display: "inline-flex", gap: 8, alignItems: "center", border: "1px solid #BDD9C7", borderRadius: 11, padding: "13px 17px", background: "white", color: "#1768B5", fontSize: 15, fontWeight: 750, cursor: "pointer" }}>View application details <ChevronRight size={18}/></button>}
                 {loan.status === "paid" && <span style={{ display: "inline-flex", alignItems: "center", gap: 7, color: "#12613D", fontSize: 15, fontWeight: 700 }}><TrendingUp size={18}/>Fully repaid</span>}
               </div>
               {token && <div style={{ marginTop: 14 }}><GuarantorNomination applicationId={loan.id} token={token} status={loan.status} /></div>}

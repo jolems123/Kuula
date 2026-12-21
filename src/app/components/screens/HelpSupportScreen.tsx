@@ -22,7 +22,7 @@ export function HelpSupportScreen({ onNavigate }: Props) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F9FAFB", paddingTop: 0 }}>
-      <div style={{ display: "flex", alignItems: "center", padding: "16px 16px 14px", background: "linear-gradient(135deg, #0B5E3A, #064A2E)" }}>
+      <div style={{ display: "flex", alignItems: "center", padding: "16px 16px 14px", background: "linear-gradient(135deg, #1768B5, #103B70)" }}>
         <button onClick={goBack} aria-label={uiText("Back")} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
           <ArrowLeft size={18} color="white" />
         </button>
@@ -34,7 +34,7 @@ export function HelpSupportScreen({ onNavigate }: Props) {
         <p style={{ fontSize: 13, fontWeight: 700, color: "#374151" }}>{t("support.contactUs")}</p>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {[
-            { Icon: MessageCircle, label: t("support.liveChat"), sub: t("support.avgResponse"), color: "#0B5E3A", bg: "#F3FAF7", screen: "contact-support" },
+            { Icon: MessageCircle, label: t("support.liveChat"), sub: t("support.avgResponse"), color: "#1768B5", bg: "#F1F7FC", screen: "contact-support" },
             { Icon: Phone, label: t("support.callUs"), sub: "0800 123 456 (Free)", color: "#178654", bg: "#F0FDF4", screen: "contact-support" },
             { Icon: Mail, label: t("support.emailUs"), sub: "support@kuulapp.com", color: "#F59E0B", bg: "#FFF7ED", screen: "contact-support" },
             { Icon: BookOpen, label: t("support.userGuide"), sub: t("support.howToArticles"), color: "#8B5CF6", bg: "#F5F3FF", screen: "about-app" },
@@ -69,7 +69,7 @@ export function HelpSupportScreen({ onNavigate }: Props) {
           ))}
         </div>
 
-        <div style={{ padding: "12px 14px", borderRadius: 12, background: "#F3FAF7", border: "1px solid #DFF2E9" }}>
+        <div style={{ padding: "12px 14px", borderRadius: 12, background: "#F1F7FC", border: "1px solid #E2EFFB" }}>
           <p style={{ fontSize: 12, color: "#374151", margin: 0 }}>{t("support.emergency")}</p>
         </div>
       </div>

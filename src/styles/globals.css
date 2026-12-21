@@ -2,20 +2,20 @@
    Approved palette: deep green, gold and clean white surfaces. */
 
 :root {
-  --kuula-green-950: #04351f;
-  --kuula-green-900: #064a2e;
-  --kuula-green-800: #0b5e3a;
-  --kuula-green-700: #0f7045;
-  --kuula-green-600: #168052;
-  --kuula-green-100: #dff2e9;
-  --kuula-green-50: #f3faf7;
-  --kuula-gold: #f2c94c;
+  --kuula-green-950: #0C2D54;
+  --kuula-green-900: #103B70;
+  --kuula-green-800: #1768B5;
+  --kuula-green-700: #1768B5;
+  --kuula-green-600: #1768B5;
+  --kuula-green-100: #E2EFFB;
+  --kuula-green-50: #F1F7FC;
+  --kuula-gold: #D5AC45;
   --kuula-gold-dark: #d7a91d;
-  --kuula-ink: #13241b;
-  --kuula-muted: #64736b;
-  --kuula-canvas: #f8faf9;
+  --kuula-ink: #132C48;
+  --kuula-muted: #64748B;
+  --kuula-canvas: #F8FAFC;
   --kuula-card: #ffffff;
-  --kuula-border: rgba(11, 94, 58, 0.12);
+  --kuula-border: rgba(23,104,181, 0.12);
   --kuula-shadow: 0 12px 34px rgba(8, 70, 41, 0.09);
 }
 
@@ -32,7 +32,7 @@ body {
 }
 
 ::selection {
-  background: rgba(242, 201, 76, 0.35);
+  background: rgba(213,172,69, 0.35);
   color: var(--kuula-green-950);
 }
 
@@ -73,7 +73,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [role="button"]:focus-visible {
-  outline: 3px solid rgba(242, 201, 76, 0.55) !important;
+  outline: 3px solid rgba(213,172,69, 0.55) !important;
   outline-offset: 2px;
 }
 
@@ -129,7 +129,7 @@ input[type="range"] {
 .kuula-secondary-button,
 [data-kuula="secondary-button"] {
   min-height: 48px;
-  border: 1.5px solid rgba(11, 94, 58, 0.25);
+  border: 1.5px solid rgba(23,104,181, 0.25);
   border-radius: 14px;
   background: #ffffff;
   color: var(--kuula-green-800);
@@ -144,7 +144,7 @@ input[type="range"] {
 /* Bottom navigation used throughout the customer app. */
 .fixed.bottom-0,
 .absolute.bottom-0 {
-  border-top-color: rgba(11, 94, 58, 0.1) !important;
+  border-top-color: rgba(23,104,181, 0.1) !important;
 }
 
 /* Status colours remain semantic but harmonised. */

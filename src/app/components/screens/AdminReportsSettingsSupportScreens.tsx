@@ -71,9 +71,9 @@ export function AdminReportsDashboardScreen({ onNavigate }: Props) {
           <label style={{ fontSize:12,fontWeight:600 }}>Period<select value={period} onChange={event=>setPeriod(event.target.value as ReportPeriod)} style={{ display:"block",marginTop:5,height:38,border:"1px solid #CBD5E1",borderRadius:8,padding:"0 10px" }}>{[["today","Today"],["week","This week"],["month","This month"],["quarter","This quarter"],["year","This year"],["all","All time"],["custom","Custom range"]].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
           {period === "custom" && <><label style={{ fontSize:12,fontWeight:600 }}>Start<input type="date" value={customStart} onChange={e=>setCustomStart(e.target.value)} style={{ display:"block",marginTop:5,height:36,border:"1px solid #CBD5E1",borderRadius:8,padding:"0 8px" }}/></label><label style={{ fontSize:12,fontWeight:600 }}>End<input type="date" value={customEnd} onChange={e=>setCustomEnd(e.target.value)} style={{ display:"block",marginTop:5,height:36,border:"1px solid #CBD5E1",borderRadius:8,padding:"0 8px" }}/></label></>}
           <label style={{ fontSize:12,fontWeight:600 }}>Format<select value={format} onChange={event=>setFormat(event.target.value as typeof format)} style={{ display:"block",marginTop:5,height:38,border:"1px solid #CBD5E1",borderRadius:8,padding:"0 10px" }}><option value="pdf">PDF</option><option value="xlsx">Excel (.xlsx)</option><option value="docx">Word (.docx)</option></select></label>
-          <button onClick={()=>void generate()} disabled={loading || !report || invalidRange} style={{ height:38,padding:"0 16px",border:0,borderRadius:8,background:"#0B5E3A",color:"white",fontWeight:700,cursor:"pointer" }}><Download size={14} style={{ verticalAlign:"middle",marginRight:6 }}/>Generate Internal Report</button>
+          <button onClick={()=>void generate()} disabled={loading || !report || invalidRange} style={{ height:38,padding:"0 16px",border:0,borderRadius:8,background:"#1768B5",color:"white",fontWeight:700,cursor:"pointer" }}><Download size={14} style={{ verticalAlign:"middle",marginRight:6 }}/>Generate Internal Report</button>
           <button onClick={() => report && void exportInvestorFundingOverviewPdf(report)} disabled={loading || !report || invalidRange}
-            style={{ height:38,padding:"0 16px",border:"1px solid #0B5E3A",borderRadius:8,background:"white",color:"#0B5E3A",fontWeight:700,cursor:"pointer" }}>
+            style={{ height:38,padding:"0 16px",border:"1px solid #1768B5",borderRadius:8,background:"white",color:"#1768B5",fontWeight:700,cursor:"pointer" }}>
             <Download size={14} style={{ verticalAlign:"middle", marginRight:6 }}/>Funding Overview (No Customer Data)
           </button>
         </div>
@@ -87,7 +87,7 @@ export function AdminReportsDashboardScreen({ onNavigate }: Props) {
       <>
       <div style={{ display:"flex",gap:14,marginBottom:20 }}>
         <StatCard label="Total Collected" value={formatUGX(report.revenue.totalCollected)} color="#178654" icon={<></>}/>
-        <StatCard label="Principal Disbursed" value={formatUGX(report.loans.disbursedPrincipal)} color="#0B5E3A" icon={<></>}/>
+        <StatCard label="Principal Disbursed" value={formatUGX(report.loans.disbursedPrincipal)} color="#1768B5" icon={<></>}/>
         <StatCard label="Realized Interest" value={formatUGX(report.revenue.realizedInterest)} color="#8B5CF6" icon={<></>}/>
         <StatCard label="Default Rate" value={`${report.ratios.defaultRatePct}%`} color="#EF4444" icon={<></>}/>
       </div>
@@ -100,7 +100,7 @@ export function AdminReportsDashboardScreen({ onNavigate }: Props) {
               <XAxis dataKey="m" tick={{ fontSize:11,fill:"#94A3B8" }} axisLine={false} tickLine={false}/>
               <YAxis tick={{ fontSize:11,fill:"#94A3B8" }} axisLine={false} tickLine={false}/>
               <Tooltip contentStyle={{ borderRadius:8,border:"none",boxShadow:"0 4px 12px rgba(0,0,0,.1)" }}/>
-              <Bar key="disbursed" dataKey="disbursed" fill="#0B5E3A" radius={[4,4,0,0]} name="Disbursed (M)"/>
+              <Bar key="disbursed" dataKey="disbursed" fill="#1768B5" radius={[4,4,0,0]} name="Disbursed (M)"/>
               <Bar key="collected" dataKey="collected" fill="#178654" radius={[4,4,0,0]} name="Collected (M)"/>
             </BarChart>
           </ResponsiveContainer>
@@ -132,7 +132,7 @@ export function AdminNotifTemplatesScreen({ onNavigate }: Props) {
       <div style={{ display:"grid",gridTemplateColumns:"220px 1fr",gap:16 }}>
         <div style={{ display:"flex",flexDirection:"column",gap:4 }}>
           {TEMPLATES.map((t,i)=>(
-            <button key={t} onClick={()=>setActive(i)} style={{ padding:"10px 14px",borderRadius:10,border:"none",cursor:"pointer",textAlign:"left",fontSize:12,fontWeight:active===i?700:500,background:active===i?"#F3FAF7":"white",color:active===i?"#0B5E3A":"#374151",boxShadow:"0 1px 3px rgba(0,0,0,0.04)" }}>{t}</button>
+            <button key={t} onClick={()=>setActive(i)} style={{ padding:"10px 14px",borderRadius:10,border:"none",cursor:"pointer",textAlign:"left",fontSize:12,fontWeight:active===i?700:500,background:active===i?"#F1F7FC":"white",color:active===i?"#1768B5":"#374151",boxShadow:"0 1px 3px rgba(0,0,0,0.04)" }}>{t}</button>
           ))}
         </div>
         <AdminCard>
@@ -144,7 +144,7 @@ export function AdminNotifTemplatesScreen({ onNavigate }: Props) {
             <span style={{ fontSize:11,color:"#94A3B8" }}>{body.length} / 160 chars</span>
             <div style={{ display:"flex",gap:8 }}>
               <button style={{ padding:"8px 14px",borderRadius:8,background:"#F0FDF4",color:"#178654",border:"none",fontSize:12,fontWeight:600,cursor:"pointer" }}>Send Test</button>
-              <button style={{ padding:"8px 14px",borderRadius:8,background:"#0B5E3A",color:"white",border:"none",fontSize:12,fontWeight:600,cursor:"pointer" }}>Save Template</button>
+              <button style={{ padding:"8px 14px",borderRadius:8,background:"#1768B5",color:"white",border:"none",fontSize:12,fontWeight:600,cursor:"pointer" }}>Save Template</button>
             </div>
           </div>
         </AdminCard>
@@ -337,13 +337,13 @@ export function AdminStaffManagementScreen({ onNavigate }: Props) {
   const statusStyle = (status: StaffMember["status"]) => status === "active"
     ? { color: "#178654", background: "#F0FDF4" }
     : status === "invited" || status === "pending_approval"
-      ? { color: "#9B7410", background: "#FFF7D8" }
+      ? { color: "#9B7410", background: "#FFF6DE" }
       : { color: "#9CA3AF", background: "#F3F4F6" };
 
   return (
     <AdminLayout activeScreen="admin-staff" onNavigate={onNavigate} title="Staff Management">
       <AdminPageHeader title="Staff Management" subtitle={`${staff.length} staff account${staff.length === 1 ? "" : "s"}`}
-        action={<button onClick={() => setShowInvite((v) => !v)} style={{ padding:"8px 14px",borderRadius:8,background:"#0B5E3A",color:"white",border:"none",fontSize:12,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:6 }}><Plus size={14}/>Add staff</button>}
+        action={<button onClick={() => setShowInvite((v) => !v)} style={{ padding:"8px 14px",borderRadius:8,background:"#1768B5",color:"white",border:"none",fontSize:12,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:6 }}><Plus size={14}/>Add staff</button>}
       />
       {showInvite && (
         <AdminCard style={{ marginBottom: 14 }}>
@@ -351,21 +351,21 @@ export function AdminStaffManagementScreen({ onNavigate }: Props) {
           <p style={{ fontSize:12,color:"#64748B",margin:"0 0 14px" }}>Add their work email and role. They choose a password on staff sign-up. Confirm their identity, then approve access below. No signup code is required.</p>
           <div style={{ display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 180px), 1fr))",gap:12 }}>
             <div>
-              <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#425149",marginBottom:5 }}>Full name</label>
+              <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#42556C",marginBottom:5 }}>Full name</label>
               <input value={inviteName} onChange={(e)=>setInviteName(e.target.value)} placeholder="e.g. Alice Kabanda" style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DED8" }}/>
             </div>
             <div>
-              <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#425149",marginBottom:5 }}>Work email address</label>
+              <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#42556C",marginBottom:5 }}>Work email address</label>
               <input value={inviteEmail} onChange={(e)=>setInviteEmail(e.target.value)} type="email" placeholder="staff@kuulapp.com" style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DED8" }}/>
             </div>
             <div>
-              <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#425149",marginBottom:5 }}>Role</label>
+              <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#42556C",marginBottom:5 }}>Role</label>
               <select value={inviteRole} onChange={(e)=>setInviteRole(e.target.value)} style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DED8",background:"white" }}>
                 {INVITABLE_ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
               </select>
             </div>
           </div>
-          <button onClick={invite} disabled={inviting} style={{ marginTop:14,padding:"10px 18px",borderRadius:10,background:"linear-gradient(135deg,#0B5E3A,#064A2E)",color:"white",border:"none",fontSize:13,fontWeight:700,cursor:"pointer" }}>
+          <button onClick={invite} disabled={inviting} style={{ marginTop:14,padding:"10px 18px",borderRadius:10,background:"linear-gradient(135deg,#1768B5,#103B70)",color:"white",border:"none",fontSize:13,fontWeight:700,cursor:"pointer" }}>
             {inviting ? "Adding staff…" : "Add staff member"}
           </button>
         </AdminCard>
@@ -402,7 +402,7 @@ export function AdminStaffManagementScreen({ onNavigate }: Props) {
           {staff.filter(s=>[s.fullName,s.email,s.phone,s.role,s.status].some(v=>String(v||"").toLowerCase().includes(staffSearch.trim().toLowerCase()))).map((s)=>(
             <AdminCard key={s.id}>
               <div style={{ display:"flex",alignItems:"center",gap:14,flexWrap:"wrap" }}>
-                <div style={{ width:44,height:44,borderRadius:22,background:"linear-gradient(135deg,#0B5E3A,#064A2E)",display:"flex",alignItems:"center",justifyContent:"center" }}>
+                <div style={{ width:44,height:44,borderRadius:22,background:"linear-gradient(135deg,#1768B5,#103B70)",display:"flex",alignItems:"center",justifyContent:"center" }}>
                   <span style={{ fontSize:16,fontWeight:700,color:"white" }}>{(s.fullName || "KU").split(" ").map(n=>n[0]).join("").slice(0,2).toUpperCase()}</span>
                 </div>
                 <div style={{ flex:1 }}>
@@ -460,7 +460,7 @@ export function AdminBulkEmailScreen({ onNavigate }: Props) {
             ))}
           </div>
           <div style={{ display:"flex",gap:10 }}>
-            <button style={{ flex:1,height:46,borderRadius:10,background:"linear-gradient(135deg,#0B5E3A,#064A2E)",color:"white",border:"none",fontSize:14,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8 }}>
+            <button style={{ flex:1,height:46,borderRadius:10,background:"linear-gradient(135deg,#1768B5,#103B70)",color:"white",border:"none",fontSize:14,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8 }}>
               <Send size={16}/> Send Email Campaign
             </button>
             <button style={{ flex:1,height:46,borderRadius:10,background:"#F3F4F6",color:"#374151",border:"none",fontSize:14,fontWeight:700,cursor:"pointer" }}>Save Draft</button>

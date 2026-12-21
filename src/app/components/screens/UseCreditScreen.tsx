@@ -7,7 +7,7 @@ import { useAppContext } from "../../context/AppContext";
 import { setCreditUseSelection } from "../../lib/selection";
 
 interface Props { onNavigate: (screen: string) => void; }
-const card: React.CSSProperties = { background: "white", border: "1px solid #DCE7E1", borderRadius: 18, padding: 18 };
+const card: React.CSSProperties = { background: "white", border: "1px solid #DAE4EE", borderRadius: 18, padding: 18 };
 const bodyCopy: React.CSSProperties = { fontSize: 12, lineHeight: 1.6, color: "#64766C" };
 const money = (value: number) => `UGX ${Math.round(value).toLocaleString("en-UG")}`;
 
@@ -79,13 +79,13 @@ export function UseCreditScreen({ onNavigate }: Props) {
   };
 
   return (
-    <div style={{ height: "100%", display: "flex", flexDirection: "column", background: "#F5F8F6" }}>
-      <header style={{ padding: "16px 16px 20px", background: "white", borderBottom: "1px solid #DCE7E1" }}>
+    <div style={{ height: "100%", display: "flex", flexDirection: "column", background: "#F4F7FA" }}>
+      <header style={{ padding: "16px 16px 20px", background: "white", borderBottom: "1px solid #DAE4EE" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <button type="button" onClick={() => onNavigate("home")} aria-label={uiText("Back to overview")}
-            style={{ width: 40, height: 40, border: "1px solid #DCE7E1", borderRadius: 13, background: "white", color: "#0B5E3A" }}><ArrowLeft size={19} /></button>
+            style={{ width: 40, height: 40, border: "1px solid #DAE4EE", borderRadius: 13, background: "white", color: "#1768B5" }}><ArrowLeft size={19} /></button>
           <div>
-            <span style={{ fontSize: 11, color: "#0B5E3A", fontWeight: 800 }}><UiText text={"KUULA BUSINESS CREDIT"} /></span>
+            <span style={{ fontSize: 11, color: "#1768B5", fontWeight: 800 }}><UiText text={"KUULA BUSINESS CREDIT"} /></span>
             <h1 style={{ margin: 0, fontSize: 23, color: "#142B1E" }}><UiText text={"Borrow for your business"} /></h1>
           </div>
         </div>
@@ -95,12 +95,12 @@ export function UseCreditScreen({ onNavigate }: Props) {
       <main style={{ flex: 1, overflowY: "auto", padding: "18px 16px 100px", display: "grid", alignContent: "start", gap: 16 }}>
         {error && <div role="alert" style={{ ...card, color: "#A13A3A", background: "#FFF2F2" }}>
           <AlertCircle size={16} style={{ display: "inline", marginRight: 8 }} /><UiText text={error} />
-          <button type="button" onClick={() => void load()} style={{ marginLeft: 12, color: "#0B5E3A", border: 0, background: "transparent", fontWeight: 700 }}><RefreshCw size={14} style={{ display: "inline" }} /><UiText text={" Retry"} /></button>
+          <button type="button" onClick={() => void load()} style={{ marginLeft: 12, color: "#1768B5", border: 0, background: "transparent", fontWeight: 700 }}><RefreshCw size={14} style={{ display: "inline" }} /><UiText text={" Retry"} /></button>
         </div>}
 
         <section style={card} aria-label={uiText("Business credit product")}>
           <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <span style={{ background: "#EAF5EF", color: "#0B5E3A", padding: 12, borderRadius: 13 }}><BriefcaseBusiness size={22} /></span>
+            <span style={{ background: "#EAF5EF", color: "#1768B5", padding: 12, borderRadius: 13 }}><BriefcaseBusiness size={22} /></span>
             <div><strong style={{ color: "#123A27", fontSize: 17 }}><UiText text={"Kuula Business Loan"} /></strong>
               <p style={{ ...bodyCopy, margin: "3px 0 0" }}><UiText text={"Stock, equipment, working capital and business growth"} /></p></div>
           </div>
@@ -113,11 +113,11 @@ export function UseCreditScreen({ onNavigate }: Props) {
           </p>
           <p style={{ ...bodyCopy, margin: "6px 0 0" }}><UiText text={"A pre-assessed line is not required to start an application. Approval depends on business review, affordability and verification. The final amount and terms are assessed separately."} /></p>
           {open ? (
-            <button type="button" onClick={() => onNavigate("loan-history")} style={{ width: "100%", marginTop: 14, padding: 14, border: 0, borderRadius: 12, background: "#0B5E3A", color: "white", fontWeight: 700 }}><UiText text={"Track existing application "} /><ChevronRight size={16} style={{ display: "inline", verticalAlign: "middle" }} /></button>
+            <button type="button" onClick={() => onNavigate("loan-history")} style={{ width: "100%", marginTop: 14, padding: 14, border: 0, borderRadius: 12, background: "#1768B5", color: "white", fontWeight: 700 }}><UiText text={"Track existing application "} /><ChevronRight size={16} style={{ display: "inline", verticalAlign: "middle" }} /></button>
           ) : !identityReady ? (
-            <button type="button" onClick={() => onNavigate("kyc")} style={{ width: "100%", marginTop: 14, padding: 14, border: 0, borderRadius: 12, background: "#0B5E3A", color: "white", fontWeight: 700 }}><UiText text={"Complete identity verification "} /><ChevronRight size={16} style={{ display: "inline", verticalAlign: "middle" }} /></button>
+            <button type="button" onClick={() => onNavigate("kyc")} style={{ width: "100%", marginTop: 14, padding: 14, border: 0, borderRadius: 12, background: "#1768B5", color: "white", fontWeight: 700 }}><UiText text={"Complete identity verification "} /><ChevronRight size={16} style={{ display: "inline", verticalAlign: "middle" }} /></button>
           ) : (
-            <button type="button" disabled={!canStart} onClick={choose} style={{ width: "100%", marginTop: 14, padding: 14, border: 0, borderRadius: 12, background: canStart ? "#0B5E3A" : "#D7E0DB", color: canStart ? "white" : "#64756B", fontWeight: 700 }}><UiText text={" Start business loan application "} /><ChevronRight size={16} style={{ display: "inline", verticalAlign: "middle" }} />
+            <button type="button" disabled={!canStart} onClick={choose} style={{ width: "100%", marginTop: 14, padding: 14, border: 0, borderRadius: 12, background: canStart ? "#1768B5" : "#D7E0DB", color: canStart ? "white" : "#64756B", fontWeight: 700 }}><UiText text={" Start business loan application "} /><ChevronRight size={16} style={{ display: "inline", verticalAlign: "middle" }} />
             </button>
           )}
         </section>
@@ -154,7 +154,7 @@ export function UseCreditScreen({ onNavigate }: Props) {
         <section style={card} aria-label={uiText("Applications")}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
             <h2 style={{ margin: 0, fontSize: 17, color: "#1A3928" }}><UiText text={"My applications"} /></h2>
-            <button type="button" onClick={() => void load()} style={{ background: "none", border: 0, color: "#0B5E3A" }} aria-label={uiText("Refresh application history")}><RefreshCw size={17} /></button>
+            <button type="button" onClick={() => void load()} style={{ background: "none", border: 0, color: "#1768B5" }} aria-label={uiText("Refresh application history")}><RefreshCw size={17} /></button>
           </div>
           {loading ? <p style={bodyCopy}><UiText text={"Loading your loan applications…"} /></p> : applications.length === 0 ? (
             <p style={bodyCopy}><UiText text={"No loan applications recorded yet. Your submitted applications will appear here."} /></p>
@@ -165,7 +165,7 @@ export function UseCreditScreen({ onNavigate }: Props) {
               <ChevronRight size={16} color="#72847A" />
             </button>
           ))}
-          {applications.length > 6 && <button type="button" onClick={() => onNavigate("loan-history")} style={{ background: "none", border: 0, color: "#0B5E3A", fontWeight: 700, padding: 9 }}><UiText text={"View all applications"} /></button>}
+          {applications.length > 6 && <button type="button" onClick={() => onNavigate("loan-history")} style={{ background: "none", border: 0, color: "#1768B5", fontWeight: 700, padding: 9 }}><UiText text={"View all applications"} /></button>}
         </section>
       </main>
       <BottomNav active="borrow" onNavigate={onNavigate} />

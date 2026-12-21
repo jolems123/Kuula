@@ -1,22 +1,22 @@
 :root {
-  --kuula-green-950: #04351f;
-  --kuula-green-900: #064a2e;
-  --kuula-green-800: #0b5e3a;
-  --kuula-green-700: #0f7045;
-  --kuula-green-600: #168052;
-  --kuula-green-100: #dff2e9;
-  --kuula-green-50: #f3faf7;
-  --kuula-gold: #f2c94c;
-  --kuula-gold-strong: #e9b92f;
-  --kuula-gold-soft: #fff7d8;
-  --kuula-ink: #13251c;
-  --kuula-muted: #68766f;
-  --kuula-line: #dce7e1;
+  --kuula-green-950: #0C2D54;
+  --kuula-green-900: #103B70;
+  --kuula-green-800: #1768B5;
+  --kuula-green-700: #1768B5;
+  --kuula-green-600: #1768B5;
+  --kuula-green-100: #E2EFFB;
+  --kuula-green-50: #F1F7FC;
+  --kuula-gold: #D5AC45;
+  --kuula-gold-strong: #C89A2E;
+  --kuula-gold-soft: #FFF6DE;
+  --kuula-ink: #132C48;
+  --kuula-muted: #66788C;
+  --kuula-line: #DAE4EE;
   --kuula-surface: #ffffff;
-  --kuula-bg: #f5f8f6;
+  --kuula-bg: #F4F7FA;
   --kuula-danger: #dc4c4c;
   --kuula-success: #15864e;
-  --kuula-shadow: 0 10px 30px rgba(4, 53, 31, .08);
+  --kuula-shadow: 0 10px 30px rgba(12,45,84, .08);
 }
 * { box-sizing: border-box; }
 html, body, #root { min-height: 100%; background: var(--kuula-bg); }
@@ -26,9 +26,9 @@ button { -webkit-tap-highlight-color: transparent; transition: transform .16s ea
 button:active:not(:disabled) { transform: scale(.985); }
 button:disabled { opacity: .58; cursor: not-allowed !important; }
 
-.kuula-app-shell { width: 100%; height: 100dvh; display: flex; align-items: stretch; justify-content: center; overflow: hidden; background: radial-gradient(900px 500px at 50% -10%, rgba(242,201,76,.20), transparent 62%), linear-gradient(145deg, #eaf3ee, #f8faf9 50%, #edf4f0); }
-.kuula-device-frame { width: 100%; max-width: 480px; height: 100%; position: relative; overflow: hidden; display: flex; flex-direction: column; background: var(--kuula-bg); padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 0 0 1px rgba(4,53,31,.05), 0 30px 80px -28px rgba(4,53,31,.32); }
-.kuula-admin-shell { background: #edf4f0; }
+.kuula-app-shell { width: 100%; height: 100dvh; display: flex; align-items: stretch; justify-content: center; overflow: hidden; background: radial-gradient(900px 500px at 50% -10%, rgba(213,172,69,.20), transparent 62%), linear-gradient(145deg, #E6EFF8, #F8FAFC 50%, #EDF3F9); }
+.kuula-device-frame { width: 100%; max-width: 480px; height: 100%; position: relative; overflow: hidden; display: flex; flex-direction: column; background: var(--kuula-bg); padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 0 0 1px rgba(12,45,84,.05), 0 30px 80px -28px rgba(12,45,84,.32); }
+.kuula-admin-shell { background: #EDF3F9; }
 .kuula-admin-shell .kuula-device-frame { max-width: none; box-shadow: none; }
 .kuula-route-viewport { flex: 1; min-height: 0; position: relative; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--kuula-bg); }
 
@@ -41,14 +41,14 @@ button:disabled { opacity: .58; cursor: not-allowed !important; }
 
 @media (min-width: 900px) {
   .kuula-mobile-shell { justify-content: stretch; background: #f3f6f4; }
-  .kuula-mobile-shell .kuula-device-frame { max-width: none; box-shadow: none; background: #f6f8f7; }
+  .kuula-mobile-shell .kuula-device-frame { max-width: none; box-shadow: none; background: #F5F8FB; }
   .kuula-customer-workspace {
     width: 100%; height: 100%; min-height: 0; display: grid; grid-template-columns: 248px minmax(0, 1fr);
-    background: #f6f8f7; color: var(--kuula-ink);
+    background: #F5F8FB; color: var(--kuula-ink);
   }
   .kuula-customer-sidebar {
     min-height: 0; display: flex; flex-direction: column; padding: 24px 16px 16px;
-    background: #073b26; color: #fff; border-right: 1px solid rgba(4, 53, 31, .08);
+    background: #103B70; color: #fff; border-right: 1px solid rgba(12,45,84, .08);
   }
   .kuula-customer-sidebar__brand { padding: 0 8px 30px; }
   .kuula-customer-sidebar__label { padding: 0 10px 10px; color: rgba(255,255,255,.52); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
@@ -60,14 +60,14 @@ button:disabled { opacity: .58; cursor: not-allowed !important; }
   }
   .kuula-customer-sidebar__item:hover { background: rgba(255,255,255,.08); color: #fff; }
   .kuula-customer-sidebar__item.is-active { background: rgba(255,255,255,.13); color: #fff; font-weight: 650; }
-  .kuula-customer-sidebar__item.is-active svg { color: #f2c94c; }
+  .kuula-customer-sidebar__item.is-active svg { color: #D5AC45; }
   .kuula-customer-sidebar__account {
     display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 14px 4px 2px;
     border-top: 1px solid rgba(255,255,255,.14);
   }
   .kuula-customer-sidebar__avatar {
     width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%;
-    background: rgba(242,201,76,.18); color: #ffe18a; font-size: 12px; font-weight: 700;
+    background: rgba(213,172,69,.18); color: #F0D28B; font-size: 12px; font-weight: 700;
   }
   .kuula-customer-sidebar__identity { flex: 1; min-width: 0; display: grid; gap: 1px; }
   .kuula-customer-sidebar__identity strong { overflow: hidden; color: #fff; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
@@ -77,14 +77,14 @@ button:disabled { opacity: .58; cursor: not-allowed !important; }
   .kuula-customer-workspace__main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
   .kuula-customer-topbar {
     min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
-    padding: 0 36px; background: #fff; border-bottom: 1px solid #e7ede9;
+    padding: 0 36px; background: #fff; border-bottom: 1px solid #E3EAF1;
   }
   .kuula-customer-topbar__eyebrow { display: block; color: #78867e; font-size: 11px; font-weight: 500; }
-  .kuula-customer-topbar h1 { margin: 1px 0 0; color: #13251c; font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
+  .kuula-customer-topbar h1 { margin: 1px 0 0; color: #132C48; font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
   .kuula-customer-topbar__account { display: flex; align-items: center; gap: 12px; color: #47574e; font-size: 13px; font-weight: 500; }
-  .kuula-customer-topbar__account .kuula-customer-sidebar__avatar { background: #e8f3ed; color: #0b5e3a; }
+  .kuula-customer-topbar__account .kuula-customer-sidebar__avatar { background: #E6F0FA; color: #1768B5; }
   .kuula-customer-workspace__content { flex: 1; min-width: 0; min-height: 0; display: flex; overflow: hidden; }
-  .kuula-customer-workspace__content > .kuula-route-viewport { width: 100%; max-width: 1480px; margin: 0 auto; background: #f6f8f7; }
+  .kuula-customer-workspace__content > .kuula-route-viewport { width: 100%; max-width: 1480px; margin: 0 auto; background: #F5F8FB; }
   .kuula-customer-workspace__content .kx-app { width: 100%; max-width: 1480px; margin: 0 auto; }
   .kuula-customer-workspace__content .kx-tabbar { display: none; }
   .kuula-customer-workspace__content .kx-home__bar,
@@ -98,7 +98,7 @@ button:disabled { opacity: .58; cursor: not-allowed !important; }
   }
 }
 
-img[src*="kuula-logo"], img[src$="logo.png"] { content: url('/kuula-logo.svg'); object-fit: contain !important; }
+img[src*="kuula-logo"], img[src$="logo.png"] { object-fit: contain !important; }
 .kuula-route-viewport > div, .kuula-route-viewport > div > div { scrollbar-width: none; }
 .kuula-route-viewport > div::-webkit-scrollbar, .kuula-route-viewport > div > div::-webkit-scrollbar { display: none; }
 .kuula-route-viewport .bg-gray-50, .kuula-route-viewport .bg-slate-50 { background-color: var(--kuula-bg) !important; }
@@ -111,7 +111,7 @@ img[src*="kuula-logo"], img[src$="logo.png"] { content: url('/kuula-logo.svg'); 
 
 input:not(.kx *), select:not(.kx *), textarea:not(.kx *) { min-height: 48px; border-color: var(--kuula-line) !important; border-radius: 13px !important; background: #fbfdfc !important; color: var(--kuula-ink) !important; outline: none !important; }
 textarea:not(.kx *) { min-height: 108px; padding-top: 12px !important; }
-input:not(.kx *):focus, select:not(.kx *):focus, textarea:not(.kx *):focus { border-color: var(--kuula-green-700) !important; box-shadow: 0 0 0 3px rgba(11,94,58,.11) !important; }
+input:not(.kx *):focus, select:not(.kx *):focus, textarea:not(.kx *):focus { border-color: var(--kuula-green-700) !important; box-shadow: 0 0 0 3px rgba(23,104,181,.11) !important; }
 input:not(.kx *)::placeholder, textarea:not(.kx *)::placeholder { color: #9aa6a0 !important; }
 input[type="range"] { min-height: initial; accent-color: var(--kuula-green-700) !important; }
 
@@ -119,7 +119,7 @@ input[type="range"] { min-height: initial; accent-color: var(--kuula-green-700) 
 [style*="#F59E0B"], [style*="#f59e0b"], [style*="#FCD34D"], [style*="#fcd34d"] { color: var(--kuula-gold-strong) !important; }
 progress, [role="progressbar"] { accent-color: var(--kuula-gold); }
 
-.kuula-bottom-nav, .kuula-route-viewport > div > .absolute.bottom-0, .kuula-route-viewport [class*="bottom-0"][class*="bg-white"] { background: rgba(255,255,255,.96) !important; border-color: var(--kuula-line) !important; box-shadow: 0 -8px 24px rgba(4,53,31,.07); backdrop-filter: blur(14px); }
+.kuula-bottom-nav, .kuula-route-viewport > div > .absolute.bottom-0, .kuula-route-viewport [class*="bottom-0"][class*="bg-white"] { background: rgba(255,255,255,.96) !important; border-color: var(--kuula-line) !important; box-shadow: 0 -8px 24px rgba(12,45,84,.07); backdrop-filter: blur(14px); }
 nav:not(.kx):not(.kx *) button[aria-current="page"], [data-active="true"] { color: var(--kuula-green-800) !important; }
 
 .kuula-admin-shell table:not(.kx *) { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--kuula-line); border-radius: 16px; overflow: hidden; box-shadow: var(--kuula-shadow); }
@@ -137,7 +137,7 @@ h1, h2, h3 { letter-spacing: -.025em; }
 .kuula-screen { min-height: 100%; background: var(--kuula-bg); color: var(--kuula-ink); }
 .kuula-header { background: linear-gradient(145deg, var(--kuula-green-700), var(--kuula-green-950)); color: #fff; }
 .kuula-card { background: #fff; border: 1px solid var(--kuula-line); border-radius: 18px; box-shadow: var(--kuula-shadow); }
-.kuula-primary { background: linear-gradient(135deg, var(--kuula-green-700), var(--kuula-green-900)); color: #fff; border: 0; border-radius: 14px; font-weight: 800; box-shadow: 0 9px 22px rgba(11,94,58,.22); }
+.kuula-primary { background: linear-gradient(135deg, var(--kuula-green-700), var(--kuula-green-900)); color: #fff; border: 0; border-radius: 14px; font-weight: 800; box-shadow: 0 9px 22px rgba(23,104,181,.22); }
 .kuula-secondary { background: #fff; color: var(--kuula-green-800); border: 1.5px solid var(--kuula-line); border-radius: 14px; font-weight: 800; }
 .kuula-gold { color: var(--kuula-gold); }
 
@@ -326,7 +326,7 @@ html body .kuula-app-shell[data-surface="customer"] .kuula-customer-sidebar butt
   border-radius: 12px !important;
   background: #fff !important;
   color: var(--kuula-green-800) !important;
-  box-shadow: 0 2px 6px rgba(4, 53, 31, .06) !important;
+  box-shadow: 0 2px 6px rgba(12,45,84, .06) !important;
 }
 .kuula-app-shell[data-surface="customer"] .kuula-route-viewport button[aria-label="Back"] svg,
 .kuula-app-shell[data-surface="customer"] .kuula-route-viewport button[aria-label="Go back"] svg,
@@ -355,7 +355,7 @@ html body .kuula-app-shell[data-surface="customer"] .kuula-customer-sidebar butt
 /* Customer workspace refinements: a consistent canvas and accessible text scale. */
 @media (min-width:900px) {
  .kuula-customer-workspace { grid-template-columns:248px minmax(0,1fr); background:#f5f7f5; }
- .kuula-customer-sidebar { background:#073b26; }
+ .kuula-customer-sidebar { background:#103B70; }
  .kuula-customer-sidebar__item { font-size:15px; min-height:48px; }
  .kuula-customer-sidebar__label {font-size:12px;}
  .kuula-customer-topbar {min-height:72px;padding-inline:clamp(22px,3vw,48px);}
@@ -363,7 +363,7 @@ html body .kuula-app-shell[data-surface="customer"] .kuula-customer-sidebar butt
  .kuula-customer-workspace__content > .kuula-route-viewport {background:#f5f7f5;}
  .kuula-customer-workspace__content .kx-app__body,.kuula-customer-workspace__content .kuula-home-content {max-width:1180px;width:100%;margin-inline:auto;}
 }
-.kuula-customer-home { background:#f5f7f5; color:#13251c; }
+.kuula-customer-home { background:#f5f7f5; color:#132C48; }
 .kuula-home-heading { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:28px clamp(18px,3vw,40px) 20px;background:#f5f7f5; }
 .kuula-home-heading h1 {font-size:clamp(23px,2.7vw,31px);font-weight:750;letter-spacing:-.035em;line-height:1.2;margin:5px 0;}
 .kuula-home-heading p {font-size:15px;color:#5b6b62;margin:5px 0 0;}
@@ -371,14 +371,14 @@ html body .kuula-app-shell[data-surface="customer"] .kuula-customer-sidebar butt
 .kuula-home-bell {position:relative;flex:none;display:grid;place-items:center;width:46px;height:46px;border:1px solid #d6e2d9;background:white;border-radius:13px;color:#125637;cursor:pointer;}
 .kuula-home-bell__dot {position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:#bd8b17;}
 .kuula-home-content {display:grid;gap:20px;padding:0 clamp(18px,3vw,40px) 110px;box-sizing:border-box;}
-.kuula-home-feature {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;padding:clamp(23px,3vw,38px);border-radius:20px;background:#0b5033;color:white;}
+.kuula-home-feature {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;padding:clamp(23px,3vw,38px);border-radius:20px;background:#103B70;color:white;}
 .kuula-home-feature__main {flex:1 1 310px;}
 .kuula-home-feature__eyebrow {font-size:12px;letter-spacing:.12em;font-weight:700;color:#c7e8d4;}
 .kuula-home-feature h2 {font-size:clamp(24px,3vw,33px);line-height:1.18;letter-spacing:-.035em;font-weight:750;margin:12px 0;}
 .kuula-home-feature p {font-size:15px;line-height:1.6;max-width:48ch;color:#e2f2e7;}
 .kuula-home-feature__actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;}
 .kuula-home-feature__button,.kuula-home-feature__secondary {min-height:45px;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;}
-.kuula-home-feature__button {border:0;background:#fff;color:#145337;}
+.kuula-home-feature__button {border:0;background:#fff;color:#103B70;}
 .kuula-home-feature__secondary {border:1px solid #7fb099;background:transparent;color:white;}
 .kuula-home-feature__amount {display:grid;gap:8px;padding:20px 24px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:14px;}
 .kuula-home-feature__amount span,.kuula-home-feature__amount small {font-size:13px;color:#e2f2e7;}
@@ -391,11 +391,11 @@ html body .kuula-app-shell[data-surface="customer"] .kuula-customer-sidebar butt
 .kuula-home-action-grid button {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;text-align:left;padding:16px 12px;min-height:110px;border-radius:12px;border:1px solid #dce9e1;background:#f6faf7;color:#16563a;font-size:14px;font-weight:700;cursor:pointer;}
 .kuula-home-action-grid button:hover,.kuula-home-action-grid button:focus-visible {border-color:#529a70;background:#eef7f0;}
 .kuula-home-repayment {display:flex;align-items:center;gap:16px;margin-top:24px;flex-wrap:wrap;}
-.kuula-home-repayment > svg {color:#0b5e3a;}
+.kuula-home-repayment > svg {color:#1768B5;}
 .kuula-home-repayment > div {flex:1;display:grid;gap:6px;}
 .kuula-home-repayment span,.kuula-home-account__stats span {font-size:13px;color:#62736a;}
-.kuula-home-repayment strong {font-size:20px;color:#173c29;}
-.kuula-home-repayment button {min-height:44px;border:0;border-radius:10px;padding:10px 14px;background:#0b5e3a;color:white;font-weight:700;cursor:pointer;}
+.kuula-home-repayment strong {font-size:20px;color:#132C48;}
+.kuula-home-repayment button {min-height:44px;border:0;border-radius:10px;padding:10px 14px;background:#1768B5;color:white;font-weight:700;cursor:pointer;}
 .kuula-home-empty {font-size:15px;color:#64746a;margin:20px 0 0;}
 .kuula-home-account__stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px;}
 .kuula-home-account__stats>div {display:grid;gap:6px;}
@@ -414,7 +414,7 @@ html body .kuula-app-shell[data-surface="customer"] .kuula-customer-sidebar butt
     height: 100%;
     min-height: 0;
     min-width: 0;
-    background: #f6f8f7;
+    background: #F5F8FB;
   }
   .kuula-customer-workspace__main {
     display: flex;
@@ -461,7 +461,7 @@ html body .kuula-app-shell[data-surface="customer"] .kuula-customer-sidebar butt
   .kuula-customer-topbar__account { display: flex; align-items: center; }
   .kuula-customer-sidebar__avatar {
     width: 36px; height: 36px; display: grid; place-items: center;
-    border-radius: 50%; background: #e6f3e9; color: #0b5e3a;
+    border-radius: 50%; background: #e6f3e9; color: #1768B5;
     font-size: 12px; font-weight: 750;
   }
   .kuula-customer-sidebar { display: none; }

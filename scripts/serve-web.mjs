@@ -20,7 +20,7 @@ const websiteHosts = new Set(
   (process.env.WEBSITE_HOSTS || "www.kuulapp.com,kuulapp.com").split(",").map((host) => host.trim().toLowerCase()).filter(Boolean),
 );
 const siteDir = path.join(distDir, "site");
-const websitePages = new Set(["business-loans", "how-it-works", "pricing", "eligibility", "about", "faq", "contact"]);
+const websitePages = new Set(["business-loans", "how-it-works", "pricing", "eligibility", "about", "faq", "contact", "tibapay"]);
 const websitePolicy = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; connect-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'";
 const isWebsiteHost = (req) => websiteHosts.has(String(req.hostname || "").toLowerCase());
 

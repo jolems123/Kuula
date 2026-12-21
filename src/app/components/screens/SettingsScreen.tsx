@@ -14,7 +14,7 @@ interface Props {
 }
 
 const menuItems = [
-  { icon: User, label: "Personal Information", subtitle: "Name, ID, date of birth", color: "#0B5E3A", screen: "personal-info" },
+  { icon: User, label: "Personal Information", subtitle: "Name, ID, date of birth", color: "#1768B5", screen: "personal-info" },
   { icon: Bell, label: "Notification Settings", subtitle: "SMS and push alerts", color: "#F59E0B", screen: "notification-settings" },
   { icon: Shield, label: "Privacy & Security", subtitle: "PIN, biometric, 2FA", color: "#8B5CF6", screen: "privacy-security" },
   { icon: LifeBuoy, label: "Help & Support", subtitle: "Chat, call, FAQ", color: "#06B6D4", screen: "help-support" },
@@ -42,7 +42,7 @@ export function SettingsScreen({ onNavigate }: Props) {
       {/* Header */}
       <div
         className="kuula-settings-screen__header flex items-center px-4 pt-4 pb-4"
-        style={{ background: "linear-gradient(135deg, #0B5E3A, #064A2E)" }}
+        style={{ background: "linear-gradient(135deg, #1768B5, #103B70)" }}
       >
         <button
           onClick={goBack}
@@ -102,8 +102,8 @@ export function SettingsScreen({ onNavigate }: Props) {
           style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0 }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 34, height: 34, borderRadius: 10, background: "#F3FAF7", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Globe size={17} color="#0B5E3A" />
+            <div style={{ width: 34, height: 34, borderRadius: 10, background: "#F1F7FC", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Globe size={17} color="#1768B5" />
             </div>
             <div>
               <p style={{ fontSize: 13, fontWeight: 600, color: "#1F2937", margin: 0 }}><UiText text={"App Language"} /></p>
@@ -141,7 +141,7 @@ export function SettingsScreen({ onNavigate }: Props) {
               onMouseLeave={() => setHoveredItem(null)}
               className="w-full flex items-center gap-3 px-4 py-3.5"
               style={{
-                background: isHovered ? "#F3FAF7" : "white",
+                background: isHovered ? "#F1F7FC" : "white",
                 border: "none",
                 borderBottom: i < menuItems.length - 1 ? "1px solid #F3F4F6" : "none",
                 textAlign: "left",
@@ -164,7 +164,7 @@ export function SettingsScreen({ onNavigate }: Props) {
                 <p style={{ fontSize: 14, fontWeight: 600, color: "#1F2937" }}><UiText text={menuItemI18n[item.screen]?.label ?? item.label} /></p>
                 <p style={{ fontSize: 11, color: "#9CA3AF" }}><UiText text={menuItemI18n[item.screen]?.subtitle ?? item.subtitle} /></p>
               </div>
-              <ChevronRight size={16} color={isHovered ? "#0B5E3A" : "#D1D5DB"} style={{ transition: "color 0.15s", transform: isHovered ? "translateX(2px)" : "none" }} />
+              <ChevronRight size={16} color={isHovered ? "#1768B5" : "#D1D5DB"} style={{ transition: "color 0.15s", transform: isHovered ? "translateX(2px)" : "none" }} />
             </button>
           );
         })}

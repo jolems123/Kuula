@@ -6,7 +6,7 @@ import { api } from "../../api/client";
 import { useAppContext } from "../../context/AppContext";
 
 const BORDER = "#E2E8F0";
-const GREEN = "#0B5E3A";
+const GREEN = "#1768B5";
 const ugx = (value: unknown) => value == null ? "—" : `UGX ${Math.round(Number(value)).toLocaleString("en-UG")}`;
 
 function statusLabel(value: string) {

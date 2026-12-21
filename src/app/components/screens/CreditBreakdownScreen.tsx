@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 interface Props { onNavigate: (s: string) => void; }
 
-const COLORS = ["#178654", "#064A2E", "#F59E0B", "#8B5CF6", "#06B6D4"];
+const COLORS = ["#178654", "#103B70", "#F59E0B", "#8B5CF6", "#06B6D4"];
 const ratingLabel = (pct: number) =>
   pct >= 85 ? "Excellent" : pct >= 70 ? "Very Good" : pct >= 55 ? "Good" : pct >= 40 ? "Fair" : "Needs work";
 
@@ -31,7 +31,7 @@ export function CreditBreakdownScreen({ onNavigate }: Props) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F9FAFB", paddingTop: 0 }}>
-      <div style={{ display: "flex", alignItems: "center", padding: "16px 16px 14px", background: "linear-gradient(135deg, #0B5E3A, #064A2E)" }}>
+      <div style={{ display: "flex", alignItems: "center", padding: "16px 16px 14px", background: "linear-gradient(135deg, #1768B5, #103B70)" }}>
         <button onClick={() => onNavigate("credit-dashboard")} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
           <ArrowLeft size={18} color="white" />
         </button>
@@ -39,9 +39,9 @@ export function CreditBreakdownScreen({ onNavigate }: Props) {
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "20px 16px 30px", display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ background: "linear-gradient(135deg, #F3FAF7, #DFF2E9)", borderRadius: 14, padding: "14px 16px", border: "1px solid #DFF2E9" }}>
+        <div style={{ background: "linear-gradient(135deg, #F1F7FC, #E2EFFB)", borderRadius: 14, padding: "14px 16px", border: "1px solid #E2EFFB" }}>
           <p style={{ fontSize: 12, color: "#374151", fontWeight: 600, margin: 0 }}>Your Kuula evidence score</p>
-          <p style={{ fontSize: 36, fontWeight: 900, color: "#064A2E", margin: "2px 0" }}>{headerScore ?? "—"} / 850</p>
+          <p style={{ fontSize: 36, fontWeight: 900, color: "#103B70", margin: "2px 0" }}>{headerScore ?? "—"} / 850</p>
           <p style={{ fontSize: 12, color: "#6B7280", margin: 0 }}>{headerTier} · Internal provisional score, not a credit bureau rating</p>
         </div>
 

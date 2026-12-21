@@ -38,7 +38,7 @@ export function LanguageScreen({ onNavigate }: Props) {
           alignItems: "center",
           gap: 12,
           padding: "16px 16px 14px",
-          background: "linear-gradient(135deg, #0B5E3A, #064A2E)",
+          background: "linear-gradient(135deg, #1768B5, #103B70)",
         }}
       >
         <button
@@ -71,15 +71,15 @@ export function LanguageScreen({ onNavigate }: Props) {
               width: 56,
               height: 56,
               borderRadius: 28,
-              background: "linear-gradient(135deg, #F3FAF7, #DFF2E9)",
+              background: "linear-gradient(135deg, #F1F7FC, #E2EFFB)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               margin: "0 auto 12px",
-              border: "2px solid #DFF2E9",
+              border: "2px solid #E2EFFB",
             }}
           >
-            <Globe size={28} color="#0B5E3A" />
+            <Globe size={28} color="#1768B5" />
           </div>
           <p style={{ fontSize: 14, color: "#1F2937", fontWeight: 600, margin: "0 0 4px" }}>
             {t("language.subtitle")}
@@ -108,7 +108,7 @@ export function LanguageScreen({ onNavigate }: Props) {
                   justifyContent: "space-between",
                   padding: "14px 16px",
                   borderRadius: 14,
-                  background: isActive ? "linear-gradient(135deg, #0B5E3A, #064A2E)" : "white",
+                  background: isActive ? "linear-gradient(135deg, #1768B5, #103B70)" : "white",
                   border: isActive ? "none" : "1.5px solid #E5E7EB",
                   cursor: "pointer",
                   transition: "all 0.15s",
@@ -165,8 +165,8 @@ export function LanguageScreen({ onNavigate }: Props) {
                   justifyContent: "space-between",
                   padding: "14px 16px",
                   borderRadius: 14,
-                  background: isActive ? "#F3FAF7" : "white",
-                  border: isActive ? "1.5px solid #DFF2E9" : "1.5px solid #E5E7EB",
+                  background: isActive ? "#F1F7FC" : "white",
+                  border: isActive ? "1.5px solid #E2EFFB" : "1.5px solid #E5E7EB",
                   cursor: "pointer",
                   opacity: 0.7,
                   boxShadow: "0 1px 4px rgba(0,0,0,0.05)",

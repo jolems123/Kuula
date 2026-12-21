@@ -368,7 +368,7 @@ export function LoanApplyScreen({ onNavigate }: Props) {
 
   const businessTextField = (label: string, key: keyof BusinessDetails, placeholder: string) => (
     <label style={{ display: "block" }}>
-      <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#425149", marginBottom: 6 }}><UiText text={label} /></span>
+      <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#42556C", marginBottom: 6 }}><UiText text={label} /></span>
       <input id={`loan-${key}`} value={String(businessDetails[key])} maxLength={key === "goodsOrServices" || key === "loanUse" || key === "repaymentPlan" ? 300 : 120} placeholder={uiText(placeholder)}
         onChange={(e) => setBusinessDetails((v) => ({ ...v, [key]: e.target.value }))}
         className="kx-input" style={{ width: "100%" }} />
@@ -376,7 +376,7 @@ export function LoanApplyScreen({ onNavigate }: Props) {
   );
   const businessNumberField = (label: string, key: "tradingMonths" | "staffCount", min: number) => (
     <label style={{ display: "block" }}>
-      <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#425149", marginBottom: 6 }}><UiText text={label} /></span>
+      <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#42556C", marginBottom: 6 }}><UiText text={label} /></span>
       <input id={`loan-${key}`} type="number" min={min} step={1} value={businessDetails[key]}
         onChange={(e) => setBusinessDetails((v) => ({ ...v, [key]: Number(e.target.value) }))}
         className="kx-input" style={{ width: "100%" }} />
@@ -384,10 +384,10 @@ export function LoanApplyScreen({ onNavigate }: Props) {
   );
   const moneyInput = (label: string, value: number, setter: (value: number) => void, hint: string) => (
     <label style={{ display: "block" }}>
-      <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#425149", marginBottom: 6 }}><UiText text={label} /></span>
+      <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#42556C", marginBottom: 6 }}><UiText text={label} /></span>
       <div style={{ display: "flex", alignItems: "center", border: "1px solid #D8E2DC", borderRadius: 12, background: "white", padding: "0 12px" }}>
-        <span style={{ fontSize: 12, color: "#68766F", fontWeight: 700 }}><UiText text={"UGX"} /></span>
-        <input id={label === "Average monthly business sales" ? "loan-income" : label === "Total monthly operating expenses" ? "loan-expenses" : "loan-debt"} type="number" min={0} step={1} value={value} onChange={(e) => setter(Number(e.target.value))} style={{ flex: 1, height: 46, border: 0, outline: 0, paddingLeft: 10, fontWeight: 700, color: "#13251C" }} />
+        <span style={{ fontSize: 12, color: "#66788C", fontWeight: 700 }}><UiText text={"UGX"} /></span>
+        <input id={label === "Average monthly business sales" ? "loan-income" : label === "Total monthly operating expenses" ? "loan-expenses" : "loan-debt"} type="number" min={0} step={1} value={value} onChange={(e) => setter(Number(e.target.value))} style={{ flex: 1, height: 46, border: 0, outline: 0, paddingLeft: 10, fontWeight: 700, color: "#132C48" }} />
       </div>
       <span style={{ display: "block", fontSize: 10.5, color: "#89948E", marginTop: 4 }}><UiText text={hint} /></span>
     </label>
@@ -395,13 +395,13 @@ export function LoanApplyScreen({ onNavigate }: Props) {
 
   return (
     <div className="flex flex-col h-full" style={{ background: "#F7FAF8", paddingTop: 0 }}>
-      <div className="flex items-center px-4 pt-4 pb-4" style={{ background: "linear-gradient(135deg, #0B5E3A, #087148)" }}>
+      <div className="flex items-center px-4 pt-4 pb-4" style={{ background: "linear-gradient(135deg, #1768B5, #103B70)" }}>
         <button onClick={() => onNavigate("home")} aria-label={uiText("Go back")} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.18)", border: "none", display: "flex", alignItems: "center", justifyContent: "center" }}><ArrowLeft size={18} color="white" /></button>
         <span style={{ fontSize: 17, fontWeight: 700, color: "white", marginLeft: 12 }}><UiText text={"Kuula Business application"} /></span>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4" style={{ paddingBottom: 120 }}>
-        <p role={saveError ? "alert" : "status"} style={{ margin: 0, fontSize: 11, color: saveError ? "#A13A3A" : "#68766F" }}>
+        <p role={saveError ? "alert" : "status"} style={{ margin: 0, fontSize: 11, color: saveError ? "#A13A3A" : "#66788C" }}>
           {saveError || (savedDraft ? "Saved progress restored. Your form saves automatically to your Kuula account and this device; sign back in to continue." : "Your form saves automatically to your Kuula account and this device. Sign back in to continue. Photos save to Kuula after you give consent.")}
         </p>
         <section className="kuula-application-guide" aria-labelledby="loan-guide-title">
@@ -421,17 +421,17 @@ export function LoanApplyScreen({ onNavigate }: Props) {
           <button type="button" className="kx-map-toggle" onClick={() => { setShowChecks(true); if (issues.length) goToIssue(issues[0]); }}><UiText text={"Check my application"} /></button>
           {showChecks && issues.length > 0 && <div role="alert"><h3><UiText text={"Complete these items"} /></h3><ul>{issues.map((issue, index) => <li key={issue.target + index}><button id={`loan-check-${index}`} type="button" onClick={() => goToIssue(issue)}><UiText text={issue.message} /></button></li>)}</ul></div>}
         </section>
-        {availableCredit === 0 && <div className="p-4 rounded-2xl" style={{ background: "#FFF9E5", border: "1px solid #F2D77B" }}><p style={{ fontSize: 13, fontWeight: 800, color: "#6B5414", margin: "0 0 4px" }}><UiText text={"No pre-assessed Growth Line"} /></p><p style={{ fontSize: 11.5, color: "#776628", margin: 0, lineHeight: 1.5 }}><UiText text={"You can complete a business-loan application. The amount you request is not pre-approved; Kuula will review verification, business evidence, affordability and credit policy before making a decision."} /></p></div>}
+        {availableCredit === 0 && <div className="p-4 rounded-2xl" style={{ background: "#FFF9E5", border: "1px solid #E7C875" }}><p style={{ fontSize: 13, fontWeight: 800, color: "#6B5414", margin: "0 0 4px" }}><UiText text={"No pre-assessed Growth Line"} /></p><p style={{ fontSize: 11.5, color: "#776628", margin: 0, lineHeight: 1.5 }}><UiText text={"You can complete a business-loan application. The amount you request is not pre-approved; Kuula will review verification, business evidence, affordability and credit policy before making a decision."} /></p></div>}
 
         {suggestion && (suggestionState === "seeded" || suggestionState === "accepted") && (
           <div role="status" className="p-4 rounded-2xl" style={{ background: "#EEF7F1", border: "1px solid #BFDCCB" }}>
-            <p style={{ fontSize: 13, fontWeight: 800, color: "#0B5E3A", margin: "0 0 4px" }}><UiText text={suggestion.referral === "tendlo" ? "Amount suggested by Tendlo" : "Suggested amount"} /></p>
+            <p style={{ fontSize: 13, fontWeight: 800, color: "#1768B5", margin: "0 0 4px" }}><UiText text={suggestion.referral === "tendlo" ? "Amount suggested by Tendlo" : "Suggested amount"} /></p>
             <p style={{ fontSize: 11.5, color: "#35584A", margin: "0 0 8px", lineHeight: 1.5 }}>{formatUGX(suggestion.amount)} · {suggestion.termDays} {t("loanApply.days")}. <UiText text={"This is only a starting point, not an offer. You can change the amount and term."} /></p>
             <button type="button" className="kx-map-toggle" onClick={focusAmount}><UiText text={"Change amount"} /></button>
           </div>
         )}
         {suggestion && suggestionState === "choice" && (
-          <div role="group" aria-labelledby="loan-suggestion-choice" className="p-4 rounded-2xl" style={{ background: "#FFF9E5", border: "1px solid #F2D77B" }}>
+          <div role="group" aria-labelledby="loan-suggestion-choice" className="p-4 rounded-2xl" style={{ background: "#FFF9E5", border: "1px solid #E7C875" }}>
             <p id="loan-suggestion-choice" style={{ fontSize: 13, fontWeight: 800, color: "#6B5414", margin: "0 0 4px" }}><UiText text={suggestion.referral === "tendlo" ? "Tendlo suggested a different amount" : "A different amount was suggested"} /></p>
             <p style={{ fontSize: 11.5, color: "#776628", margin: "0 0 8px", lineHeight: 1.5 }}><UiText text={"Suggested:"} /> {formatUGX(suggestion.amount)} · {suggestion.termDays} {t("loanApply.days")}. <UiText text={"Your saved application:"} /> {formatUGX(amount)} · {term} {t("loanApply.days")}.</p>
             <div className="flex gap-2 flex-wrap">
@@ -442,32 +442,32 @@ export function LoanApplyScreen({ onNavigate }: Props) {
         )}
         <div className="p-5 rounded-2xl" style={{ background: "white", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", opacity: canApply ? 1 : 0.6 }}>
           <label style={{ fontSize: 12, fontWeight: 700, color: "#5D6C64" }}>{t("loanApply.loanAmount").toUpperCase()}</label>
-          <div className="flex items-baseline gap-2 mt-2"><span style={{ fontSize: 15, fontWeight: 700, color: "#5D6C64" }}><UiText text={"UGX"} /></span><input id="loan-amount" aria-label={uiText("Requested loan amount")} disabled={!canApply} type="number" value={amount} onChange={(e) => { const v = Number(e.target.value); if (canApply) setAmount(v); }} style={{ fontSize: 34, fontWeight: 800, color: "#0B5E3A", border: "none", outline: "none", background: "transparent", width: "100%" }} /></div>
-          <input disabled={!canApply} type="range" min={MIN_AMOUNT} max={rangeMax} step={50000} value={amount} onChange={(e) => setAmount(Number(e.target.value))} style={{ width: "100%", accentColor: "#0B5E3A", marginTop: 12 }} />
+          <div className="flex items-baseline gap-2 mt-2"><span style={{ fontSize: 15, fontWeight: 700, color: "#5D6C64" }}><UiText text={"UGX"} /></span><input id="loan-amount" aria-label={uiText("Requested loan amount")} disabled={!canApply} type="number" value={amount} onChange={(e) => { const v = Number(e.target.value); if (canApply) setAmount(v); }} style={{ fontSize: 34, fontWeight: 800, color: "#1768B5", border: "none", outline: "none", background: "transparent", width: "100%" }} /></div>
+          <input disabled={!canApply} type="range" min={MIN_AMOUNT} max={rangeMax} step={50000} value={amount} onChange={(e) => setAmount(Number(e.target.value))} style={{ width: "100%", accentColor: "#1768B5", marginTop: 12 }} />
           <div className="flex justify-between"><span style={{ fontSize: 11, color: "#9CA3AF" }}>{formatUGX(MIN_AMOUNT)}</span><span style={{ fontSize: 11, color: "#9CA3AF" }}>{formatUGX(maxEligibleAmount)}</span></div>
         </div>
 
-        <div className="p-4 rounded-2xl" style={{ background: "white" }}><label style={{ fontSize: 12, fontWeight: 700, color: "#5D6C64" }}>{t("loanApply.repaymentTerm").toUpperCase()}</label><div id="loan-term" className="flex gap-2 flex-wrap mt-3">{TERMS.map((d) => <button key={d} onClick={() => setTerm(d)} style={{ padding: "8px 14px", borderRadius: 10, border: term === d ? "none" : "1.5px solid #DDE5E0", background: term === d ? "#0B5E3A" : "white", color: term === d ? "white" : "#374151", fontSize: 13, fontWeight: 600 }}>{d} {t("loanApply.days")}</button>)}</div></div>
+        <div className="p-4 rounded-2xl" style={{ background: "white" }}><label style={{ fontSize: 12, fontWeight: 700, color: "#5D6C64" }}>{t("loanApply.repaymentTerm").toUpperCase()}</label><div id="loan-term" className="flex gap-2 flex-wrap mt-3">{TERMS.map((d) => <button key={d} onClick={() => setTerm(d)} style={{ padding: "8px 14px", borderRadius: 10, border: term === d ? "none" : "1.5px solid #DDE5E0", background: term === d ? "#1768B5" : "white", color: term === d ? "white" : "#374151", fontSize: 13, fontWeight: 600 }}>{d} {t("loanApply.days")}</button>)}</div></div>
         <div className="p-4 rounded-2xl" style={{ background: "white" }}>
           <label style={{ fontSize: 12, fontWeight: 700, color: "#5D6C64" }}><UiText text={"BUSINESS LOAN PURPOSES"} /></label>
-          <p style={{ fontSize: 11, color: "#68766F", margin: "5px 0 0" }}><UiText text={"Select every business purpose that applies. A loan officer will confirm the final use during review."} /></p>
+          <p style={{ fontSize: 11, color: "#66788C", margin: "5px 0 0" }}><UiText text={"Select every business purpose that applies. A loan officer will confirm the final use during review."} /></p>
           <div id="loan-purposes" className="flex gap-2 flex-wrap mt-3">
-            {BUSINESS_LOAN_PURPOSES.map((option) => <button key={option} type="button" className="kuula-purpose-choice" aria-label={uiText(option === "Other" ? "Other business purpose" : option)} aria-pressed={purposes.includes(option)} onClick={() => setPurposes(current => current.includes(option) ? current.filter(item => item !== option) : [...current, option])} style={{ padding: "7px 12px", borderRadius: 20, border: purposes.includes(option) ? "1px solid #0B5E3A" : "1.5px solid #E5E7EB", background: purposes.includes(option) ? "#EDF8F2" : "white", color: purposes.includes(option) ? "#0B5E3A" : "#6B7280", fontSize: 12, fontWeight: 600 }}><UiText text={purposes.includes(option) ? "✓ " : ""} /><UiText text={option === "Other" ? "Other business purpose" : option} /></button>)}
+            {BUSINESS_LOAN_PURPOSES.map((option) => <button key={option} type="button" className="kuula-purpose-choice" aria-label={uiText(option === "Other" ? "Other business purpose" : option)} aria-pressed={purposes.includes(option)} onClick={() => setPurposes(current => current.includes(option) ? current.filter(item => item !== option) : [...current, option])} style={{ padding: "7px 12px", borderRadius: 20, border: purposes.includes(option) ? "1px solid #1768B5" : "1.5px solid #E5E7EB", background: purposes.includes(option) ? "#EDF8F2" : "white", color: purposes.includes(option) ? "#1768B5" : "#6B7280", fontSize: 12, fontWeight: 600 }}><UiText text={purposes.includes(option) ? "✓ " : ""} /><UiText text={option === "Other" ? "Other business purpose" : option} /></button>)}
           </div>
           <p role="status" style={{ marginTop: 12, fontSize: 13 }}>{purposes.length}<UiText text={" purposes selected. Click a selected purpose to remove it."} /></p>
           {purposes.includes("Other") && <label style={{ display: "block", marginTop: 14 }}>
-            <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#425149", marginBottom: 6 }}><UiText text={"Describe your business use"} /></span>
-            <textarea id="loan-other-purpose" aria-label={uiText("Describe your business use")} value={otherPurpose} maxLength={100} onChange={(event) => setOtherPurpose(event.target.value)} placeholder={uiText("Tell us what your business will use the loan for")} rows={3} style={{ width: "100%", border: "1px solid #D8E2DC", borderRadius: 12, padding: 12, background: "white", color: "#13251C", resize: "vertical" }} />
+            <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#42556C", marginBottom: 6 }}><UiText text={"Describe your business use"} /></span>
+            <textarea id="loan-other-purpose" aria-label={uiText("Describe your business use")} value={otherPurpose} maxLength={100} onChange={(event) => setOtherPurpose(event.target.value)} placeholder={uiText("Tell us what your business will use the loan for")} rows={3} style={{ width: "100%", border: "1px solid #D8E2DC", borderRadius: 12, padding: 12, background: "white", color: "#132C48", resize: "vertical" }} />
           </label>}
         </div>
 
         <section className="p-4 rounded-2xl" style={{ background: "white" }} aria-label={uiText("Business profile")}>
-          <h2 style={{ fontSize: 16, fontWeight: 800, color: "#13251C", margin: "0 0 5px" }}><UiText text={"Tell us about your business"} /></h2>
-          <p style={{ fontSize: 11, color: "#68766F", margin: "0 0 14px", lineHeight: 1.5 }}><UiText text={"We lend only for businesses. A Kuula officer will verify these declarations before approval. Both formally registered and informal businesses can be assessed."} /></p>
+          <h2 style={{ fontSize: 16, fontWeight: 800, color: "#132C48", margin: "0 0 5px" }}><UiText text={"Tell us about your business"} /></h2>
+          <p style={{ fontSize: 11, color: "#66788C", margin: "0 0 14px", lineHeight: 1.5 }}><UiText text={"We lend only for businesses. A Kuula officer will verify these declarations before approval. Both formally registered and informal businesses can be assessed."} /></p>
           <div style={{ display: "grid", gap: 14 }}>
             {businessTextField("Business or trading name", "businessName", "e.g. Amina's Grocery")}
             <label style={{ display: "block" }}>
-              <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#425149", marginBottom: 6 }}><UiText text={"Your position in this business"} /></span>
+              <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#42556C", marginBottom: 6 }}><UiText text={"Your position in this business"} /></span>
               <select id="loan-applicantPosition" value={businessDetails.applicantPosition} className="kx-input" style={{ width: "100%" }}
                 onChange={event => setBusinessDetails(current => ({ ...current, applicantPosition: event.target.value }))}>
                 <option value=""><UiText text={"Choose your position"} /></option>
@@ -476,14 +476,14 @@ export function LoanApplyScreen({ onNavigate }: Props) {
               </select>
             </label>
             <label style={{ display: "block" }}>
-              <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#425149", marginBottom: 6 }}><UiText text={"Business sector"} /></span>
+              <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#42556C", marginBottom: 6 }}><UiText text={"Business sector"} /></span>
               <select id="loan-sector" value={businessDetails.sector} onChange={(e) => setBusinessDetails((v) => ({ ...v, sector: e.target.value }))} className="kx-input" style={{ width: "100%" }}>
                 <option value=""><UiText text={"Select your sector"} /></option>
                 {SECTORS.map((sector) => <option key={sector} value={sector}><UiText text={sector} /></option>)}
               </select>
             </label>
             <label style={{ display: "block" }}>
-              <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#425149", marginBottom: 6 }}><UiText text={"Registration status"} /></span>
+              <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#42556C", marginBottom: 6 }}><UiText text={"Registration status"} /></span>
               <select value={businessDetails.tradingAs} onChange={(e) => setBusinessDetails((v) => ({ ...v, tradingAs: e.target.value as BusinessDetails["tradingAs"] }))} className="kx-input" style={{ width: "100%" }}>
                 <option value="informal"><UiText text={"Informal / not formally registered"} /></option>
                 <option value="registered"><UiText text={"Registered business"} /></option>
@@ -493,15 +493,15 @@ export function LoanApplyScreen({ onNavigate }: Props) {
             {businessNumberField("Months this business has operated", "tradingMonths", 1)}
             {businessTextField("District", "district", "e.g. Wakiso")}
             {businessTextField("Business location / address", "physicalAddress", "Trading centre, street, shop or market")}
-            <div style={{ border: "1px solid #DCE7E1", borderRadius: 14, padding: 12, background: "#FBFDFC" }}>
+            <div style={{ border: "1px solid #DAE4EE", borderRadius: 14, padding: 12, background: "#FBFDFC" }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-                <span style={{ width: 36, height: 36, flex: "0 0 auto", display: "grid", placeItems: "center", borderRadius: 11, color: "#0B5E3A", background: "#EAF5EF" }}><MapPin size={19} /></span>
+                <span style={{ width: 36, height: 36, flex: "0 0 auto", display: "grid", placeItems: "center", borderRadius: 11, color: "#1768B5", background: "#EAF5EF" }}><MapPin size={19} /></span>
                 <div style={{ flex: 1 }}>
                   <strong style={{ display: "block", fontSize: 13, color: "#183025" }}><UiText text={"Pin your exact business location"} /></strong>
-                  <span style={{ display: "block", marginTop: 4, color: "#68766F", fontSize: 11, lineHeight: 1.5 }}><UiText text={"Use your device GPS to add a precise map pin. Your location is included with this loan application for business verification."} /></span>
+                  <span style={{ display: "block", marginTop: 4, color: "#66788C", fontSize: 11, lineHeight: 1.5 }}><UiText text={"Use your device GPS to add a precise map pin. Your location is included with this loan application for business verification."} /></span>
                 </div>
               </div>
-              <button type="button" onClick={captureBusinessLocation} disabled={locationLoading} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 42, marginTop: 12, padding: "0 13px", border: "1px solid #B7DEC9", borderRadius: 11, background: "white", color: "#0B5E3A", fontSize: 12, fontWeight: 700, opacity: locationLoading ? 0.65 : 1 }}>
+              <button type="button" onClick={captureBusinessLocation} disabled={locationLoading} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 42, marginTop: 12, padding: "0 13px", border: "1px solid #B7DEC9", borderRadius: 11, background: "white", color: "#1768B5", fontSize: 12, fontWeight: 700, opacity: locationLoading ? 0.65 : 1 }}>
                 <LocateFixed size={16} /><UiText text={locationLoading ? "Finding your location…" : businessCoordinatesAvailable ? "Update my location" : "Use my current location"} />
               </button>
               <button type="button" className="kx-map-toggle" style={{ marginTop: 12, marginLeft: 8 }} onClick={() => setShowMap(value => !value)}><UiText text={showMap ? "Hide map" : "Choose location on map"} /></button>
@@ -518,7 +518,7 @@ export function LoanApplyScreen({ onNavigate }: Props) {
                   <label style={{ flex: "1 1 110px", fontSize: 11 }}><UiText text={"Longitude "} /><input aria-label={uiText("Business longitude")} inputMode="decimal" type="number" step="any" min={-180} max={180} className="kx-input" style={{ width: "100%" }} value={manualLongitude} onChange={event => setManualLongitude(event.target.value)} placeholder="32.582520" />
                   </label>
                 </div>
-                <button type="button" onClick={setManualPin} style={{ marginTop: 8, padding: "9px 13px", border: "1px solid #9CC9B0", background: "white", borderRadius: 9, color: "#0B5E3A", fontSize: 12, fontWeight: 700 }}><UiText text={"Place manual pin"} /></button>
+                <button type="button" onClick={setManualPin} style={{ marginTop: 8, padding: "9px 13px", border: "1px solid #9CC9B0", background: "white", borderRadius: 9, color: "#1768B5", fontSize: 12, fontWeight: 700 }}><UiText text={"Place manual pin"} /></button>
               </div>
               {locationError && <p role="alert" style={{ margin: "9px 0 0", color: "#A13A3A", fontSize: 11, lineHeight: 1.5 }}>{locationError}</p>}
               {businessCoordinatesAvailable && <>
@@ -529,7 +529,7 @@ export function LoanApplyScreen({ onNavigate }: Props) {
                   <button type="button" onClick={() => adjustPin(0, -0.0001)} aria-label={uiText("Move business pin west")} className="kx-pin-nudge"><UiText text={"← West"} /></button>
                   <button type="button" onClick={() => adjustPin(0, 0.0001)} aria-label={uiText("Move business pin east")} className="kx-pin-nudge"><UiText text={"→ East"} /></button>
                 </div>
-                <a href={`https://www.openstreetmap.org/?mlat=${businessDetails.latitude}&mlon=${businessDetails.longitude}#map=17/${businessDetails.latitude}/${businessDetails.longitude}`} target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 8, color: "#0B5E3A", fontSize: 11, fontWeight: 700 }}><UiText text={"Open pin in map"} /></a>
+                <a href={`https://www.openstreetmap.org/?mlat=${businessDetails.latitude}&mlon=${businessDetails.longitude}#map=17/${businessDetails.latitude}/${businessDetails.longitude}`} target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 8, color: "#1768B5", fontSize: 11, fontWeight: 700 }}><UiText text={"Open pin in map"} /></a>
               </>}
               <span style={{ display: "block", marginTop: 9, color: "#89948E", fontSize: 10, lineHeight: 1.45 }}><UiText text={"The map loads from OpenStreetMap when you choose to open it. GPS is captured only when you tap the location button; there is no background tracking. A business address is required. Confirm the pin matches your real business premises."} /></span>
             </div>
@@ -538,8 +538,8 @@ export function LoanApplyScreen({ onNavigate }: Props) {
         </section>
 
         <section className="p-4 rounded-2xl" style={{ background: "white" }} aria-label={uiText("Business photographs")}>
-          <h2 id="loan-photos" style={{ fontSize: 16, fontWeight: 800, margin: "0 0 6px", color: "#13251C" }}><UiText text={"Optional business photos and premises evidence"} /></h2>
-          <p style={{ fontSize: 12, color: "#68766F", lineHeight: 1.5 }}><UiText text={"You may provide clear, recent photos of your place of business to support review. Photos are optional, and uploading them does not verify your business automatically."} /></p>
+          <h2 id="loan-photos" style={{ fontSize: 16, fontWeight: 800, margin: "0 0 6px", color: "#132C48" }}><UiText text={"Optional business photos and premises evidence"} /></h2>
+          <p style={{ fontSize: 12, color: "#66788C", lineHeight: 1.5 }}><UiText text={"You may provide clear, recent photos of your place of business to support review. Photos are optional, and uploading them does not verify your business automatically."} /></p>
           {([
             ["exterior", "Business exterior", "Show the entrance and surrounding premises.", "environment"],
             ["interior", "Inside your business", "Show your workspace, shelves or equipment.", "environment"],
@@ -579,34 +579,34 @@ export function LoanApplyScreen({ onNavigate }: Props) {
         </section>
 
         <div className="p-4 rounded-2xl" style={{ background: "white" }}>
-          <p id="loan-finances" style={{ fontSize: 13, fontWeight: 800, color: "#13251C", margin: "0 0 4px" }}><UiText text={"Affordability information"} /></p>
-          <p style={{ fontSize: 11, color: "#68766F", margin: "0 0 14px", lineHeight: 1.5 }}><UiText text={"Use your best monthly estimate. These three figures let Kuula assess affordability; an officer may confirm them with you."} /></p>
+          <p id="loan-finances" style={{ fontSize: 13, fontWeight: 800, color: "#132C48", margin: "0 0 4px" }}><UiText text={"Affordability information"} /></p>
+          <p style={{ fontSize: 11, color: "#66788C", margin: "0 0 14px", lineHeight: 1.5 }}><UiText text={"Use your best monthly estimate. These three figures let Kuula assess affordability; an officer may confirm them with you."} /></p>
           <div style={{ display: "grid", gap: 14 }}>
             {moneyInput("Average monthly business sales", income, setIncome, "Business revenue before any costs; do not enter gross profit or your personal salary.")}
             {moneyInput("Total monthly operating expenses", expenses, setExpenses, "Include stock purchases, rent, wages, utilities and other operating costs. Exclude loan repayments.")}
             {moneyInput("Existing monthly debt repayments", existingDebt, setExistingDebt, "Include payments for every other loan or supplier financing arrangement.")}
             <div style={{ background: "#F7FAF8", borderRadius: 11, padding: 12, fontSize: 12, color: "#244636" }}><UiText text={" Declared monthly surplus before the proposed Kuula repayment: "} /><strong>{formatUGX(Math.max(0, income - expenses - existingDebt))}</strong>
-              <p style={{ margin: "7px 0 0", fontSize: 11, color: "#68766F" }}><UiText text={"An estimate from your declarations, not your approved repayment capacity. Kuula applies conservative underwriting independently."} /></p>
+              <p style={{ margin: "7px 0 0", fontSize: 11, color: "#66788C" }}><UiText text={"An estimate from your declarations, not your approved repayment capacity. Kuula applies conservative underwriting independently."} /></p>
             </div>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl" style={{ background: "white" }}><label style={{ fontSize: 12, fontWeight: 700, color: "#5D6C64" }}>{t("loanApply.disbursementMethod").toUpperCase()}</label><p style={{ fontSize: 11, color: "#68766F", margin: "5px 0 0" }}><UiText text={"Approved business credit is sent to your verified mobile-money account. Kuula may request business or supplier details during review."} /></p><div className="flex flex-col gap-2 mt-3">{METHODS.map((m) => <button key={m.id} onClick={() => setMethod(m.id)} className="flex items-center gap-3 p-3 rounded-xl" style={{ background: method === m.id ? "#EDF8F2" : "#F9FAFB", border: method === m.id ? "1.5px solid #B7DEC9" : "1.5px solid transparent", textAlign: "left" }}><span style={{ fontSize: 20 }}>{m.icon}</span><span style={{ fontSize: 14, fontWeight: 600, color: "#1F2937", flex: 1 }}><UiText text={m.label} /></span><span style={{ width: 20, height: 20, borderRadius: 10, border: method === m.id ? "6px solid #0B5E3A" : "2px solid #D1D5DB" }} /></button>)}</div></div>
+        <div className="p-4 rounded-2xl" style={{ background: "white" }}><label style={{ fontSize: 12, fontWeight: 700, color: "#5D6C64" }}>{t("loanApply.disbursementMethod").toUpperCase()}</label><p style={{ fontSize: 11, color: "#66788C", margin: "5px 0 0" }}><UiText text={"Approved business credit is sent to your verified mobile-money account. Kuula may request business or supplier details during review."} /></p><div className="flex flex-col gap-2 mt-3">{METHODS.map((m) => <button key={m.id} onClick={() => setMethod(m.id)} className="flex items-center gap-3 p-3 rounded-xl" style={{ background: method === m.id ? "#EDF8F2" : "#F9FAFB", border: method === m.id ? "1.5px solid #B7DEC9" : "1.5px solid transparent", textAlign: "left" }}><span style={{ fontSize: 20 }}>{m.icon}</span><span style={{ fontSize: 14, fontWeight: 600, color: "#1F2937", flex: 1 }}><UiText text={m.label} /></span><span style={{ width: 20, height: 20, borderRadius: 10, border: method === m.id ? "6px solid #1768B5" : "2px solid #D1D5DB" }} /></button>)}</div></div>
 
         <section aria-labelledby="guarantor-heading" className="p-4 rounded-2xl" style={{ background: "white", border: "1px solid #E1EAE4" }}>
-          <h3 id="loan-guarantors" style={{ fontWeight: 800, fontSize: 15, color: "#184B32", margin: 0 }}><UiText text={"Two guarantor contacts"} /></h3>
+          <h3 id="loan-guarantors" style={{ fontWeight: 800, fontSize: 15, color: "#103B70", margin: 0 }}><UiText text={"Two guarantor contacts"} /></h3>
           <p style={{ fontSize: 12, color: "#53635A", marginTop: 8, lineHeight: 1.5 }}><UiText text={"Add two people Kuula may contact if a guarantor is required. This does not make either person liable: Kuula will separately verify their identity and ask for their independent agreement before any guarantee exists."} /></p>
           <div style={{ display: "grid", gap: 12, marginTop: 14 }}>
             {[0, 1].map(index => <div key={index} style={{ padding: 12, border: "1px solid #DFE8E2", borderRadius: 12, background: "#FBFDFC" }}>
               <strong style={{ display: "block", fontSize: 12, color: "#244636", marginBottom: 9 }}><UiText text={`Guarantor ${index + 1}`} /></strong>
               <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 9 }}>
-                <label><span style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#425149", marginBottom: 5 }}><UiText text={"Full name"} /></span><input id={`loan-guarantor-${index + 1}-name`} className="kx-input" style={{ width: "100%" }} value={businessDetails.guarantors?.[index]?.name ?? ""} onChange={event => setBusinessDetails(current => ({ ...current, guarantors: [0, 1].map(position => position === index ? { name: event.target.value, phone: current.guarantors?.[position]?.phone ?? "" } : current.guarantors?.[position] ?? { name: "", phone: "" }) }))} /></label>
-                <label><span style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#425149", marginBottom: 5 }}><UiText text={"Phone number"} /></span><input id={`loan-guarantor-${index + 1}-phone`} type="tel" inputMode="tel" placeholder="07XXXXXXXX or +256..." className="kx-input" style={{ width: "100%" }} value={businessDetails.guarantors?.[index]?.phone ?? ""} onChange={event => setBusinessDetails(current => ({ ...current, guarantors: [0, 1].map(position => position === index ? { name: current.guarantors?.[position]?.name ?? "", phone: event.target.value } : current.guarantors?.[position] ?? { name: "", phone: "" }) }))} /></label>
+                <label><span style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#42556C", marginBottom: 5 }}><UiText text={"Full name"} /></span><input id={`loan-guarantor-${index + 1}-name`} className="kx-input" style={{ width: "100%" }} value={businessDetails.guarantors?.[index]?.name ?? ""} onChange={event => setBusinessDetails(current => ({ ...current, guarantors: [0, 1].map(position => position === index ? { name: event.target.value, phone: current.guarantors?.[position]?.phone ?? "" } : current.guarantors?.[position] ?? { name: "", phone: "" }) }))} /></label>
+                <label><span style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#42556C", marginBottom: 5 }}><UiText text={"Phone number"} /></span><input id={`loan-guarantor-${index + 1}-phone`} type="tel" inputMode="tel" placeholder="07XXXXXXXX or +256..." className="kx-input" style={{ width: "100%" }} value={businessDetails.guarantors?.[index]?.phone ?? ""} onChange={event => setBusinessDetails(current => ({ ...current, guarantors: [0, 1].map(position => position === index ? { name: current.guarantors?.[position]?.name ?? "", phone: event.target.value } : current.guarantors?.[position] ?? { name: "", phone: "" }) }))} /></label>
               </div>
             </div>)}
           </div>
         </section>
-        <div className="p-4 rounded-2xl" style={{ background: "#FFF9E5", border: "1px solid #F2D77B" }}>
+        <div className="p-4 rounded-2xl" style={{ background: "#FFF9E5", border: "1px solid #E7C875" }}>
           <div className="flex justify-between py-1.5"><span><UiText text={"Requested loan amount"} /></span><strong>{formatUGX(amount)}</strong></div>
           <p style={{ fontSize: 12, marginTop: 8 }}><UiText text={"Interest, fees, charges and the final repayment amount will be disclosed in the approved loan offer, before you decide whether to accept it."} /></p>
         </div>

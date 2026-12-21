@@ -34,7 +34,7 @@ export function GuarantorNomination({ applicationId, token, status }: Props) {
     finally { setSaving(false); }
   };
   return <section aria-label={uiText("Guarantor nomination")} style={{borderTop:"1px solid #E2EAE5",paddingTop:12,display:"grid",gap:8}}>
-    <strong style={{color:"#184B32",fontSize:13}}><UiText text={"Guarantor requested by Kuula"} /></strong>
+    <strong style={{color:"#103B70",fontSize:13}}><UiText text={"Guarantor requested by Kuula"} /></strong>
     <p style={{fontSize:12,margin:0}}><UiText text={"Nominate someone who has agreed to receive an invitation. Their participation is voluntary and does not create a debt obligation."} /></p>
     <label style={{fontSize:12}}><UiText text={"Full name"} /><input className="kx-input" value={fullName} maxLength={120} onChange={e=>setFullName(e.target.value)} /></label>
     <label style={{fontSize:12}}><UiText text={"Phone number"} /><input className="kx-input" type="tel" value={phone} onChange={e=>setPhone(e.target.value)} /></label>

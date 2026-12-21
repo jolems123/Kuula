@@ -45,7 +45,7 @@ export function BusinessLocationMap({ point, onSelect }: { point: LocationPoint 
         onSelect(pixelToPoint(origin.x + event.clientX - bounds.left - width / 2, origin.y + event.clientY - bounds.top - height / 2, zoom));
       }}>
       {tiles}
-      {marker && <MapPin aria-label={uiText("Business pin")} size={32} fill="#0b5e3a" color="white" style={{ position: "absolute", left: marker.x - origin.x + width / 2 - 16, top: marker.y - origin.y + height / 2 - 32, pointerEvents: "none", filter: "drop-shadow(0 1px 2px #333)" }} />}
+      {marker && <MapPin aria-label={uiText("Business pin")} size={32} fill="#1768B5" color="white" style={{ position: "absolute", left: marker.x - origin.x + width / 2 - 16, top: marker.y - origin.y + height / 2 - 32, pointerEvents: "none", filter: "drop-shadow(0 1px 2px #333)" }} />}
       <a className="kx-business-map__attribution" onPointerDown={event => event.stopPropagation()} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"><UiText text={"© OpenStreetMap contributors"} /></a>
     </div>
     <div className="kx-business-map__controls">

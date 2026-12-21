@@ -1,77 +1,40 @@
-import { chromium } from "playwright";
-import fs from "node:fs/promises";
+// Render the approved vector master with Inkscape. Retain each existing native
+// asset's dimensions, including the iOS scale variants and Android densities.
+import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const asDataUrl = async file => `data:image/svg+xml;base64,${(await fs.readFile(file)).toString("base64")}`;
-const iconUrl = await asDataUrl(path.join(root, "public", "kuula-icon.svg"));
-const logoUrl = await asDataUrl(path.join(root, "public", "kuula-logo.svg"));
-const windowsEdge = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
-const browser = await chromium.launch({
-  headless: true,
-  ...(process.platform === "win32" ? { executablePath: windowsEdge } : {}),
-});
-const page = await browser.newPage();
-
-async function render(file, width, height, body, transparent = false) {
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  await page.setViewportSize({ width, height });
-  await page.setContent(`<!doctype html><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{${transparent ? "background:transparent" : ""}}img{display:block}</style>${body}`);
-  await page.screenshot({ path: file, omitBackground: transparent });
+import os from "node:os";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), "kuula-growth-"));
+const icon = fs.readFileSync("public/kuula-icon.svg", "utf8");
+const logo = fs.readFileSync("public/kuula-logo.svg", "utf8");
+const files = [];
+function walk(dir) { for (const e of fs.readdirSync(dir,{withFileTypes:true})) {const p=path.join(dir,e.name); if(e.isDirectory())walk(p); else if(/\.png$/.test(p))files.push(p);}}
+walk("android/app/src/main/res");walk("ios/App/App/Assets.xcassets");
+for(const dir of ["assets","public","src/imports"])for(const f of fs.readdirSync(dir))if(/^(kuula-|favicon-|apple-touch-icon).*\.png$/.test(f))files.push(path.join(dir,f));
+const cache=new Map();
+for(const f of files){
+  if(!/kuula-|favicon-|apple-touch-icon|ic_launcher|AppIcon|[Ss]plash|Default@/.test(f))continue;
+  const raw=fs.readFileSync(f);if(raw.toString("hex",0,8)!=="89504e470d0a1a0a")continue;
+  let w=raw.readUInt32BE(16),h=raw.readUInt32BE(20);
+  let kind=/kuula-logo/.test(f)?"logo":/splash|Default@/i.test(f)?"splash":/foreground/.test(f)?"foreground":"icon";
+  if(kind==="logo"){w=640;h=214;}
+  const night=/night|ink|dark|-1\.png/.test(f);
+  const key=[kind,w,h,night].join("-");
+  if(!cache.has(key)){
+    const mark='<g><path fill="#fff" d="M0 80 65 31V147L0 200Z"/><path fill="#D5AC45" d="M77 76 177 0V52L77 128Z"/><path fill="#fff" d="M75 146 125 107 200 200H116Z"/></g>';
+    const opaque=kind==="icon" && /ios\/|AppIcon/.test(f);
+    let svg=kind==="logo"?logo:kind==="icon"?icon:kind==="foreground"?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><g transform="translate(272 272) scale(2.4)">'+mark+'</g></svg>':`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${night?"#0C2D54":"#103B70"}"/><g transform="translate(${w/2-Math.min(w,h)*.095} ${h/2-Math.min(w,h)*.16}) scale(${Math.min(w,h)*.19/200})">${mark}</g><text x="${w/2}" y="${h/2+Math.min(w,h)*.12}" text-anchor="middle" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="${Math.min(w,h)*.09}" font-weight="750">Kuula</text></svg>`;
+    if(kind==="icon")svg=svg.replace('rx="225"','rx="0"');
+    const source=path.join(temp,key+".svg"),output=path.join(temp,key+".png");
+    fs.writeFileSync(source,svg);execFileSync("inkscape",[source,"--export-type=png","--export-filename="+output,"--export-width="+w,"--export-height="+h],{stdio:"ignore"});
+    cache.set(key,output);
+  }
+  fs.copyFileSync(cache.get(key),f);
 }
-
-async function icon(file, size) {
-  await render(file, size, size, `<img src="${iconUrl}" width="${size}" height="${size}" alt="">`);
-}
-
-async function logo(file, width, height) {
-  await render(file, width, height, `<img src="${logoUrl}" width="${width}" height="${height}" alt="">`, true);
-}
-
-async function splash(file, width, height, dark = false) {
-  const bg = dark ? "linear-gradient(160deg,#0B5E3A,#04351F)" : "linear-gradient(160deg,#0F7045,#064A2E)";
-  const mark = Math.round(Math.min(width * .34, height * .19));
-  const word = Math.round(Math.min(width * .52, 520));
-  await render(file, width, height, `<main style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:${bg};font-family:Arial,sans-serif;color:white"><img src="${iconUrl}" width="${mark}" height="${mark}" style="border-radius:${Math.round(mark*.22)}px;box-shadow:0 18px 48px rgba(0,0,0,.2)" alt=""><div style="font-size:${Math.round(word*.22)}px;font-weight:800;margin-top:${Math.round(mark*.18)}px;letter-spacing:-2px">Kuula</div><div style="font-size:${Math.round(word*.048)}px;font-weight:700;letter-spacing:4px;margin-top:10px">MICROFINANCE LIMITED</div><div style="font-size:${Math.round(word*.055)}px;margin-top:32px">Access <b style="color:#F2C94C">•</b> Grow <b style="color:#F2C94C">•</b> Prosper</div></main>`);
-}
-
-const publicDir = path.join(root, "public");
-const assetsDir = path.join(root, "assets");
-for (const [file, size] of [["kuula-icon-192.png",192],["kuula-icon-512.png",512],["kuula-icon-1024.png",1024],["favicon-256.png",256],["apple-touch-icon.png",180]]) await icon(path.join(publicDir, file), size);
-await icon(path.join(publicDir, "kuula-tile-green-1024.png"), 1024);
-await icon(path.join(root, "src", "imports", "kuula-icon-1024.png"), 1024);
-for (const [file, size] of [["kuula-icon-512.png",512],["kuula-icon-1024.png",1024],["favicon-256.png",256]]) await icon(path.join(assetsDir, file), size);
-for (const dir of [publicDir, assetsDir]) {
-  await logo(path.join(dir, "kuula-logo-light.png"), 640, 760);
-  await logo(path.join(dir, "kuula-logo-dark.png"), 640, 760);
-  await splash(path.join(dir, "kuula-splash-cream.png"), 1080, 1920, false);
-  await splash(path.join(dir, "kuula-splash-ink.png"), 1080, 1920, true);
-  await splash(path.join(dir, "kuula-splash-coral.png"), 1080, 1920, false);
-}
-
-const android = path.join(root, "android", "app", "src", "main", "res");
-for (const [folder, size] of Object.entries({ "mipmap-mdpi":48, "mipmap-hdpi":72, "mipmap-xhdpi":96, "mipmap-xxhdpi":144, "mipmap-xxxhdpi":192 })) {
-  for (const name of ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]) await icon(path.join(android, folder, name), size);
-}
-for (const folder of (await fs.readdir(android)).filter(name => name.startsWith("drawable") && name !== "drawable-v24")) {
-  const file = path.join(android, folder, "splash.png");
-  try { await fs.access(file); } catch { continue; }
-  const landscape = folder.includes("land");
-  await splash(file, landscape ? 1920 : 1080, landscape ? 1080 : 1920, folder.includes("night"));
-}
-
-const iosIcons = path.join(root, "ios", "App", "App", "Assets.xcassets", "AppIcon.appiconset");
-for (const name of (await fs.readdir(iosIcons)).filter(name => name.endsWith(".png"))) {
-  const match = name.match(/AppIcon-(\d+)x/);
-  await icon(path.join(iosIcons, name), match ? Number(match[1]) : 1024);
-}
-const iosSplash = path.join(root, "ios", "App", "App", "Assets.xcassets", "Splash.imageset");
-for (const name of (await fs.readdir(iosSplash)).filter(name => name.endsWith(".png"))) {
-  const dark = name.includes("dark") || name.endsWith("-1.png");
-  const size = name.includes("@1x") ? 2732 : name.includes("@2x") ? 1366 : name.includes("@3x") ? 911 : 2732;
-  await splash(path.join(iosSplash, name), size, size, dark);
-}
-
-await browser.close();
-console.log("Generated canonical Kuula web, Android, and iOS brand assets.");
+const inventory=JSON.parse(fs.readFileSync("assets/brand/inventory.json","utf8"));
+for(const item of Object.values(inventory.canonical))item.sha256=createHash("sha256").update(fs.readFileSync(item.path)).digest("hex");
+inventory.identity="B / Growth — #103B70, #1768B5, #47B8DC, #D5AC45";
+fs.writeFileSync("assets/brand/inventory.json",JSON.stringify(inventory,null,2)+"\n");
+fs.rmSync(temp,{recursive:true,force:true});
+console.log("Generated approved Growth assets for web, Android and iOS");

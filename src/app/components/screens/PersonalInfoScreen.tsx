@@ -58,7 +58,7 @@ export function PersonalInfoScreen({ onNavigate }: Props) {
   ];
 
   return <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F9FAFB" }}>
-    <div style={{ display: "flex", alignItems: "center", padding: "16px 16px 14px", background: "linear-gradient(135deg, #0B5E3A, #064A2E)" }}>
+    <div style={{ display: "flex", alignItems: "center", padding: "16px 16px 14px", background: "linear-gradient(135deg, #1768B5, #103B70)" }}>
       <button aria-label={uiText("Back")} onClick={goBack} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", display: "grid", placeItems: "center" }}><ArrowLeft size={18} color="white" /></button>
       <span style={{ fontSize: 17, fontWeight: 700, color: "white", marginLeft: 12 }}><UiText text={"Personal Information"} /></span>
     </div>
@@ -72,6 +72,6 @@ export function PersonalInfoScreen({ onNavigate }: Props) {
       </div>
       <div style={{ background: "white", borderRadius: 14, padding: "14px 16px", display: "flex", justifyContent: "space-between" }}><div><strong style={{ fontSize: 13 }}><UiText text={"National ID (NIN)"} /></strong><div style={{ fontSize: 11, color: "#9CA3AF", marginTop: 3 }}><UiText text={user?.nationalId ? `${user.nationalId.slice(0, 5)}••••${user.nationalId.slice(-3)}` : "Not supplied"} /></div></div><span style={{ fontSize: 11, fontWeight: 700, color: user?.verified ? "#178654" : "#B45309" }}><UiText text={user?.verified ? "Verified" : "Pending"} /></span></div>
     </div>
-    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 16px 36px", background: "white", borderTop: "1px solid #F3F4F6" }}><button disabled={saving || !state.session.token} onClick={() => { void save(); }} style={{ width: "100%", height: 52, borderRadius: 14, background: "linear-gradient(135deg, #0B5E3A, #064A2E)", color: "white", fontSize: 16, fontWeight: 700, border: "none", opacity: saving ? .6 : 1 }}><UiText text={saving ? "Saving…" : "Save Changes"} /></button></div>
+    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 16px 36px", background: "white", borderTop: "1px solid #F3F4F6" }}><button disabled={saving || !state.session.token} onClick={() => { void save(); }} style={{ width: "100%", height: 52, borderRadius: 14, background: "linear-gradient(135deg, #1768B5, #103B70)", color: "white", fontSize: 16, fontWeight: 700, border: "none", opacity: saving ? .6 : 1 }}><UiText text={saving ? "Saving…" : "Save Changes"} /></button></div>
   </div>;
 }

@@ -1,15 +1,15 @@
 /* Kuula public website. One stylesheet for every page; no scripts are used. */
 :root {
-  --ink: #13261c;
-  --ink-soft: #3f5548;
-  --green: #0b5e3a;
-  --green-deep: #08452b;
-  --field: #e9f0e8;
+  --ink: #132C48;
+  --ink-soft: #435A70;
+  --green: #1768B5;
+  --green-deep: #103B70;
+  --field: #E9F1F8;
   --paper: #ffffff;
-  --line: #d5dfd3;
-  --gold: #d6a92d;
-  --gold-deep: #b98d16;
-  --focus: #d6a92d;
+  --line: #D5E0EC;
+  --gold: #D5AC45;
+  --gold-deep: #986C10;
+  --focus: #D5AC45;
   --wrap: 1120px;
   --radius-s: 6px;
   --radius-m: 12px;
@@ -204,3 +204,24 @@ td.strong { font-weight: 700; color: var(--green); }
   .steps > li { grid-template-columns: 40px 1fr; gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* B / Growth: shared public website treatment. */
+.brand img { width: 126px; height: auto; }
+.site-header .wrap { min-height: 76px; }
+.nav { gap: 0; }
+.nav a { padding: 8px 8px; font-size: .91rem; }
+.hero { background: linear-gradient(112deg, #F3F8FD 0%, #E7F1FB 78%, #D7E8FA 100%); border-bottom: 1px solid var(--line); position: relative; }
+.hero h1 { font-weight: 750; color: #103B70; max-width: 15ch; }
+.hero h1::after { content: ""; display: block; width: 54px; height: 4px; background: #D5AC45; margin-top: 22px; }
+.receipt { border-top: 4px solid #D5AC45; box-shadow: 0 20px 45px -24px #103B7066; }
+.page-head { background: linear-gradient(110deg,#F3F8FD,#E2EFFB); }
+.page-head h1 { color: #103B70; font-weight: 750; }
+.button-primary { background: #D5AC45; color: #102A48; }
+.button-primary:hover { background: #C89A2E; color: #102A48; }
+.closing, .site-footer { background: #103B70; }
+.use { border-top: 0; border-left: 3px solid #D5AC45; padding: 18px 20px; background: #fff; border-radius: 8px; box-shadow: 0 2px 10px #103B7008; }
+.uses { gap: 18px; }
+.partner-band { background: #EDF5FC; }
+.partner-hero .figure { color: #103B70; }
+@media (min-width:961px) and (max-width:1170px) { .nav,.header-actions { display:none; } .menu { display:block; } .menu-panel { top:76px; } }
+@media (max-width:960px) { .menu-panel { top:76px; } }

@@ -5,7 +5,7 @@ type Terms = { id: string; hospitalRef: string; version: number; discountBps: nu
 type Claim = { id: string; hospitalRef: string; intakeId: string; billRef: string | null; reason: string; amount: number; recoveredAmount: number; state: string; evidenceRef: string; rationale: string; openedAt: string; responseNote: string | null; resolutionNote: string | null };
 const REASONS = [["fraudulent_bill", "Fraudulent bill"], ["inflated_bill", "Inflated bill"], ["service_not_delivered", "Service not delivered"], ["duplicate_bill", "Duplicate bill"]] as const;
 const field = { width: "100%", padding: 8, border: "1px solid #CBD5E1", borderRadius: 8, boxSizing: "border-box" } as const;
-const button = { border: 0, borderRadius: 8, background: "#0B5E3A", color: "white", padding: "10px 14px", fontWeight: 700, cursor: "pointer" } as const;
+const button = { border: 0, borderRadius: 8, background: "#1768B5", color: "white", padding: "10px 14px", fontWeight: 700, cursor: "pointer" } as const;
 const grid = { display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" } as const;
 const money = (n: number) => "UGX " + Math.round(n).toLocaleString("en-UG");
 

@@ -16,7 +16,7 @@ import { useAppContext } from "../../context/AppContext";
 interface Props { onNavigate: (screen: string) => void; }
 
 function signalLabel(value: unknown) { return value ? "Verified / recorded" : "Not yet assessed"; }
-function signalColor(value: unknown) { return value ? "#0B5E3A" : "#9B6F15"; }
+function signalColor(value: unknown) { return value ? "#1768B5" : "#9B6F15"; }
 
 export function CreditPassScreen({ onNavigate }: Props) {
   const { state } = useAppContext();
@@ -63,7 +63,7 @@ export function CreditPassScreen({ onNavigate }: Props) {
 
         <section style={{ background: "white", border: "1px solid #E1E9E4", borderRadius: 18, padding: 16 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
-            <span style={{ width: 42, height: 42, borderRadius: 14, background: "#EAF5EF", display: "grid", placeItems: "center", color: "#0B5E3A" }}><TrendingUp size={21} /></span>
+            <span style={{ width: 42, height: 42, borderRadius: 14, background: "#EAF5EF", display: "grid", placeItems: "center", color: "#1768B5" }}><TrendingUp size={21} /></span>
             <div>
               <div style={{ fontSize: 11, color: "#768279", fontWeight: 700 }}>REPAYMENT RATE</div>
               <div style={{ fontSize: 21, fontWeight: 900, color: "#15271D" }}>{Number(signals.loansTotal ?? 0) > 0 ? `${pass?.repaymentRate ?? 0}%` : "New borrower"}</div>
@@ -84,7 +84,7 @@ export function CreditPassScreen({ onNavigate }: Props) {
                 <strong style={{ display: "block", fontSize: 12, color: "#1B2A21" }}>{factor.label} · {factor.weightPercent}%</strong>
                 <span style={{ display: "block", fontSize: 11, color: "#68776E" }}>{factor.detail}</span>
               </div>
-              <strong style={{ whiteSpace: "nowrap", fontSize: 12, color: "#0B5E3A" }}>+{factor.contribution} pts</strong>
+              <strong style={{ whiteSpace: "nowrap", fontSize: 12, color: "#1768B5" }}>+{factor.contribution} pts</strong>
             </div>
           ))}
         </section>
@@ -106,7 +106,7 @@ export function CreditPassScreen({ onNavigate }: Props) {
           })}
         </section>
 
-        <section style={{ marginTop: 16, borderRadius: 18, background: "#FFF7D8", padding: 16, border: "1px solid #F1E1A3" }}>
+        <section style={{ marginTop: 16, borderRadius: 18, background: "#FFF6DE", padding: 16, border: "1px solid #F1E1A3" }}>
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}><LockKeyhole size={19} color="#806919" /><strong style={{ fontSize: 13, color: "#493E1E" }}>Private by design</strong></div>
           <p style={{ margin: "7px 0 0", fontSize: 11.5, lineHeight: 1.5, color: "#716437" }}>Your Credit Pass is an internal progress indicator, not a CRB rating, guaranteed credit limit or approval. Individual loan decisions require business checks and affordability review.</p>
         </section>

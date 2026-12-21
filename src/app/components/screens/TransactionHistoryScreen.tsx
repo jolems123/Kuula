@@ -105,7 +105,7 @@ export function TransactionHistoryScreen({ onNavigate }: Props) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F9FAFB", paddingTop: 0 }}>
-      <div style={{ background: "linear-gradient(135deg, #0B5E3A, #064A2E)", padding: "16px 16px 14px" }}>
+      <div style={{ background: "linear-gradient(135deg, #1768B5, #103B70)", padding: "16px 16px 14px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
           <button onClick={() => onNavigate("home")} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
             <ArrowLeft size={18} color="white" />
@@ -123,7 +123,7 @@ export function TransactionHistoryScreen({ onNavigate }: Props) {
       <div style={{padding:"10px 16px",background:"white"}}><ExportToolbar title="My transaction history" filename="kuula-my-transactions" columns={["Date","Type","Amount (UGX)","Status","Reference"]} rows={list.map(txn=>[txn.createdAtISO,txn.rawType,txn.amount,txn.status,txn.reference])} disabled={loading}/></div>
       <div style={{ display: "flex", gap: 8, padding: "10px 16px", background: "white", borderBottom: "1px solid #F3F4F6", overflowX: "auto", scrollbarWidth: "none" }}>
         {(["all", "loans", "payments"] as Filter[]).map((f) => (
-          <button key={f} onClick={() => setFilter(f)} style={{ padding: "6px 14px", borderRadius: 20, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", background: filter === f ? "#0B5E3A" : "#F3F4F6", color: filter === f ? "white" : "#6B7280", textTransform: "capitalize" }}>{f}</button>
+          <button key={f} onClick={() => setFilter(f)} style={{ padding: "6px 14px", borderRadius: 20, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", background: filter === f ? "#1768B5" : "#F3F4F6", color: filter === f ? "white" : "#6B7280", textTransform: "capitalize" }}>{f}</button>
         ))}
       </div>
 

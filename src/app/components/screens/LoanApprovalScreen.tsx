@@ -98,12 +98,12 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
     },
     offered: {
       Icon: FileText,
-      color: "#0B5E3A",
+      color: "#1768B5",
       bg: "#EEF7F2",
       border: "#C9E2D4",
       title: "Credit Approved — Action Required",
       sub: "Review and accept your credit agreement. The agreement shows the approved amount, repayment terms and settlement destination.",
-      badge: { text: "Awaiting Your Acceptance", color: "#064A2E", bg: "#DDEFE5" },
+      badge: { text: "Awaiting Your Acceptance", color: "#103B70", bg: "#DDEFE5" },
     },
     disbursing: {
       Icon: Send,
@@ -122,14 +122,14 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
     },
     approved: {
       Icon: CheckCircle,
-      color: "#0B5E3A",
+      color: "#1768B5",
       bg: "#EEF7F2",
       border: "#BFE1CD",
       title: isDirectPayee ? "Partner Payment Confirmed" : "Disbursement Confirmed",
       sub: isDirectPayee
         ? uiText("The payment provider has confirmed settlement to {{payee}}.", { payee: settlementTarget })
         : "The payment provider has confirmed that your Mobile Money disbursement settled successfully.",
-      badge: { text: "Settled", color: "#064A2E", bg: "#DDEFE5" },
+      badge: { text: "Settled", color: "#103B70", bg: "#DDEFE5" },
     },
     rejected: {
       Icon: XCircle,
@@ -145,7 +145,7 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
   const { Icon } = config;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F8FAF9", paddingTop: 0, alignItems: "center" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F8FAFC", paddingTop: 0, alignItems: "center" }}>
       <div style={{ width: "100%", background: config.bg, padding: "32px 24px", display: "flex", flexDirection: "column", alignItems: "center", gap: 16, borderBottom: `1px solid ${config.border}` }}>
         <div style={{ width: 88, height: 88, borderRadius: 44, background: "white", boxShadow: `0 8px 24px ${config.color}24`, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Icon size={52} color={config.color} strokeWidth={1.5} />
@@ -164,7 +164,7 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
         {status === "approved" && (
           <div style={{ background: "#EEF7F2", borderRadius: 16, padding: "16px", border: "1px solid #C9E2D4" }}>
             <p style={{ fontSize: 12, color: "#374151", fontWeight: 600, margin: "0 0 4px" }}><UiText text={"Amount Settled"} /></p>
-            <p style={{ fontSize: 32, fontWeight: 900, color: "#0B5E3A", margin: 0 }}><UiText text={app ? ugx(app.amount) : "—"} /></p>
+            <p style={{ fontSize: 32, fontWeight: 900, color: "#1768B5", margin: 0 }}><UiText text={app ? ugx(app.amount) : "—"} /></p>
             <p style={{ fontSize: 12, color: "#5F6F66", margin: "4px 0 0" }}>
               {isDirectPayee ? `Provider-confirmed payment to ${settlementTarget}` : phone ? `Provider-confirmed payment to ${phone}` : "Provider-confirmed Mobile Money payment"}
             </p>
@@ -173,8 +173,8 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
 
         {status === "offered" && (
           <div style={{ background: "#EEF7F2", borderRadius: 16, padding: "16px", border: "1px solid #C9E2D4" }}>
-            <p style={{ fontSize: 12, color: "#064A2E", fontWeight: 600, margin: "0 0 4px" }}><UiText text={"Approved Amount"} /></p>
-            <p style={{ fontSize: 32, fontWeight: 900, color: "#0B5E3A", margin: 0 }}><UiText text={app ? ugx(app.amount) : "—"} /></p>
+            <p style={{ fontSize: 12, color: "#103B70", fontWeight: 600, margin: "0 0 4px" }}><UiText text={"Approved Amount"} /></p>
+            <p style={{ fontSize: 32, fontWeight: 900, color: "#1768B5", margin: 0 }}><UiText text={app ? ugx(app.amount) : "—"} /></p>
             <p style={{ fontSize: 12, color: "#37644F", margin: "4px 0 0" }}>
               {isDirectPayee
                 ? `Accept the agreement to request settlement to ${settlementTarget}.`
@@ -218,20 +218,20 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
         <button onClick={() => onNavigate("home")} style={{ flex: 1, height: 50, borderRadius: 14, background: "#F3F5F4", color: "#374151", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
           <Home size={16} /><UiText text={" Home "} /></button>
         {status === "offered" && (
-          <button onClick={() => { if (app) setSelectedLoanApplicationId(app.id); onNavigate("loan-agreement"); }} style={{ flex: 1, height: 50, borderRadius: 14, background: "#0B5E3A", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+          <button onClick={() => { if (app) setSelectedLoanApplicationId(app.id); onNavigate("loan-agreement"); }} style={{ flex: 1, height: 50, borderRadius: 14, background: "#1768B5", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
             <FileText size={16} /><UiText text={" Review & Accept Terms "} /></button>
         )}
         {status === "disbursing" && (
-          <button onClick={() => { if (app) setSelectedLoanApplicationId(app.id); onNavigate("loan-agreement"); }} style={{ flex: 1, height: 50, borderRadius: 14, background: "#0B5E3A", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer" }}>
+          <button onClick={() => { if (app) setSelectedLoanApplicationId(app.id); onNavigate("loan-agreement"); }} style={{ flex: 1, height: 50, borderRadius: 14, background: "#1768B5", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer" }}>
             <UiText text={"View Payment Status"} />
           </button>
         )}
         {status === "approved" && (
-          <button onClick={() => onNavigate("loan-detail")} style={{ flex: 1, height: 50, borderRadius: 14, background: "#0B5E3A", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+          <button onClick={() => onNavigate("loan-detail")} style={{ flex: 1, height: 50, borderRadius: 14, background: "#1768B5", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
             <FileText size={16} /><UiText text={" View Credit "} /></button>
         )}
         {status === "rejected" && (
-          <button onClick={() => onNavigate("loan-history")} style={{ flex: 1, height: 50, borderRadius: 14, background: "#0B5E3A", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer" }}><UiText text={" View Applications "} /></button>
+          <button onClick={() => onNavigate("loan-history")} style={{ flex: 1, height: 50, borderRadius: 14, background: "#1768B5", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer" }}><UiText text={" View Applications "} /></button>
         )}
       </div>
     </div>

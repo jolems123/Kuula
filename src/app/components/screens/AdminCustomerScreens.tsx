@@ -59,7 +59,7 @@ export function AdminCustomerListScreen({ onNavigate }: Props) {
         }
       />
       <div style={{ display:"flex",gap:14,marginBottom:20 }}>
-        <StatCard label="Total Customers" value={loading ? "…" : String(customers.length)} color="#0B5E3A" icon={<></>}/>
+        <StatCard label="Total Customers" value={loading ? "…" : String(customers.length)} color="#1768B5" icon={<></>}/>
         <StatCard label="Verified (KYC)" value={loading ? "…" : String(verifiedCount)} sub={customers.length > 0 ? `${Math.round(verifiedCount / customers.length * 100)}%` : "—"} color="#178654" icon={<></>}/>
         <StatCard label="Total Loans Taken" value={loading ? "…" : String(customers.reduce((s, c) => s + (c.loans_total ?? 0), 0))} color="#F59E0B" icon={<></>}/>
       </div>

@@ -10,7 +10,7 @@ import { CreditCaseSummaryPanel } from "./CreditCaseSummaryPanel";
 
 interface Props { onNavigate: (screen: string) => void; }
 interface ReviewerProps extends Props { token: string; role: Role; }
-const GREEN = "#0B5E3A";
+const GREEN = "#1768B5";
 const BORDER = "#E2E8F0";
 const button = { border: `1px solid ${BORDER}`, background: "white", borderRadius: 9, padding: "9px 12px", fontWeight: 700, cursor: "pointer" } as const;
 const primary = { ...button, border: "none", background: GREEN, color: "white" } as const;

@@ -85,9 +85,9 @@ export function ConfirmScreen({ onNavigate }: Props) {
       Icon: CheckCircle,
       title: "Repayment Confirmed",
       subtitle: "Kuula has received provider confirmation and updated the financial transaction.",
-      icon: "#0B5E3A",
+      icon: "#1768B5",
       bg: "#EEF7F2",
-      text: "#064A2E",
+      text: "#103B70",
     };
     if (providerState === "failed") return {
       Icon: AlertTriangle,
@@ -152,7 +152,7 @@ export function ConfirmScreen({ onNavigate }: Props) {
         <div className="rounded-2xl p-5" style={{ background: "white", boxShadow: "0 8px 32px rgba(0,0,0,0.1)" }}>
           <p style={{ fontSize: 12, color: "#7A8B82", textAlign: "center", margin: 0 }}><UiText text={providerState === "settled" ? "Amount Settled" : "Amount Requested"} /></p>
           <p style={{ fontSize: 40, fontWeight: 900, color: "#1F2937", textAlign: "center", letterSpacing: -1, margin: "4px 0 0" }}>{formatUGX(amount)}</p>
-          <div style={{ borderTop: "1px dashed #DCE6E0", margin: "16px 0" }} />
+          <div style={{ borderTop: "1px dashed #DCE5EE", margin: "16px 0" }} />
           {rows.map((row) => (
             <div key={row.label} className="flex justify-between py-2" style={{ gap: 12 }}>
               <span style={{ fontSize: 13, color: "#6B7280" }}><UiText text={row.label} /></span>
@@ -163,7 +163,7 @@ export function ConfirmScreen({ onNavigate }: Props) {
       </div>
 
       <div className="flex-1 flex flex-col justify-end px-6 pb-12 gap-3 w-full">
-        <button onClick={saveRecord} style={{ width: "100%", height: 52, borderRadius: 14, background: providerState === "settled" ? "#0B5E3A" : "#425149", color: "white", fontSize: 15, fontWeight: 700, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+        <button onClick={saveRecord} style={{ width: "100%", height: 52, borderRadius: 14, background: providerState === "settled" ? "#1768B5" : "#42556C", color: "white", fontSize: 15, fontWeight: 700, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
           <Download size={18} /> <UiText text={providerState === "settled" ? "Download Receipt" : "Download Request Record"} />
         </button>
         <button onClick={() => onNavigate(providerState === "failed" ? "make-payment" : "loan-detail")} style={{ width: "100%", height: 52, borderRadius: 14, background: "#F3F5F4", color: "#374151", fontSize: 15, fontWeight: 600, border: "none", cursor: "pointer" }}>

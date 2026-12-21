@@ -46,7 +46,7 @@ function FullScreenMessage({
             width: 56,
             height: 56,
             borderRadius: "50%",
-            background: "#DFF2E9",
+            background: "#E2EFFB",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -69,7 +69,7 @@ function FullScreenMessage({
               fontSize: 15,
               fontWeight: 600,
               color: "white",
-              background: "#0B5E3A",
+              background: "#1768B5",
               cursor: "pointer",
             }}
           >
