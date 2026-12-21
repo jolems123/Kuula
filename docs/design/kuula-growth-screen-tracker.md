@@ -157,3 +157,6 @@ These deliberately use destination design; they do not receive separate new navi
 
 ## Approved implementation scope
 B/Growth identity applied across all existing UI surfaces and the new TibaPay marketing page. Existing screen layouts, routes, access controls, financial terms and workflows retained; no retired credit scoring screens restored. Visual boards were design directions, not exact production screenshots. Brand asset source files are in public; native assets generated from vectors. Individual page visual regression and physical mobile release testing remain separate verification tasks.
+
+### Colour alignment follow-up
+Shared Growth colour contract: navy structure, royal blue primary actions, gold emphasis and entry calls to action, cool neutral work surfaces, blue focus on light backgrounds and gold focus on navy. Semantic provider-confirmed success remains green; pending/attention amber or informational blue; errors red. Tinted green legacy surfaces converted to cool blue neutrals without changing business logic. Marketing hero uses the same dark navy treatment as the app.

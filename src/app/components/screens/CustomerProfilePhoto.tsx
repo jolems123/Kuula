@@ -77,10 +77,10 @@ export function CustomerProfilePhoto({ token, initials }: Props) {
           : <span style={{ fontSize: 23, fontWeight: 800, color: "white" }}>{initials || "?"}</span>}
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", flex: 1 }}>
-        <label style={{ fontSize: 12, fontWeight: 700, padding: "8px 10px", background: "#EDF8F2", color: "#1768B5", borderRadius: 9, cursor: "pointer" }}><UiText text={" Take photo "} /><input aria-label={uiText("Take profile photo")} type="file" accept="image/*" capture="user" style={{ display: "none" }}
+        <label style={{ fontSize: 12, fontWeight: 700, padding: "8px 10px", background: "#EDF5FC", color: "#1768B5", borderRadius: 9, cursor: "pointer" }}><UiText text={" Take photo "} /><input aria-label={uiText("Take profile photo")} type="file" accept="image/*" capture="user" style={{ display: "none" }}
             onChange={e => { selectPhoto(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
-        <label style={{ fontSize: 12, fontWeight: 700, padding: "8px 10px", background: "#EDF8F2", color: "#1768B5", borderRadius: 9, cursor: "pointer" }}><UiText text={" Gallery "} /><input aria-label={uiText("Choose profile photo from gallery")} type="file" accept="image/*" style={{ display: "none" }}
+        <label style={{ fontSize: 12, fontWeight: 700, padding: "8px 10px", background: "#EDF5FC", color: "#1768B5", borderRadius: 9, cursor: "pointer" }}><UiText text={" Gallery "} /><input aria-label={uiText("Choose profile photo from gallery")} type="file" accept="image/*" style={{ display: "none" }}
             onChange={e => { selectPhoto(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
         {saved && <button type="button" onClick={() => void remove()} disabled={busy}

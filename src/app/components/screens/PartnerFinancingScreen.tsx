@@ -105,7 +105,7 @@ export function PartnerFinancingScreen({ onNavigate }: Props) {
     return <div style={{ height: "100%", display: "grid", placeItems: "center", background: "#F4F7FA", padding: 24 }}>
       <div style={{ textAlign: "center", maxWidth: 340 }}>
         <Building2 size={34} color="#1768B5" />
-        <h2 style={{ color: "#183025" }}><UiText text={"Choose a product and partner first"} /></h2>
+        <h2 style={{ color: "#132C48" }}><UiText text={"Choose a product and partner first"} /></h2>
         <button onClick={() => onNavigate("quick-actions")} style={{ height: 46, padding: "0 18px", border: 0, borderRadius: 13, background: "#1768B5", color: "white", fontWeight: 800 }}><UiText text={"Browse credit uses"} /></button>
       </div>
     </div>;
@@ -123,11 +123,11 @@ export function PartnerFinancingScreen({ onNavigate }: Props) {
       <main style={{ flex: 1, overflowY: "auto", padding: "16px 16px 96px" }}>
         {success ? (
           <div style={{ background: "white", border: "1px solid #DDE8E2", borderRadius: 20, padding: 22, textAlign: "center" }}>
-            <span style={{ width: 58, height: 58, borderRadius: 20, background: "#EAF5EF", color: "#1768B5", display: "grid", placeItems: "center", margin: "0 auto" }}><CheckCircle2 size={30} /></span>
+            <span style={{ width: 58, height: 58, borderRadius: 20, background: "#E7F1FA", color: "#1768B5", display: "grid", placeItems: "center", margin: "0 auto" }}><CheckCircle2 size={30} /></span>
             <h2 style={{ margin: "14px 0 6px", color: "#173025", fontSize: 19 }}><UiText text={"Application created"} /></h2>
             <p style={{ margin: 0, color: "#6B7971", fontSize: 12, lineHeight: 1.6 }}><UiText text={success.message} /></p>
-            <div style={{ marginTop: 12, fontSize: 10.5, color: "#8A958E" }}><UiText text={"Partner request: "} />{success.id}</div>
-            <div style={{ marginTop: 4, fontSize: 10.5, color: "#8A958E" }}><UiText text={"Credit application: "} />{success.applicationId}</div>
+            <div style={{ marginTop: 12, fontSize: 10.5, color: "#64748B" }}><UiText text={"Partner request: "} />{success.id}</div>
+            <div style={{ marginTop: 4, fontSize: 10.5, color: "#64748B" }}><UiText text={"Credit application: "} />{success.applicationId}</div>
             <button onClick={() => onNavigate("customer-officer-assigned")} style={{ width: "100%", height: 48, border: 0, borderRadius: 14, background: "#1768B5", color: "white", fontWeight: 800, marginTop: 18 }}><UiText text={"Track application"} /></button>
           </div>
         ) : <>
@@ -143,7 +143,7 @@ export function PartnerFinancingScreen({ onNavigate }: Props) {
           </section>
 
           <section style={{ marginTop: 14, background: "white", border: "1px solid #DFE7F0", borderRadius: 18, padding: 16 }}>
-            <label style={{ fontSize: 11, fontWeight: 800, color: "#53645A" }}><UiText text={"AMOUNT"} /></label>
+            <label style={{ fontSize: 11, fontWeight: 800, color: "#475569" }}><UiText text={"AMOUNT"} /></label>
             <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 7 }}>
               <span style={{ color: "#66756C", fontWeight: 800 }}><UiText text={"UGX"} /></span>
               <input type="number" value={amount} min={effective?.minAmount ?? 0} max={maxAmount} onChange={(e) => setAmount(Math.max(0, Math.round(Number(e.target.value) || 0)))} style={{ border: 0, outline: 0, fontSize: 28, fontWeight: 900, color: "#1768B5", width: "100%", background: "transparent" }} />
@@ -153,27 +153,27 @@ export function PartnerFinancingScreen({ onNavigate }: Props) {
           </section>
 
           <section style={{ marginTop: 12, background: "white", border: "1px solid #DFE7F0", borderRadius: 18, padding: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}><CalendarDays size={18} color="#1768B5"/><strong style={{ fontSize: 12, color: "#31453A" }}><UiText text={"Repayment term"} /></strong></div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}><CalendarDays size={18} color="#1768B5"/><strong style={{ fontSize: 12, color: "#334155" }}><UiText text={"Repayment term"} /></strong></div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {termOptions.map((days) => <button key={days} type="button" onClick={() => setTermDays(days)} style={{ border: termDays === days ? "2px solid #1768B5" : "1px solid #DCE5EE", background: termDays === days ? "#EAF5EF" : "white", color: "#20362A", borderRadius: 12, padding: "9px 12px", fontWeight: 800 }}>{days}<UiText text={" days"} /></button>)}
+              {termOptions.map((days) => <button key={days} type="button" onClick={() => setTermDays(days)} style={{ border: termDays === days ? "2px solid #1768B5" : "1px solid #DCE5EE", background: termDays === days ? "#E7F1FA" : "white", color: "#132C48", borderRadius: 12, padding: "9px 12px", fontWeight: 800 }}>{days}<UiText text={" days"} /></button>)}
             </div>
           </section>
 
           <section style={{ marginTop: 12, background: "white", border: "1px solid #DFE7F0", borderRadius: 18, padding: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}><WalletCards size={18} color="#1768B5"/><strong style={{ fontSize: 12, color: "#31453A" }}><UiText text={"Affordability information"} /></strong></div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}><WalletCards size={18} color="#1768B5"/><strong style={{ fontSize: 12, color: "#334155" }}><UiText text={"Affordability information"} /></strong></div>
             <p style={{ fontSize: 11, color: "#78867E", lineHeight: 1.45, margin: "0 0 12px" }}><UiText text={"Use your normal monthly amounts. Kuula rechecks affordability before any offer and again before settlement."} /></p>
             <div style={{ display: "grid", gap: 10 }}>
-              <label style={{ fontSize: 11, fontWeight: 800, color: "#53645A" }}><UiText text={"MONTHLY INCOME (UGX)"} /><input type="number" min={0} value={monthlyIncome || ""} onChange={(e) => setMonthlyIncome(Math.max(0, Math.round(Number(e.target.value) || 0)))} style={{ ...inputStyle, marginTop: 6 }} placeholder="e.g. 1,200,000" /></label>
-              <label style={{ fontSize: 11, fontWeight: 800, color: "#53645A" }}><UiText text={"MONTHLY ESSENTIAL EXPENSES (UGX)"} /><input type="number" min={0} value={monthlyExpenses || ""} onChange={(e) => setMonthlyExpenses(Math.max(0, Math.round(Number(e.target.value) || 0)))} style={{ ...inputStyle, marginTop: 6 }} placeholder="e.g. 600,000" /></label>
-              <label style={{ fontSize: 11, fontWeight: 800, color: "#53645A" }}><UiText text={"OTHER MONTHLY DEBT PAYMENTS (UGX)"} /><input type="number" min={0} value={existingDebtPayment || ""} onChange={(e) => setExistingDebtPayment(Math.max(0, Math.round(Number(e.target.value) || 0)))} style={{ ...inputStyle, marginTop: 6 }} placeholder={uiText("0 if none")} /></label>
+              <label style={{ fontSize: 11, fontWeight: 800, color: "#475569" }}><UiText text={"MONTHLY INCOME (UGX)"} /><input type="number" min={0} value={monthlyIncome || ""} onChange={(e) => setMonthlyIncome(Math.max(0, Math.round(Number(e.target.value) || 0)))} style={{ ...inputStyle, marginTop: 6 }} placeholder="e.g. 1,200,000" /></label>
+              <label style={{ fontSize: 11, fontWeight: 800, color: "#475569" }}><UiText text={"MONTHLY ESSENTIAL EXPENSES (UGX)"} /><input type="number" min={0} value={monthlyExpenses || ""} onChange={(e) => setMonthlyExpenses(Math.max(0, Math.round(Number(e.target.value) || 0)))} style={{ ...inputStyle, marginTop: 6 }} placeholder="e.g. 600,000" /></label>
+              <label style={{ fontSize: 11, fontWeight: 800, color: "#475569" }}><UiText text={"OTHER MONTHLY DEBT PAYMENTS (UGX)"} /><input type="number" min={0} value={existingDebtPayment || ""} onChange={(e) => setExistingDebtPayment(Math.max(0, Math.round(Number(e.target.value) || 0)))} style={{ ...inputStyle, marginTop: 6 }} placeholder={uiText("0 if none")} /></label>
             </div>
             <div style={{ marginTop: 11, borderRadius: 12, padding: 11, background: disposableIncome > 0 ? "#EEF8F2" : "#FFF1F1", color: disposableIncome > 0 ? "#1768B5" : "#9C3737", fontSize: 11.5, fontWeight: 800 }}><UiText text={"Declared monthly amount remaining after expenses and debt: "} />{money(Math.max(0, disposableIncome))}</div>
           </section>
 
           <section style={{ marginTop: 12, background: "white", border: "1px solid #DFE7F0", borderRadius: 18, padding: 16 }}>
-            <label style={{ fontSize: 11, fontWeight: 800, color: "#53645A" }}><UiText text={"INVOICE / ORDER / BILL REFERENCE"} /></label>
+            <label style={{ fontSize: 11, fontWeight: 800, color: "#475569" }}><UiText text={"INVOICE / ORDER / BILL REFERENCE"} /></label>
             <div style={{ position: "relative", marginTop: 8 }}><FileText size={18} color="#74837A" style={{ position: "absolute", left: 13, top: 14 }} /><input value={reference} onChange={(e) => setReference(e.target.value)} placeholder={uiText("e.g. INV-20481")} style={{ ...inputStyle, paddingLeft: 42 }} /></div>
-            <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#53645A", marginTop: 15 }}><UiText text={"WHAT IS THIS FINANCING FOR?"} /></label>
+            <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#475569", marginTop: 15 }}><UiText text={"WHAT IS THIS FINANCING FOR?"} /></label>
             <textarea value={purpose} onChange={(e) => setPurpose(e.target.value)} rows={3} placeholder={uiText("Describe the treatment, farm inputs, fees or purchase")} style={{ width: "100%", border: "1px solid #DCE5EE", borderRadius: 13, padding: 12, marginTop: 8, resize: "none", boxSizing: "border-box" }} />
           </section>
 

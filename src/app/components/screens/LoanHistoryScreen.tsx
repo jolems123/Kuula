@@ -20,12 +20,12 @@ function fmtDate(value: string | null | undefined) {
 const STATUS_STYLE: Record<string, { color: string; bg: string; label: string }> = {
   pending:     { color: "#7C5B14", bg: "#FFF9E5", label: "Under review" },
   resubmitted: { color: "#7C5B14", bg: "#FFF9E5", label: "Resubmitted" },
-  offered:     { color: "#103B70", bg: "#EEF7F2", label: "Offer available" },
+  offered:     { color: "#103B70", bg: "#EDF5FC", label: "Offer available" },
   disbursing:  { color: "#1E40AF", bg: "#EFF6FF", label: "Settlement pending" },
-  approved:    { color: "#103B70", bg: "#EEF7F2", label: "Approved" },
-  active:      { color: "#103B70", bg: "#EEF7F2", label: "Active" },
+  approved:    { color: "#166534", bg: "#F0FDF4", label: "Approved" },
+  active:      { color: "#166534", bg: "#F0FDF4", label: "Active" },
   overdue:     { color: "#991B1B", bg: "#FEF2F2", label: "Overdue" },
-  paid:        { color: "#42556C", bg: "#F3F5F4", label: "Paid" },
+  paid:        { color: "#166534", bg: "#F0FDF4", label: "Paid" },
   rejected:    { color: "#991B1B", bg: "#FEF2F2", label: "Not approved" },
   failed:      { color: "#991B1B", bg: "#FEF2F2", label: "Failed" },
   expired:     { color: "#6B7280", bg: "#F3F4F6", label: "Offer expired" },
@@ -108,7 +108,7 @@ export function LoanHistoryScreen({ onNavigate }: Props) {
             { label: "Active loans", value: loading ? "—" : String(activeCount) },
             { label: "Fully repaid", value: loading ? "—" : String(completedCount) },
             { label: "Total funded", value: loading ? "—" : formatTotal(totalBorrowed) },
-          ].map(item => <div key={item.label} style={{ padding: "16px 18px", background: "#F6FAF7", borderRadius: 14 }}>
+          ].map(item => <div key={item.label} style={{ padding: "16px 18px", background: "#F5F8FC", borderRadius: 14 }}>
             <div style={{ fontSize: 14, color: "#60776A", fontWeight: 600 }}>{item.label}</div>
             <div style={{ fontSize: "clamp(22px, 2.2vw, 28px)", fontWeight: 800, color: "#123E2B", marginTop: 6 }}>{item.value}</div>
           </div>)}
@@ -124,11 +124,11 @@ export function LoanHistoryScreen({ onNavigate }: Props) {
       </header>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "clamp(18px, 3vw, 36px) clamp(16px, 3vw, 40px) 96px", display: "flex", flexDirection: "column", gap: 20 }}>
-        {loading && <p style={{ textAlign: "center", padding: 32, color: "#87968E" }}><UiText text={"Loading your credit history…"} /></p>}
+        {loading && <p style={{ textAlign: "center", padding: 32, color: "#64748B" }}><UiText text={"Loading your credit history…"} /></p>}
         {error && <p role="alert" style={{ textAlign: "center", padding: 24, color: "#B42318" }}><UiText text={error} /></p>}
 
         {!loading && !error && filtered.map((loan) => {
-          const style = STATUS_STYLE[loan.status] ?? { color: "#42556C", bg: "#F3F5F4", label: loan.status.replace(/_/g, " ") };
+          const style = STATUS_STYLE[loan.status] ?? { color: "#42556C", bg: "#F4F7FA", label: loan.status.replace(/_/g, " ") };
           const canOpenLiveDetail = ["active", "overdue"].includes(loan.status);
           const canOpenOffer = ["pending", "resubmitted", "offered", "disbursing", "rejected", "failed"].includes(loan.status);
           const action = canOpenLiveDetail ? () => { setSelectedLoanApplicationId(loan.id); onNavigate("loan-detail"); } : canOpenOffer ? () => { setSelectedLoanApplicationId(loan.id); onNavigate("loan-approval"); } : undefined;
@@ -167,11 +167,11 @@ export function LoanHistoryScreen({ onNavigate }: Props) {
                 </div>
                 <div style={{ padding: "9px 14px", borderRadius: 9, background: style.bg, color: style.color, fontSize: 14, fontWeight: 750 }}>{style.label}</div>
               </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 22, padding: "16px 0", borderTop: "1px solid #E8EFEA", borderBottom: "1px solid #E8EFEA" }}>
-                <div style={{ flex: "1 1 170px" }}><div style={{ color: "#697F71", fontSize: 14 }}>Agreement reference</div><div style={{ marginTop: 5, fontWeight: 750, fontSize: 16, overflowWrap: "anywhere" }}>{loan.agreementNumber || "Pending reference"}</div></div>
-                <div style={{ flex: "1 1 170px" }}><div style={{ color: "#697F71", fontSize: 14 }}>Payment network</div><div style={{ marginTop: 5, fontWeight: 750, fontSize: 16 }}>{channelName}</div></div>
-                <div style={{ flex: "1 1 170px" }}><div style={{ color: "#697F71", fontSize: 14 }}>Total repayment</div><div style={{ marginTop: 5, fontWeight: 750, fontSize: 16 }}>{loan.total > 0 ? ugx(loan.total) : "Not yet offered"}</div></div>
-                <div style={{ flex: "1 1 170px" }}><div style={{ color: "#697F71", fontSize: 14 }}>{loan.status === "offered" ? "Offer expires" : "Current stage"}</div><div style={{ marginTop: 5, fontWeight: 750, fontSize: 16 }}>{loan.status === "offered" && loan.offerExpiresAt ? fmtDate(loan.offerExpiresAt) : style.label}</div></div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 22, padding: "16px 0", borderTop: "1px solid #E4EAF1", borderBottom: "1px solid #E4EAF1" }}>
+                <div style={{ flex: "1 1 170px" }}><div style={{ color: "#64748B", fontSize: 14 }}>Agreement reference</div><div style={{ marginTop: 5, fontWeight: 750, fontSize: 16, overflowWrap: "anywhere" }}>{loan.agreementNumber || "Pending reference"}</div></div>
+                <div style={{ flex: "1 1 170px" }}><div style={{ color: "#64748B", fontSize: 14 }}>Payment network</div><div style={{ marginTop: 5, fontWeight: 750, fontSize: 16 }}>{channelName}</div></div>
+                <div style={{ flex: "1 1 170px" }}><div style={{ color: "#64748B", fontSize: 14 }}>Total repayment</div><div style={{ marginTop: 5, fontWeight: 750, fontSize: 16 }}>{loan.total > 0 ? ugx(loan.total) : "Not yet offered"}</div></div>
+                <div style={{ flex: "1 1 170px" }}><div style={{ color: "#64748B", fontSize: 14 }}>{loan.status === "offered" ? "Offer expires" : "Current stage"}</div><div style={{ marginTop: 5, fontWeight: 750, fontSize: 16 }}>{loan.status === "offered" && loan.offerExpiresAt ? fmtDate(loan.offerExpiresAt) : style.label}</div></div>
               </div>
               <div style={{ marginTop: 22 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
@@ -206,7 +206,7 @@ export function LoanHistoryScreen({ onNavigate }: Props) {
           );
         })}
 
-        {!loading && !error && filtered.length === 0 && <div style={{ textAlign: "center", padding: "40px 0", color: "#87968E" }}><p style={{ fontSize: 15, margin: 0 }}><UiText text={"No records in this category"} /></p></div>}
+        {!loading && !error && filtered.length === 0 && <div style={{ textAlign: "center", padding: "40px 0", color: "#64748B" }}><p style={{ fontSize: 15, margin: 0 }}><UiText text={"No records in this category"} /></p></div>}
       </div>
 
       <BottomNav active="home" onNavigate={onNavigate} />

@@ -43,11 +43,11 @@
 
 .dark {
   --background: #0B2343;
-  --foreground: #f6fbf8;
+  --foreground: #F7FAFD;
   --card: #103B70;
-  --card-foreground: #f6fbf8;
+  --card-foreground: #F7FAFD;
   --popover: #103B70;
-  --popover-foreground: #f6fbf8;
+  --popover-foreground: #F7FAFD;
   --primary: #47B8DC;
   --primary-foreground: #ffffff;
   --secondary: #183F6B;
@@ -64,11 +64,11 @@
   --switch-background: #35587C;
   --ring: #47B8DC;
   --sidebar: #103B70;
-  --sidebar-foreground: #f6fbf8;
+  --sidebar-foreground: #F7FAFD;
   --sidebar-primary: #47B8DC;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #183B63;
-  --sidebar-accent-foreground: #f6fbf8;
+  --sidebar-accent-foreground: #F7FAFD;
   --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #47B8DC;
 }

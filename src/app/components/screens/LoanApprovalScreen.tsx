@@ -99,11 +99,11 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
     offered: {
       Icon: FileText,
       color: "#1768B5",
-      bg: "#EEF7F2",
-      border: "#C9E2D4",
+      bg: "#EDF5FC",
+      border: "#C9DDF1",
       title: "Credit Approved — Action Required",
       sub: "Review and accept your credit agreement. The agreement shows the approved amount, repayment terms and settlement destination.",
-      badge: { text: "Awaiting Your Acceptance", color: "#103B70", bg: "#DDEFE5" },
+      badge: { text: "Awaiting Your Acceptance", color: "#103B70", bg: "#E2EFFB" },
     },
     disbursing: {
       Icon: Send,
@@ -122,14 +122,14 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
     },
     approved: {
       Icon: CheckCircle,
-      color: "#1768B5",
-      bg: "#EEF7F2",
+      color: "#14734C",
+      bg: "#F0FDF4",
       border: "#BFE1CD",
       title: isDirectPayee ? "Partner Payment Confirmed" : "Disbursement Confirmed",
       sub: isDirectPayee
         ? uiText("The payment provider has confirmed settlement to {{payee}}.", { payee: settlementTarget })
         : "The payment provider has confirmed that your Mobile Money disbursement settled successfully.",
-      badge: { text: "Settled", color: "#103B70", bg: "#DDEFE5" },
+      badge: { text: "Settled", color: "#166534", bg: "#DCFCE7" },
     },
     rejected: {
       Icon: XCircle,
@@ -152,7 +152,7 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
         </div>
         <div style={{ textAlign: "center" }}>
           <h1 style={{ fontSize: 22, fontWeight: 800, color: "#1F2937", margin: 0 }}>{config.title}</h1>
-          <p style={{ fontSize: 13, color: "#5F6F66", marginTop: 8, lineHeight: 1.6 }}><UiText text={config.sub} /></p>
+          <p style={{ fontSize: 13, color: "#475569", marginTop: 8, lineHeight: 1.6 }}><UiText text={config.sub} /></p>
         </div>
         <span style={{ fontSize: 12, fontWeight: 700, color: config.badge.color, background: config.badge.bg, padding: "4px 16px", borderRadius: 20 }}>
           ● <UiText text={config.badge.text} />
@@ -162,20 +162,20 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
       {fetchError && <p role="alert" style={{ margin: 12, padding: 12, background: "#FFF3D8", borderRadius: 12, color: "#705510", fontSize: 12 }}><UiText text={"Unable to refresh application status. The last confirmed information is shown; please retry once connected."} /></p>}
       <div style={{ width: "100%", flex: 1, overflowY: "auto", padding: "20px 16px 120px", display: "flex", flexDirection: "column", gap: 14 }}>
         {status === "approved" && (
-          <div style={{ background: "#EEF7F2", borderRadius: 16, padding: "16px", border: "1px solid #C9E2D4" }}>
+          <div style={{ background: "#EDF5FC", borderRadius: 16, padding: "16px", border: "1px solid #C9DDF1" }}>
             <p style={{ fontSize: 12, color: "#374151", fontWeight: 600, margin: "0 0 4px" }}><UiText text={"Amount Settled"} /></p>
             <p style={{ fontSize: 32, fontWeight: 900, color: "#1768B5", margin: 0 }}><UiText text={app ? ugx(app.amount) : "—"} /></p>
-            <p style={{ fontSize: 12, color: "#5F6F66", margin: "4px 0 0" }}>
+            <p style={{ fontSize: 12, color: "#475569", margin: "4px 0 0" }}>
               {isDirectPayee ? `Provider-confirmed payment to ${settlementTarget}` : phone ? `Provider-confirmed payment to ${phone}` : "Provider-confirmed Mobile Money payment"}
             </p>
           </div>
         )}
 
         {status === "offered" && (
-          <div style={{ background: "#EEF7F2", borderRadius: 16, padding: "16px", border: "1px solid #C9E2D4" }}>
+          <div style={{ background: "#EDF5FC", borderRadius: 16, padding: "16px", border: "1px solid #C9DDF1" }}>
             <p style={{ fontSize: 12, color: "#103B70", fontWeight: 600, margin: "0 0 4px" }}><UiText text={"Approved Amount"} /></p>
             <p style={{ fontSize: 32, fontWeight: 900, color: "#1768B5", margin: 0 }}><UiText text={app ? ugx(app.amount) : "—"} /></p>
-            <p style={{ fontSize: 12, color: "#37644F", margin: "4px 0 0" }}>
+            <p style={{ fontSize: 12, color: "#345E84", margin: "4px 0 0" }}>
               {isDirectPayee
                 ? `Accept the agreement to request settlement to ${settlementTarget}.`
                 : `Accept the agreement to request ${paymentNetwork} disbursement${phone ? ` to ${phone}` : ""}.`}
@@ -214,8 +214,8 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
         )}
       </div>
 
-      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 16px 36px", background: "white", borderTop: "1px solid #E8EEEA", display: "flex", gap: 10 }}>
-        <button onClick={() => onNavigate("home")} style={{ flex: 1, height: 50, borderRadius: 14, background: "#F3F5F4", color: "#374151", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 16px 36px", background: "white", borderTop: "1px solid #E2E8F0", display: "flex", gap: 10 }}>
+        <button onClick={() => onNavigate("home")} style={{ flex: 1, height: 50, borderRadius: 14, background: "#F4F7FA", color: "#374151", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
           <Home size={16} /><UiText text={" Home "} /></button>
         {status === "offered" && (
           <button onClick={() => { if (app) setSelectedLoanApplicationId(app.id); onNavigate("loan-agreement"); }} style={{ flex: 1, height: 50, borderRadius: 14, background: "#1768B5", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>

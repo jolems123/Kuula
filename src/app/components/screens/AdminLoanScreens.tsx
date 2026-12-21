@@ -50,7 +50,7 @@ function BusinessPhotoReview({ token, applicationId }: { token: string; applicat
   };
   const recommendedTypes = ["exterior", "interior", "applicant_at_business"];
   const missing = recommendedTypes.filter(kind => !photos.some(photo => photo.type === kind));
-  return <div style={{ border: "1px solid #D6E4DC", borderRadius: 12, padding: 14, marginTop: 14 }}>
+  return <div style={{ border: "1px solid #D6E2EF", borderRadius: 12, padding: 14, marginTop: 14 }}>
     <strong style={{ fontSize: 14 }}>Applicant business photographs</strong>
     <p style={{ color: "#64748B", fontSize: 12 }}>Compare premises, applicant identity and other evidence. Images alone do not establish authenticity.</p>
     {loading ? <p style={{ fontSize: 12 }}>Loading private evidence...</p> : <>
@@ -296,10 +296,10 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
           <section aria-label="Payment and settlement status" style={{ marginTop: 18, padding: 18, background: "#F4F8F5", borderRadius: 12, border: "1px solid #DBE7DE" }}>
             <h3 style={{ fontSize: 17, fontWeight: 800, color: "#153C28", margin: "0 0 12px" }}>Payment and settlement</h3>
             <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14, margin: 0 }}>
-              <div><dt style={{ fontSize: 13, color: "#657B6E" }}>Mobile Money network</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentNetwork}</dd></div>
-              <div><dt style={{ fontSize: 13, color: "#657B6E" }}>Payment batch</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus?.status?.replaceAll("_", " ") || "Not confirmed"}</dd></div>
-              <div><dt style={{ fontSize: 13, color: "#657B6E" }}>Settled amount</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus ? ugx(paymentStatus.totalSettled) : "Not confirmed"}</dd></div>
-              <div><dt style={{ fontSize: 13, color: "#657B6E" }}>Outstanding payout</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus ? ugx(paymentStatus.remainingAmount) : "Not confirmed"}</dd></div>
+              <div><dt style={{ fontSize: 13, color: "#64748B" }}>Mobile Money network</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentNetwork}</dd></div>
+              <div><dt style={{ fontSize: 13, color: "#64748B" }}>Payment batch</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus?.status?.replaceAll("_", " ") || "Not confirmed"}</dd></div>
+              <div><dt style={{ fontSize: 13, color: "#64748B" }}>Settled amount</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus ? ugx(paymentStatus.totalSettled) : "Not confirmed"}</dd></div>
+              <div><dt style={{ fontSize: 13, color: "#64748B" }}>Outstanding payout</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus ? ugx(paymentStatus.remainingAmount) : "Not confirmed"}</dd></div>
             </dl>
             <p role="status" style={{ fontSize: 14, lineHeight: 1.55, margin: "14px 0 0", color: "#355444" }}>{paymentMessage}</p>
             <p style={{ fontSize: 12, color: "#697E70", marginBottom: 0 }}>Read-only payment evidence. Only authorized Finance staff may release or reconcile funds.</p>

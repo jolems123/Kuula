@@ -352,15 +352,15 @@ export function AdminStaffManagementScreen({ onNavigate }: Props) {
           <div style={{ display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 180px), 1fr))",gap:12 }}>
             <div>
               <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#42556C",marginBottom:5 }}>Full name</label>
-              <input value={inviteName} onChange={(e)=>setInviteName(e.target.value)} placeholder="e.g. Alice Kabanda" style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DED8" }}/>
+              <input value={inviteName} onChange={(e)=>setInviteName(e.target.value)} placeholder="e.g. Alice Kabanda" style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DFEB" }}/>
             </div>
             <div>
               <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#42556C",marginBottom:5 }}>Work email address</label>
-              <input value={inviteEmail} onChange={(e)=>setInviteEmail(e.target.value)} type="email" placeholder="staff@kuulapp.com" style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DED8" }}/>
+              <input value={inviteEmail} onChange={(e)=>setInviteEmail(e.target.value)} type="email" placeholder="staff@kuulapp.com" style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DFEB" }}/>
             </div>
             <div>
               <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#42556C",marginBottom:5 }}>Role</label>
-              <select value={inviteRole} onChange={(e)=>setInviteRole(e.target.value)} style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DED8",background:"white" }}>
+              <select value={inviteRole} onChange={(e)=>setInviteRole(e.target.value)} style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DFEB",background:"white" }}>
                 {INVITABLE_ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
               </select>
             </div>

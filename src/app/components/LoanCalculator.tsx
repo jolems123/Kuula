@@ -195,7 +195,7 @@ export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
               </button>
             ))}
           </div>
-          {purposes.includes("Other") && <textarea aria-label={uiText("Describe your business use")} value={otherPurpose} maxLength={100} onChange={(event) => setOtherPurpose(event.target.value)} placeholder={uiText("Describe your business use")} rows={2} style={{ boxSizing: "border-box", width: "100%", marginTop: 10, border: "1px solid #D8E2DC", borderRadius: 10, padding: 10, resize: "vertical" }} />}
+          {purposes.includes("Other") && <textarea aria-label={uiText("Describe your business use")} value={otherPurpose} maxLength={100} onChange={(event) => setOtherPurpose(event.target.value)} placeholder={uiText("Describe your business use")} rows={2} style={{ boxSizing: "border-box", width: "100%", marginTop: 10, border: "1px solid #D8E2ED", borderRadius: 10, padding: 10, resize: "vertical" }} />}
         </div>
 
         {/* Summary */}

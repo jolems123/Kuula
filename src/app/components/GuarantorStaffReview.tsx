@@ -34,7 +34,7 @@ export function GuarantorStaffReview({token,applicationId,applicationStatus}:Pro
     } catch(e){setMessage(e instanceof Error?e.message:"Could not complete guarantor review.");}
     finally{setBusy(false);}
   }
-  return <section aria-label="Guarantor credit review" style={{border:"1px solid #D6E4DC",borderRadius:12,marginTop:16,padding:14}}>
+  return <section aria-label="Guarantor credit review" style={{border:"1px solid #D6E2EF",borderRadius:12,marginTop:16,padding:14}}>
     <h3 style={{fontSize:15,fontWeight:800}}>Guarantor credit review</h3>
     <p style={{fontSize:12}}>Current requirement: <strong>{status.replaceAll("_"," ")}</strong>. A nominated person must consent independently. Lending approval never substitutes for verified guarantor evidence.</p>
     <label style={{fontSize:12}}>Documented credit rationale or identity verification findings
@@ -45,7 +45,7 @@ export function GuarantorStaffReview({token,applicationId,applicationStatus}:Pro
       {status==="required" && ["pending","resubmitted"].includes(applicationStatus) && <button type="button" disabled={busy||reason.trim().length<30} onClick={()=>act("waive")}>Request independent waiver</button>}
       {status==="signed_pending_review" && applicationStatus==="offered" && <button type="button" disabled={busy||reason.trim().length<30} onClick={()=>act("verify")}>Confirm independent guarantor review</button>}
     </div>
-    <section aria-label="Collateral assessment" style={{marginTop:16,borderTop:"1px solid #D6E4DC",paddingTop:12,display:"grid",gap:8}}>
+    <section aria-label="Collateral assessment" style={{marginTop:16,borderTop:"1px solid #D6E2EF",paddingTop:12,display:"grid",gap:8}}>
       <h3 style={{fontSize:15,fontWeight:800}}>Collateral inspection and ownership review</h3>
       <p style={{fontSize:12}}>Uploaded security photos: {collateral?.photos.length ?? "unavailable"}. A photo does not establish legal ownership or a perfected charge. Each review is retained as an audit record.</p>
       <label>Asset description<input className="kx-input" maxLength={1000} value={assetDescription} onChange={e=>setAssetDescription(e.target.value)} /></label>

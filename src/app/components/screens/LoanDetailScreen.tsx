@@ -123,40 +123,40 @@ export function LoanDetailScreen({ onNavigate }: Props) {
         <div style={{ background: "white", padding: 18, borderRadius: 16, boxShadow: "0 3px 12px rgba(0,0,0,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
             <div>
-              <p style={{ fontSize: 11, color: "#75847C", margin: 0 }}><UiText text={"Approved Principal"} /></p>
+              <p style={{ fontSize: 11, color: "#64748B", margin: 0 }}><UiText text={"Approved Principal"} /></p>
               <p style={{ fontSize: 30, fontWeight: 900, color: "#132C48", margin: "3px 0 0" }}>{formatUGX(facility.amount)}</p>
             </div>
-            <span style={{ fontSize: 11, fontWeight: 800, color: facility.status === "overdue" ? "#991B1B" : "#1768B5", background: facility.status === "overdue" ? "#FEF2F2" : "#EEF7F2", padding: "5px 10px", borderRadius: 20 }}>{facility.status.replace(/_/g, " ")}</span>
+            <span style={{ fontSize: 11, fontWeight: 800, color: facility.status === "overdue" ? "#991B1B" : "#1768B5", background: facility.status === "overdue" ? "#FEF2F2" : "#EDF5FC", padding: "5px 10px", borderRadius: 20 }}>{facility.status.replace(/_/g, " ")}</span>
           </div>
 
           {repaymentTotal != null && (
             <div style={{ marginTop: 15 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}><span style={{ color: "#66788C" }}><UiText text={"Repayment progress"} /></span><strong style={{ color: "#1768B5" }}>{pct}%</strong></div>
-              <div style={{ height: 9, background: "#E8EFEB", borderRadius: 6, overflow: "hidden", marginTop: 6 }}><div style={{ width: `${pct}%`, height: "100%", background: "#1768B5" }} /></div>
+              <div style={{ height: 9, background: "#E4EAF1", borderRadius: 6, overflow: "hidden", marginTop: 6 }}><div style={{ width: `${pct}%`, height: "100%", background: "#1768B5" }} /></div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 12 }}>
-                <div style={{ background: "#F8FAFC", padding: 10, borderRadius: 10 }}><div style={{ fontSize: 10, color: "#7A8B82" }}><UiText text={"Paid"} /></div><strong style={{ fontSize: 13, color: "#263D55" }}>{formatUGX(amountPaid)}</strong></div>
-                <div style={{ background: "#F8FAFC", padding: 10, borderRadius: 10 }}><div style={{ fontSize: 10, color: "#7A8B82" }}><UiText text={"Outstanding"} /></div><strong style={{ fontSize: 13, color: outstanding && outstanding > 0 ? "#B45309" : "#1768B5" }}>{formatUGX(outstanding ?? 0)}</strong></div>
+                <div style={{ background: "#F8FAFC", padding: 10, borderRadius: 10 }}><div style={{ fontSize: 10, color: "#64748B" }}><UiText text={"Paid"} /></div><strong style={{ fontSize: 13, color: "#263D55" }}>{formatUGX(amountPaid)}</strong></div>
+                <div style={{ background: "#F8FAFC", padding: 10, borderRadius: 10 }}><div style={{ fontSize: 10, color: "#64748B" }}><UiText text={"Outstanding"} /></div><strong style={{ fontSize: 13, color: outstanding && outstanding > 0 ? "#B45309" : "#1768B5" }}>{formatUGX(outstanding ?? 0)}</strong></div>
               </div>
             </div>
           )}
 
-          <div style={{ borderTop: "1px solid #EEF2EF", marginTop: 14, paddingTop: 12, display: "grid", gap: 7 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#75847C" }}><UiText text={"Purpose"} /></span><strong style={{ color: "#263D55", textAlign: "right" }}>{facility.purpose}</strong></div>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#75847C" }}><UiText text={"Term"} /></span><strong style={{ color: "#263D55" }}>{facility.termDays}<UiText text={" days"} /></strong></div>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#75847C" }}><UiText text={"Application"} /></span><strong style={{ color: "#263D55", wordBreak: "break-all", textAlign: "right" }}>{facility.id}</strong></div>
-            {dueDate && <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#75847C" }}><UiText text={"Due date"} /></span><strong style={{ color: daysToDue != null && daysToDue < 0 ? "#991B1B" : "#263D55" }}>{fmtDate(dueDate)}</strong></div>}
+          <div style={{ borderTop: "1px solid #EEF3F8", marginTop: 14, paddingTop: 12, display: "grid", gap: 7 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#64748B" }}><UiText text={"Purpose"} /></span><strong style={{ color: "#263D55", textAlign: "right" }}>{facility.purpose}</strong></div>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#64748B" }}><UiText text={"Term"} /></span><strong style={{ color: "#263D55" }}>{facility.termDays}<UiText text={" days"} /></strong></div>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#64748B" }}><UiText text={"Application"} /></span><strong style={{ color: "#263D55", wordBreak: "break-all", textAlign: "right" }}>{facility.id}</strong></div>
+            {dueDate && <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#64748B" }}><UiText text={"Due date"} /></span><strong style={{ color: daysToDue != null && daysToDue < 0 ? "#991B1B" : "#263D55" }}>{fmtDate(dueDate)}</strong></div>}
             {collectionLabel && <div style={{ fontSize: 11, color: "#66788C", marginTop: 2 }}>{collectionLabel}</div>}
           </div>
         </div>
 
         <div style={{ background: "white", padding: 16, borderRadius: 16, boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
           <p style={{ fontSize: 14, fontWeight: 800, color: "#1F2937", margin: "0 0 8px" }}><UiText text={"Repayment Transactions"} /></p>
-          {payments.length === 0 && <p style={{ fontSize: 12, color: "#87968E", textAlign: "center", padding: "12px 0", margin: 0 }}><UiText text={"No repayment transactions yet."} /></p>}
+          {payments.length === 0 && <p style={{ fontSize: 12, color: "#64748B", textAlign: "center", padding: "12px 0", margin: 0 }}><UiText text={"No repayment transactions yet."} /></p>}
           {payments.map((item, i) => (
             <div key={item.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 0", borderBottom: i < payments.length - 1 ? "1px solid #F0F3F1" : "none" }}>
               <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                 {item.status === "paid" ? <CheckCircle size={18} color="#1768B5" /> : item.status === "pending" ? <Clock size={18} color="#9A6A00" /> : <XCircle size={18} color="#B42318" />}
-                <div><div style={{ fontSize: 12, fontWeight: 700, color: "#263D55" }}>{item.date}</div><div style={{ fontSize: 10, color: "#87968E" }}><UiText text={item.status === "paid" ? "Provider confirmed" : item.status === "pending" ? "Awaiting provider" : "Not settled"} /></div></div>
+                <div><div style={{ fontSize: 12, fontWeight: 700, color: "#263D55" }}>{item.date}</div><div style={{ fontSize: 10, color: "#64748B" }}><UiText text={item.status === "paid" ? "Provider confirmed" : item.status === "pending" ? "Awaiting provider" : "Not settled"} /></div></div>
               </div>
               <strong style={{ fontSize: 12, color: "#263D55" }}>{formatUGX(item.amount)}</strong>
             </div>
@@ -164,9 +164,9 @@ export function LoanDetailScreen({ onNavigate }: Props) {
         </div>
       </div>
 
-      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 16px 34px", background: "white", borderTop: "1px solid #E8EEEA", display: "flex", gap: 10 }}>
+      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 16px 34px", background: "white", borderTop: "1px solid #E2E8F0", display: "flex", gap: 10 }}>
         <button disabled={!canRepay} onClick={() => onNavigate("make-payment")} style={{ flex: 1, height: 50, borderRadius: 14, background: canRepay ? "#1768B5" : "#D7E1DB", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: canRepay ? "pointer" : "not-allowed" }}><UiText text={"Make Repayment"} /></button>
-        <button onClick={() => { if (facility) setSelectedLoanApplicationId(facility.id); onNavigate("loan-agreement"); }} style={{ flex: 1, height: 50, borderRadius: 14, background: "#F3F5F4", color: "#374151", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer" }}><UiText text={"View Agreement"} /></button>
+        <button onClick={() => { if (facility) setSelectedLoanApplicationId(facility.id); onNavigate("loan-agreement"); }} style={{ flex: 1, height: 50, borderRadius: 14, background: "#F4F7FA", color: "#374151", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer" }}><UiText text={"View Agreement"} /></button>
       </div>
     </div>
   );

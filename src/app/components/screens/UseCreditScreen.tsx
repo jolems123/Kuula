@@ -8,7 +8,7 @@ import { setCreditUseSelection } from "../../lib/selection";
 
 interface Props { onNavigate: (screen: string) => void; }
 const card: React.CSSProperties = { background: "white", border: "1px solid #DAE4EE", borderRadius: 18, padding: 18 };
-const bodyCopy: React.CSSProperties = { fontSize: 12, lineHeight: 1.6, color: "#64766C" };
+const bodyCopy: React.CSSProperties = { fontSize: 12, lineHeight: 1.6, color: "#64748B" };
 const money = (value: number) => `UGX ${Math.round(value).toLocaleString("en-UG")}`;
 
 function statusLabel(status: string) {
@@ -100,7 +100,7 @@ export function UseCreditScreen({ onNavigate }: Props) {
 
         <section style={card} aria-label={uiText("Business credit product")}>
           <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <span style={{ background: "#EAF5EF", color: "#1768B5", padding: 12, borderRadius: 13 }}><BriefcaseBusiness size={22} /></span>
+            <span style={{ background: "#E7F1FA", color: "#1768B5", padding: 12, borderRadius: 13 }}><BriefcaseBusiness size={22} /></span>
             <div><strong style={{ color: "#123A27", fontSize: 17 }}><UiText text={"Kuula Business Loan"} /></strong>
               <p style={{ ...bodyCopy, margin: "3px 0 0" }}><UiText text={"Stock, equipment, working capital and business growth"} /></p></div>
           </div>
@@ -123,16 +123,16 @@ export function UseCreditScreen({ onNavigate }: Props) {
         </section>
 
         <section style={card} aria-label={uiText("Application process")}>
-          <h2 style={{ margin: "0 0 5px", color: "#1A3928", fontSize: 17 }}><UiText text={"Application journey"} /></h2>
+          <h2 style={{ margin: "0 0 5px", color: "#183B63", fontSize: 17 }}><UiText text={"Application journey"} /></h2>
           <p style={{ ...bodyCopy, margin: "0 0 15px" }}><UiText text={"Know what comes next. Location-map and photo evidence steps are being added to the application form."} /></p>
           <div style={{ display: "grid", gap: 11 }}>
             {steps.map((step, index) => {
               const Icon = step.icon;
               return <div key={step.label} style={{ display: "flex", gap: 11, alignItems: "start" }}>
-                <span style={{ width: 30, height: 30, flexShrink: 0, borderRadius: 15, display: "grid", placeItems: "center", background: step.done ? "#E6F5EC" : "#F1F4F2", color: step.done ? "#06754A" : "#708079" }}>
+                <span style={{ width: 30, height: 30, flexShrink: 0, borderRadius: 15, display: "grid", placeItems: "center", background: step.done ? "#E6F5EC" : "#F1F5F9", color: step.done ? "#06754A" : "#64748B" }}>
                   {step.done ? <CheckCircle2 size={17} /> : <Icon size={16} />}
                 </span>
-                <div style={{ flex: 1, borderBottom: index < steps.length - 1 ? "1px solid #EFF2F0" : "none", paddingBottom: 8 }}>
+                <div style={{ flex: 1, borderBottom: index < steps.length - 1 ? "1px solid #EFF3F7" : "none", paddingBottom: 8 }}>
                   <strong style={{ fontSize: 13, color: "#1C3528" }}>{index + 1}. <UiText text={step.label} /></strong>
                   <p style={{ ...bodyCopy, margin: "2px 0 0" }}><UiText text={step.detail} /></p>
                 </div>
@@ -142,7 +142,7 @@ export function UseCreditScreen({ onNavigate }: Props) {
         </section>
 
         <section style={card} aria-label={uiText("Application requirements")}>
-          <h2 style={{ margin: "0 0 8px", color: "#1A3928", fontSize: 17 }}><UiText text={"Before you apply"} /></h2>
+          <h2 style={{ margin: "0 0 8px", color: "#183B63", fontSize: 17 }}><UiText text={"Before you apply"} /></h2>
           <p style={{ ...bodyCopy, margin: "0 0 12px" }}><UiText text={"Have your business name, address, trading details, monthly sales, expenses and existing debt information ready."} /></p>
           <div style={{ display: "flex", alignItems: "center", gap: 8, color: identityReady ? "#06754A" : "#9B6F15", fontSize: 12 }}>
             {identityReady ? <CheckCircle2 size={16} /> : <Circle size={16} />}
@@ -153,13 +153,13 @@ export function UseCreditScreen({ onNavigate }: Props) {
 
         <section style={card} aria-label={uiText("Applications")}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-            <h2 style={{ margin: 0, fontSize: 17, color: "#1A3928" }}><UiText text={"My applications"} /></h2>
+            <h2 style={{ margin: 0, fontSize: 17, color: "#183B63" }}><UiText text={"My applications"} /></h2>
             <button type="button" onClick={() => void load()} style={{ background: "none", border: 0, color: "#1768B5" }} aria-label={uiText("Refresh application history")}><RefreshCw size={17} /></button>
           </div>
           {loading ? <p style={bodyCopy}><UiText text={"Loading your loan applications…"} /></p> : applications.length === 0 ? (
             <p style={bodyCopy}><UiText text={"No loan applications recorded yet. Your submitted applications will appear here."} /></p>
           ) : applications.slice(0, 6).map(app => (
-            <button key={app.id} type="button" onClick={() => onNavigate("loan-history")} style={{ width: "100%", background: "white", border: 0, borderTop: "1px solid #EFF2F0", textAlign: "left", padding: "12px 0", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <button key={app.id} type="button" onClick={() => onNavigate("loan-history")} style={{ width: "100%", background: "white", border: 0, borderTop: "1px solid #EFF3F7", textAlign: "left", padding: "12px 0", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
               <span><strong style={{ display: "block", fontSize: 13, color: "#173827" }}>{money(app.amount)} · {statusLabel(app.status)}</strong>
                 <span style={{ ...bodyCopy, fontSize: 11 }}><UiText text={"Term: "} />{app.termDays}<UiText text={" days · "} />{app.purpose}</span></span>
               <ChevronRight size={16} color="#72847A" />

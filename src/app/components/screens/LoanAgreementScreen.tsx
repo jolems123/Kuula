@@ -259,15 +259,15 @@ export function LoanAgreementScreen({ onNavigate }: Props) {
         <button onClick={downloadAgreement} disabled={!offer || !charges || !feesReady || !!feesError || !!chargeError || receiptLoading || !!receiptError || !signatureReceipt} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 8, background: "rgba(255,255,255,0.2)", border: "none", color: "white", fontSize: 12, fontWeight: 600, opacity: offer ? 1 : .55 }}><Download size={14} /><UiText text={" PDF"} /></button>
       </div>
 
-      <div style={{ flexShrink: 0, background: serverAccepted ? "#EDF8F2" : "#FFF9E5", padding: "10px 16px", borderBottom: `1px solid ${serverAccepted ? "#B7DEC9" : "#E7C875"}`, display: "flex", alignItems: "center", gap: 8 }}>
+      <div style={{ flexShrink: 0, background: serverAccepted ? "#EDF5FC" : "#FFF9E5", padding: "10px 16px", borderBottom: `1px solid ${serverAccepted ? "#BCD7F0" : "#E7C875"}`, display: "flex", alignItems: "center", gap: 8 }}>
         {serverAccepted ? <><CheckCircle size={16} color="#1768B5" /><span style={{ fontSize: 12, color: "#1768B5", fontWeight: 700 }}><UiText text={"Agreement acceptance securely recorded"} /></span></> : <><Pen size={16} color="#9B7410" /><span style={{ fontSize: 12, color: "#665218", fontWeight: 700 }}><UiText text={"Review and accept the exact offer before settlement"} /></span></>}
       </div>
 
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px clamp(12px, 3vw, 48px) 40px" }}>
-        {offerLoading ? <div role="status" style={{ maxWidth: 800, margin: "0 auto", padding: 28, textAlign: "center", color: "#52645A" }}>Loading your offer…</div>
+        {offerLoading ? <div role="status" style={{ maxWidth: 800, margin: "0 auto", padding: 28, textAlign: "center", color: "#475569" }}>Loading your offer…</div>
           : !offer ? <div style={{ maxWidth: 720, margin: "0 auto", padding: 28, background: "white", borderRadius: 14, textAlign: "center", boxShadow: "0 12px 35px rgba(48,45,34,.10)" }}>
             <h2 style={{ marginTop: 0, color: "#132C48" }}>No approved offer to review</h2>
-            <p style={{ color: "#52645A", lineHeight: 1.6 }}>{error || "When an offer is ready, it will appear under My Loans → Offers to review."}</p>
+            <p style={{ color: "#475569", lineHeight: 1.6 }}>{error || "When an offer is ready, it will appear under My Loans → Offers to review."}</p>
             <button type="button" onClick={() => onNavigate("loan-history")} style={{ border: 0, borderRadius: 9, background: "#1768B5", color: "white", padding: "11px 16px", fontWeight: 700 }}>Go to My Loans</button>
           </div>
           : <>
@@ -284,23 +284,23 @@ export function LoanAgreementScreen({ onNavigate }: Props) {
               {disbursement.status === "settled" ? <CheckCircle size={22} color="#1768B5" /> : disbursementTerminal ? <AlertTriangle size={22} color="#B45309" /> : <Clock3 size={22} color="#1768B5" />}
               <div>
                 <div style={{ fontSize: 14, fontWeight: 800, color: "#132C48" }}>{disbursement.status === "settled" ? `Disclosed payout settled to ${beneficiaryLabel}` : disbursementTerminal ? "Kuula review required" : disbursement.status === "awaiting_release" ? "Approved · awaiting Kuula's final payment authorization" : `Settling approved credit to ${beneficiaryLabel}`}</div>
-                <div style={{ fontSize: 11, color: "#718078", marginTop: 2 }}>{disbursement.network.toUpperCase()}<UiText text={" Mobile Money · "} />{disbursement.legs.length}<UiText text={" transfer"} /><UiText text={disbursement.legs.length === 1 ? "" : "s"} /></div>
+                <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>{disbursement.network.toUpperCase()}<UiText text={" Mobile Money · "} />{disbursement.legs.length}<UiText text={" transfer"} /><UiText text={disbursement.legs.length === 1 ? "" : "s"} /></div>
               </div>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}><span style={{ fontSize: 12, color: "#66788C" }}><UiText text={"Provider-confirmed"} /></span><strong style={{ fontSize: 13, color: "#1768B5" }}>{formatUGX(disbursement.totalSettled)} / {formatUGX(disbursement.netDisbursement ?? disbursement.approvedAmount)}</strong></div>
-            <div style={{ height: 8, borderRadius: 8, background: "#E8EFEB", overflow: "hidden", marginBottom: 14 }}><div style={{ width: `${Math.min(100, (disbursement.totalSettled / Math.max(1, disbursement.netDisbursement ?? disbursement.approvedAmount)) * 100)}%`, height: "100%", background: "#1768B5" }} /></div>
+            <div style={{ height: 8, borderRadius: 8, background: "#E4EAF1", overflow: "hidden", marginBottom: 14 }}><div style={{ width: `${Math.min(100, (disbursement.totalSettled / Math.max(1, disbursement.netDisbursement ?? disbursement.approvedAmount)) * 100)}%`, height: "100%", background: "#1768B5" }} /></div>
             <div style={{ display: "grid", gap: 8 }}>
-              {disbursement.legs.map((leg) => <div key={leg.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", borderRadius: 10, background: "#F7FAF8" }}><div><div style={{ fontSize: 12, fontWeight: 700, color: "#263D55" }}><UiText text={"Transfer "} />{leg.sequence}</div><div style={{ fontSize: 10, color: "#809087", marginTop: 2 }}>{leg.status.replace(/_/g, " ")}</div></div><strong style={{ fontSize: 12, color: leg.status === "settled" ? "#1768B5" : "#4B5C53" }}>{formatUGX(leg.amount)}</strong></div>)}
+              {disbursement.legs.map((leg) => <div key={leg.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", borderRadius: 10, background: "#F8FAFC" }}><div><div style={{ fontSize: 12, fontWeight: 700, color: "#263D55" }}><UiText text={"Transfer "} />{leg.sequence}</div><div style={{ fontSize: 10, color: "#809087", marginTop: 2 }}>{leg.status.replace(/_/g, " ")}</div></div><strong style={{ fontSize: 12, color: leg.status === "settled" ? "#1768B5" : "#4B5C53" }}>{formatUGX(leg.amount)}</strong></div>)}
             </div>
-            {disbursement.status !== "settled" && <p style={{ fontSize: 11, color: "#718078", lineHeight: 1.5, margin: "12px 0 0" }}><UiText text={"Kuula sends only one transfer at a time. The next transfer starts only after the previous one is confirmed by the payment provider."} /></p>}
+            {disbursement.status !== "settled" && <p style={{ fontSize: 11, color: "#64748B", lineHeight: 1.5, margin: "12px 0 0" }}><UiText text={"Kuula sends only one transfer at a time. The next transfer starts only after the previous one is confirmed by the payment provider."} /></p>}
           </div>
         )}
 
         <div style={{ maxWidth: 1480, width: "100%", boxSizing: "border-box", margin: "0 auto", padding: "clamp(18px, 3vw, 48px)", background: "#FFFEFA", border: "1px solid #E2DDCE", borderRadius: 4, boxShadow: "0 14px 40px rgba(48,45,34,.14)", color: "#27352C" }}>
           <div style={{ textAlign: "center", borderBottom: "1px solid #C9C1AD", paddingBottom: 20 }}>
-            <p style={{ fontSize: 11, letterSpacing: 2, color: "#657267", margin: "0 0 8px" }}>KUULA MICROFINANCE LIMITED</p>
+            <p style={{ fontSize: 11, letterSpacing: 2, color: "#64748B", margin: "0 0 8px" }}>KUULA MICROFINANCE LIMITED</p>
             <h2 style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: "clamp(22px, 4vw, 30px)", fontWeight: 700, letterSpacing: .5, color: "#132C48", margin: "0 0 8px" }}><UiText text={isPartnerFacility ? "RESTRICTED-PURPOSE CREDIT AGREEMENT" : "LOAN AGREEMENT"} /></h2>
-            <p style={{ fontSize: 11, color: "#657267", margin: 0 }}><UiText text={"Agreement No: "} />{agreementNo}</p>
+            <p style={{ fontSize: 11, color: "#64748B", margin: 0 }}><UiText text={"Agreement No: "} />{agreementNo}</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: 10, margin: "20px 0" }} aria-label="Offer summary">
             {[
@@ -330,7 +330,7 @@ export function LoanAgreementScreen({ onNavigate }: Props) {
             <label style={{ display: "block", fontSize: 12, fontWeight: 700 }}><UiText text={"Registered full name "} /><input type="text" autoComplete="name" value={signatureName} onChange={event => setSignatureName(event.target.value)}
                 placeholder={borrower} style={{ display: "block", width: "100%", marginTop: 6, padding: 12, border: "1px solid #D1E4D8", borderRadius: 8 }} />
             </label>
-            <p style={{ fontSize: 11, color: signatureName.trim() && signatureName.trim().replace(/\s+/g, " ").toLowerCase() !== borrower.trim().replace(/\s+/g, " ").toLowerCase() ? "#B42318" : "#52645A", margin: "6px 0 0" }}>
+            <p style={{ fontSize: 11, color: signatureName.trim() && signatureName.trim().replace(/\s+/g, " ").toLowerCase() !== borrower.trim().replace(/\s+/g, " ").toLowerCase() ? "#B42318" : "#475569", margin: "6px 0 0" }}>
               {signatureName.trim() && signatureName.trim().replace(/\s+/g, " ").toLowerCase() !== borrower.trim().replace(/\s+/g, " ").toLowerCase()
                 ? "The signature must match the registered name shown above."
                 : "Your name is prefilled for convenience. Review every term and actively confirm your consent below."}
@@ -342,15 +342,15 @@ export function LoanAgreementScreen({ onNavigate }: Props) {
             <strong><UiText text={"Additional approved charges: "} />{formatUGX(serviceFee)}</strong>
             {charges ? (charges.length ? charges.map((charge,i)=><p key={i}><UiText text={charge.label} />: {formatUGX(charge.amount)}</p>) : <p><UiText text={"No additional charges."} /></p>) : <p>{chargeError || "Verifying final fees..."}</p>}
           </div>
-          {serverAccepted && <div style={{ border: "2px solid #1768B5", borderRadius: 12, padding: 16, background: "#EDF8F2" }}><p style={{ fontSize: 13, fontWeight: 700, color: "#1768B5", margin: "0 0 4px" }}><UiText text={"Server-recorded Acceptance"} /></p><p style={{ fontSize: 15, color: "#1F2937", margin: "0 0 4px", fontWeight: 700 }}>{borrower}</p><p style={{ fontSize: 11, color: "#1768B5", margin: 0 }}><UiText text={"Accepted "} />{fmtDate(acceptedAt)}<UiText text={" · App "} />{env.APP_VERSION}</p></div>}
+          {serverAccepted && <div style={{ border: "2px solid #1768B5", borderRadius: 12, padding: 16, background: "#EDF5FC" }}><p style={{ fontSize: 13, fontWeight: 700, color: "#1768B5", margin: "0 0 4px" }}><UiText text={"Server-recorded Acceptance"} /></p><p style={{ fontSize: 15, color: "#1F2937", margin: "0 0 4px", fontWeight: 700 }}>{borrower}</p><p style={{ fontSize: 11, color: "#1768B5", margin: 0 }}><UiText text={"Accepted "} />{fmtDate(acceptedAt)}<UiText text={" · App "} />{env.APP_VERSION}</p></div>}
         </div>
         </>}
       </div>
 
-      <div style={{ flexShrink: 0, padding: "12px clamp(16px, 3vw, 48px) max(16px, env(safe-area-inset-bottom))", background: "white", borderTop: "1px solid #E8EEEA", boxShadow: "0 -3px 20px rgba(0,0,0,.04)" }}>
+      <div style={{ flexShrink: 0, padding: "12px clamp(16px, 3vw, 48px) max(16px, env(safe-area-inset-bottom))", background: "white", borderTop: "1px solid #E2E8F0", boxShadow: "0 -3px 20px rgba(0,0,0,.04)" }}>
         {error && <p style={{ fontSize: 12, color: "#B91C1C", margin: "0 0 10px", textAlign: "center" }}><UiText text={error} /></p>}
         {!offerLoading && offer && !serverAccepted && !error && (
-          <p style={{ fontSize: 11, color: feesError || chargeError ? "#B42318" : "#657267", margin: "0 0 8px", textAlign: "center" }}>
+          <p style={{ fontSize: 11, color: feesError || chargeError ? "#B42318" : "#64748B", margin: "0 0 8px", textAlign: "center" }}>
             {feesError ? `Unable to verify payment fees: ${feesError}`
               : chargeError ? `Unable to verify approved charges: ${chargeError}`
                 : !feesReady || !charges ? "Verifying approved charges and payment fees…"
@@ -366,12 +366,12 @@ export function LoanAgreementScreen({ onNavigate }: Props) {
         ) : !serverAccepted ? (
           <>
             <button onClick={acceptAgreement} disabled={busy || !feesReady || !!feesError || !charges || !!chargeError || !understoodTerms || signatureName.trim().replace(/\s+/g, " ").toLowerCase() !== borrower.trim().replace(/\s+/g, " ").toLowerCase()} className="kuula-primary" style={{ width: "100%", height: 52 }}><UiText text={busy ? "Recording acceptance…" : "Accept Credit Agreement"} /></button>
-            <p style={{ textAlign: "center", color: "#657267", fontSize: 10, margin: "5px 0 0" }}>Accepting records your signature. You will then confirm the payout request as a separate step.</p>
+            <p style={{ textAlign: "center", color: "#64748B", fontSize: 10, margin: "5px 0 0" }}>Accepting records your signature. You will then confirm the payout request as a separate step.</p>
           </>
         ) : (
           <>
             <button onClick={requestDisbursement} disabled={busy} className="kuula-primary" style={{ width: "100%", height: 52 }}><UiText text={busy ? "Starting secure settlement…" : isPartnerFacility ? `Pay ${payee}` : "Continue: Request Disbursement"} /></button>
-            <p style={{ textAlign: "center", color: "#657267", fontSize: 10, margin: "5px 0 0" }}>Agreement accepted. A Kuula staff member must authorize payment separately.</p>
+            <p style={{ textAlign: "center", color: "#64748B", fontSize: 10, margin: "5px 0 0" }}>Agreement accepted. A Kuula staff member must authorize payment separately.</p>
           </>
         )}
       </div>

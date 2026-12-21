@@ -225,3 +225,34 @@ td.strong { font-weight: 700; color: var(--green); }
 .partner-hero .figure { color: #103B70; }
 @media (min-width:961px) and (max-width:1170px) { .nav,.header-actions { display:none; } .menu { display:block; } .menu-panel { top:76px; } }
 @media (max-width:960px) { .menu-panel { top:76px; } }
+
+/* Growth: match the app's navy structural elements and royal-blue controls.
+   Gold remains an emphasis colour, never a pale text colour on white. */
+:root {
+  --growth-navy: #103B70; --growth-deep: #0C2D54;
+  --growth-royal: #1768B5; --growth-royal-hover: #125394;
+  --growth-sky: #47B8DC; --growth-gold: #D5AC45;
+  --growth-canvas: #F4F7FA; --growth-soft: #EDF5FC;
+  --growth-line: #D5E0EC; --growth-ink: #132C48;
+  --green: var(--growth-royal); --green-deep: var(--growth-navy);
+  --ink: var(--growth-ink); --ink-soft: #526579; --field: var(--growth-soft);
+  --line: var(--growth-line); --gold: var(--growth-gold); --focus: var(--growth-royal);
+}
+.hero {
+  background: radial-gradient(ellipse at 99% 12%, #1768B5 0%, transparent 55%), linear-gradient(120deg,var(--growth-deep),var(--growth-navy));
+  color: #fff; border-bottom: 0;
+}
+.hero h1 { color: #fff; }
+.hero .lede, .hero .small-print { color: #E2EFFB; }
+.hero .button-quiet { color: #fff; background: transparent; border-color: #B8D5EE; }
+.hero .button-quiet:hover { color: #fff; background: #FFFFFF16; border-color: #fff; }
+.hero .receipt { color: var(--growth-ink); }
+.hero .receipt p { color: var(--ink-soft); }
+.hero .receipt .figure { color: var(--growth-navy); }
+.hero .button-primary, .site-header .button-primary, .closing .button-primary { background: var(--growth-gold); color: var(--growth-deep); }
+.hero .button-primary:hover, .site-header .button-primary:hover, .closing .button-primary:hover { background: #E6C368; }
+.hero :focus-visible,.closing :focus-visible,.site-footer :focus-visible { outline-color: var(--growth-gold); }
+.band { background: var(--growth-canvas); }
+.page-head { background: var(--growth-soft); border-bottom-color: var(--growth-line); }
+.closing, .site-footer { background: var(--growth-navy); }
+.use { border-left-color: var(--growth-royal); }
