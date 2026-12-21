@@ -224,6 +224,40 @@ try {
   const frank = await borrower("Frank Healthcare Borrower");
   const gina = await borrower("Gina Healthcare Borrower");
 
+  await check("provisional credit guard uses UTC in east and west session timezones", async () => {
+    for (const zone of ["Africa/Kampala", "America/New_York"]) {
+      const fixture = await borrower("Timezone Guard Fixture");
+      const rollback = new Error("rollback timezone fixture");
+      async function testGuard(expiryOffset: number, businessConflict: boolean) {
+        await prisma.$transaction(async tx => {
+          await tx.$queryRaw`SELECT set_config('TimeZone', ${zone}, true)`;
+          const intake = await tx.tibaPayHealthcareIntake.create({ data: {
+            userId: fixture.id, billRef: randomUUID(), hospitalRef, amount: 100_000,
+            installments: 3, payloadHash: "a".repeat(64), exposureSnapshot: {},
+          } });
+          await tx.tibaPayProposal.create({ data: {
+            intakeId: intake.id, userId: fixture.id, principal: 100_000,
+            terms: {}, termsHash: "b".repeat(64), legacyHash: "c".repeat(64),
+            preparedBy: roles.approver.id, expiresAt: new Date(Date.now() + expiryOffset),
+          } });
+          if (businessConflict) {
+            // Exercise the real business trigger without creating a loan.
+            await tx.$executeRaw`CREATE TEMP TABLE timezone_guard_test (applicant_id uuid, status text, amount bigint) ON COMMIT DROP`;
+            await tx.$executeRaw`CREATE TRIGGER timezone_guard BEFORE INSERT ON timezone_guard_test FOR EACH ROW EXECUTE FUNCTION tibapay_guard_business_exposure()`;
+            await tx.$executeRaw`INSERT INTO timezone_guard_test VALUES (${fixture.id}::uuid, 'pending', 100000)`;
+          }
+          throw rollback;
+        });
+      }
+      await assert.rejects(testGuard(60_000, false), error => error === rollback,
+        zone + ": a valid near-expiry proposal must be accepted");
+      await assert.rejects(testGuard(-60_000, false), /TibaPay proposal expired/,
+        zone + ": an expired proposal must be rejected");
+      await assert.rejects(testGuard(60_000, true), /TibaPay provisional credit hold conflict/,
+        zone + ": an active hold must block a competing loan");
+    }
+  });
+
   let a!: Awaited<ReturnType<typeof toOffer>>;
   await check("identity link, three-level review, proposal and binding offer on acknowledgement", async () => {
     a = await toOffer(alice);
