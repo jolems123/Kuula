@@ -20,6 +20,8 @@ import disbursementRoutes from "./routes/disbursement-routes.js";
 import paymentProviderLimitRoutes from "./routes/payment-provider-limits.js";
 import partnerFinancingRoutes from "./routes/partner-financing-routes.js";
 import tibapayPartnerRoutes from "./routes/tibapay-partner.js";
+import { tendloRentLabRouter } from "./routes/tendlo-rent-lab.js";
+import { tendloPartnerRouter, tendloAdminRouter } from "./routes/tendlo-rent-advance.js";
 import tibapayIntakeRoutes from "./routes/tibapay-intake.js";
 import tibapayCreditReviewRoutes from "./routes/tibapay-credit-review.js";
 import tibapayLegacyReconciliationRoutes from "./routes/tibapay-legacy-reconciliation.js";
@@ -156,7 +158,7 @@ app.use("/api", rateLimit({
 app.use("/api/v1/partners/tibapay", rateLimit({ windowMs: 60 * 1000, max: 1200, standardHeaders: true, legacyHeaders: false }));
 
 const jsonVerify = (req: express.Request, _res: express.Response, buffer: Buffer): void => {
-  if (req.originalUrl.startsWith("/api/payments/marzpay/webhook") || req.originalUrl.startsWith("/api/v1/partners/tibapay/facility")) {
+  if (req.originalUrl.startsWith("/api/payments/marzpay/webhook") || req.originalUrl.startsWith("/api/v1/partners/tibapay/facility") || req.originalUrl.startsWith("/api/v1/partners/tendlo/rent-advance")) {
     (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.from(buffer);
   }
 };
@@ -240,6 +242,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/v1/partners/tibapay/facility/hospital", tibapayHospitalPartnerRoutes);
 app.use("/api/v1/partners/tibapay/facility", tibapayFacilityRoutes);
 app.use("/api/v1/partners/tibapay", tibapayPartnerRoutes);
+app.use("/api/v1/partners/tendlo", tendloPartnerRouter);
+app.use("/api/admin/tendlo-rent-lab", tendloRentLabRouter);
+app.use("/api/admin/tendlo-rent-advance", tendloAdminRouter);
 app.use("/api/v1/partners/tibapay", tibapayIntakeRoutes);
 app.use("/api/admin/tibapay/reviews", tibapayCreditReviewRoutes);
 app.use("/api/admin/tibapay/legacy-reconciliation", tibapayLegacyReconciliationRoutes);

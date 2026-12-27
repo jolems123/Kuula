@@ -1,3 +1,5 @@
+import { TendloRentLabPanel } from "../TendloRentLabPanel";
+import { TendloRentAdvancePanel } from "../TendloRentAdvancePanel";
 import { TibaPayCreditReviewPanel } from "../TibaPayCreditReviewPanel";
 import { TibaPayFacilitiesPanel } from "../TibaPayFacilitiesPanel";
 import { TibaPayHospitalTermsPanel } from "../TibaPayHospitalTermsPanel";
@@ -131,5 +133,7 @@ export function AdminPartnerFinancingScreen({ onNavigate }: Props) {
         </>}
       </AdminCard>
     </div>
+    <TendloRentAdvancePanel token={token} />
+    <TendloRentLabPanel token={token} />
   </AdminLayout>;
 }
