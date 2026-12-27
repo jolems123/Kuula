@@ -917,6 +917,8 @@ model TendloRentLabRun {
   updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
   receipts TendloRentLabReceipt[]
   events TendloRentLabEvent[]
+  pilotRequired Boolean @default(false) @map("pilot_required")
+  pilotReview TendloRentPilotReview?
   @@index([status, createdAt(sort: Desc)], map: "tendlo_rent_lab_run_state")
   @@map("tendlo_rent_lab_runs")
 }
@@ -933,6 +935,7 @@ model TendloRentLabReceipt {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   checkedAt DateTime? @map("checked_at") @db.Timestamptz(6)
   reversal TendloRentLabReversal?
+  pilotFixtures TendloRentPilotFixture[]
   @@index([runId, createdAt], map: "tendlo_rent_lab_receipt_run")
   @@map("tendlo_rent_lab_receipts")
 }
@@ -954,4 +957,36 @@ model TendloRentLabReversal {
   reason String
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   @@map("tendlo_rent_lab_reversals")
+}
+
+model TendloRentPilotReview {
+  runId String @id @map("run_id")
+  run TendloRentLabRun @relation(fields: [runId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  snapshot Json
+  snapshotHash String @map("snapshot_hash")
+  maker String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  signoff TendloRentPilotSignoff?
+  @@map("tendlo_rent_pilot_reviews")
+}
+
+model TendloRentPilotSignoff {
+  runId String @id @map("run_id")
+  review TendloRentPilotReview @relation(fields: [runId], references: [runId], onDelete: NoAction, onUpdate: NoAction)
+  checker String
+  snapshotHash String @map("snapshot_hash")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  @@map("tendlo_rent_pilot_signoffs")
+}
+
+model TendloRentPilotFixture {
+  eventId String @id @map("event_id")
+  receiptId String @map("receipt_id")
+  receipt TendloRentLabReceipt @relation(fields: [receiptId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payload Json
+  payloadHash String @map("payload_hash")
+  actor String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  @@index([receiptId, createdAt], map: "tendlo_rent_pilot_fixture_receipt")
+  @@map("tendlo_rent_pilot_fixtures")
 }

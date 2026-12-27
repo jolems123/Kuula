@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { AdminCard } from "./AdminLayout";
 import { env } from "../config/env";
+import {
+  TendloPilotControls,
+  TendloPilotPortfolio,
+  TendloProviderFixture,
+  type PilotReview,
+  type Fixture,
+  type Portfolio,
+} from "./TendloRentPilotControls";
 
 type Economics = {
   advance: number;
@@ -29,6 +37,7 @@ type Run = {
   id: string;
   status: string;
   as_of_month: number;
+  pilot_required: boolean;
   assumptions: Assumptions;
   economics: Economics;
   advance: string;
@@ -36,6 +45,8 @@ type Run = {
 type Receipt = { id: string; reference: string; expected: string; observed: string | null; status: string };
 type Detail = {
   run: Run;
+  pilot: PilotReview | null;
+  fixtures: Fixture[];
   receipts: Receipt[];
   statement: {
     matched: number;
@@ -88,6 +99,8 @@ const buttonStyle = {
 const gridStyle = { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(175px,1fr))", gap: 12 };
 
 export function TendloRentLabPanel({ token }: { token: string | null | undefined }) {
+  const [pilotRequired, setPilotRequired] = useState(true);
+  const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [data, D] = useState<Snapshot | null>(null),
     [selected, S] = useState<Detail | null>(null),
     [busy, B] = useState(false),
@@ -115,6 +128,7 @@ export function TendloRentLabPanel({ token }: { token: string | null | undefined
     try {
       const info = await api<Snapshot>("");
       D(info);
+      setPortfolio(info.enabled ? await api<Portfolio>("/portfolio") : null);
       C(String(info.budget.cap));
       if (id && info.enabled) {
         const detail = await api<Detail>("/runs/" + id);
@@ -170,6 +184,7 @@ export function TendloRentLabPanel({ token }: { token: string | null | undefined
       )}
       {data?.enabled && (
         <>
+          <TendloPilotPortfolio data={portfolio} />
           <div style={gridStyle}>
             <p>
               Hypothetical capital budget
@@ -217,11 +232,16 @@ export function TendloRentLabPanel({ token }: { token: string | null | undefined
               </label>
             ))}
           </div>
+          <label>
+            <input type="checkbox" checked={pilotRequired} onChange={(e) => setPilotRequired(e.target.checked)} />{" "}
+            Require pilot assessment and sign-off before simulated funding
+          </label>
           <button
             style={buttonStyle}
             disabled={busy || Object.values(draft).some((v) => !Number.isFinite(numeric(v)))}
             onClick={() =>
               void action("/runs", {
+                pilotRequired,
                 assumptions: Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, numeric(v)])),
               })
             }
@@ -293,9 +313,23 @@ export function TendloRentLabPanel({ token }: { token: string | null | undefined
                   <strong>{money(selected.run.economics.stressCapitalOutstanding)}</strong>
                 </p>
               </div>
+              <TendloPilotControls
+                key={selected.run.id}
+                pilot={selected.pilot}
+                status={selected.run.status}
+                path={selectedPath}
+                busy={busy}
+                action={action}
+              />
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {selected.run.status === "draft" && (
-                  <button style={buttonStyle} disabled={busy} onClick={() => transition("reserve")}>
+                  <button
+                    style={buttonStyle}
+                    disabled={
+                      busy || Boolean((selected.run.pilot_required || selected.pilot) && !selected.pilot?.checker)
+                    }
+                    onClick={() => transition("reserve")}
+                  >
                     Reserve hypothetical capital (maker)
                   </button>
                 )}
@@ -417,6 +451,16 @@ export function TendloRentLabPanel({ token }: { token: string | null | undefined
                     Expected {money(receipt.expected)} · observed{" "}
                     {receipt.observed === null ? "not checked" : money(receipt.observed)}
                   </p>
+                  {funded && selected.pilot?.checker && ["pending", "mismatch"].includes(receipt.status) && (
+                    <TendloProviderFixture
+                      id={receipt.id}
+                      reference={receipt.reference}
+                      path={selectedPath}
+                      busy={busy}
+                      fixtures={selected.fixtures}
+                      action={action}
+                    />
+                  )}
                   {funded && ["pending", "mismatch"].includes(receipt.status) && (
                     <>
                       <label>
