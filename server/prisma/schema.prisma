@@ -879,3 +879,20 @@ model TibaPayRecourseOffset {
   @@index([legId, state])
   @@map("tibapay_recourse_offsets")
 }
+
+// Anonymous non-binding Tendlo proposals, intentionally outside loan facilities.
+model TendloRentAdvanceIntake {
+  reference        String   @id
+  payload          Json?
+  payloadHash      String?  @map("payload_hash")
+  requestedAdvance BigInt?  @map("requested_advance")
+  status           String
+  reviewNote       String?  @map("review_note")
+  reviewedBy       String?  @map("reviewed_by")
+  reviewedAt       DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, createdAt(sort: Desc)], map: "tendlo_rent_advance_queue")
+  @@map("tendlo_rent_advance_intakes")
+}
