@@ -896,3 +896,62 @@ model TendloRentAdvanceIntake {
   @@index([status, createdAt(sort: Desc)], map: "tendlo_rent_advance_queue")
   @@map("tendlo_rent_advance_intakes")
 }
+
+// Rent Advance lab: hypothetical budget and simulated receipts only.
+model TendloRentLabBudget {
+  id String @id
+  cap BigInt
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  @@map("tendlo_rent_lab_budget")
+}
+model TendloRentLabRun {
+  id String @id
+  assumptions Json
+  economics Json
+  advance BigInt
+  status String
+  maker String
+  checker String?
+  asOfMonth Int @default(0) @map("as_of_month")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  receipts TendloRentLabReceipt[]
+  events TendloRentLabEvent[]
+  @@index([status, createdAt(sort: Desc)], map: "tendlo_rent_lab_run_state")
+  @@map("tendlo_rent_lab_runs")
+}
+model TendloRentLabReceipt {
+  id String @id
+  runId String @map("run_id")
+  run TendloRentLabRun @relation(fields: [runId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reference String @unique
+  expected BigInt
+  observed BigInt?
+  status String
+  maker String
+  checker String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  checkedAt DateTime? @map("checked_at") @db.Timestamptz(6)
+  reversal TendloRentLabReversal?
+  @@index([runId, createdAt], map: "tendlo_rent_lab_receipt_run")
+  @@map("tendlo_rent_lab_receipts")
+}
+model TendloRentLabEvent {
+  id String @id
+  runId String? @map("run_id")
+  run TendloRentLabRun? @relation(fields: [runId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  action String
+  actor String
+  details Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  @@map("tendlo_rent_lab_events")
+}
+
+model TendloRentLabReversal {
+  receiptId String @id @map("receipt_id")
+  receipt TendloRentLabReceipt @relation(fields: [receiptId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  actor String
+  reason String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  @@map("tendlo_rent_lab_reversals")
+}
