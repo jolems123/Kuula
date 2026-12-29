@@ -1,5 +1,6 @@
 import { UiText, uiText } from "../../../i18n/ui-text";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { clearSignedOutNotice, hasSignedOutNotice } from "../../lib/session-end";
 import { Eye, EyeOff, AlertCircle, KeyRound } from "lucide-react";
 import { useAppContext } from "../../context/AppContext";
 import { api, ApiError, type SessionPayload } from "../../api/client";
@@ -23,7 +24,8 @@ export function LoginScreen({ onNavigate }: Props) {
   const [usePassword, setUsePassword] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => hasSignedOutNotice() ? "You were signed out. Sign in again to continue." : "");
+  useEffect(clearSignedOutNotice, []);
   const [recovering, setRecovering] = useState(false);
   // Set once a password login succeeds on an account that has no PIN yet.
   const [pendingSession, setPendingSession] = useState<SessionPayload | null>(null);

@@ -8,7 +8,6 @@ import { getLoanTermOptions } from "../lib/loan-terms";
 
 interface Props {
   onApply?: (amount: number, termDays: number, purpose: string) => void;
-  maxAmount?: number;
 }
 
 const TERM_DAYS = getLoanTermOptions();
@@ -24,7 +23,7 @@ function LoanBreakdownRow({ label, value, highlight }: { label: string; value: s
       padding: "10px 0",
       borderTop: "1px solid #F3F4F6",
     }}>
-      <span style={{ fontSize: 13, color: "#6B7280" }}><UiText text={label} /></span>
+      <span style={{ fontSize: 13, color: "#56616F" }}><UiText text={label} /></span>
       <span style={{ fontSize: 14, fontWeight: highlight ? 800 : 600, color: highlight ? "#103B70" : "#1F2937" }}>
         {value}
       </span>
@@ -32,11 +31,13 @@ function LoanBreakdownRow({ label, value, highlight }: { label: string; value: s
   );
 }
 
-export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
-  const { t } = useTranslation();
-  const MIN = 50_000;
-  const MAX = maxAmount;
+// Same product range as the application form. The amount actually offered is decided
+// after review, so the estimate must not depend on a pre-approved limit.
+const MIN = 50_000;
+const MAX = 2_000_000;
 
+export function LoanCalculator({ onApply }: Props) {
+  const { t } = useTranslation();
   const [amount, setAmount] = useState(500_000);
   const [termIdx, setTermIdx] = useState(0);
   const [purposes, setPurposes] = useState<BusinessLoanPurposeOption[]>(["Working capital"]);
@@ -51,6 +52,7 @@ export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
   const total = quote.total;
   const weekly = total / (termDays / 7);
 
+  const canApply = purposes.length > 0 && !(purposes.includes("Other") && !otherPurpose.trim());
   const sliderPct = ((amount - MIN) / (MAX - MIN)) * 100;
 
   const handleSlider = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,6 +66,7 @@ export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
         background: "white",
         borderRadius: 20,
         overflow: "hidden",
+        flexShrink: 0,
         boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
         border: "1px solid #E5E7EB",
       }}
@@ -87,8 +90,8 @@ export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
         {/* Slider */}
         <div style={{ marginBottom: 20 }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-            <span style={{ fontSize: 11, color: "#9CA3AF" }}>{fmt(MIN)}</span>
-            <span style={{ fontSize: 11, color: "#9CA3AF" }}>{fmt(MAX)}</span>
+            <span style={{ fontSize: 11, color: "#5B6B80" }}>{fmt(MIN)}</span>
+            <span style={{ fontSize: 11, color: "#5B6B80" }}>{fmt(MAX)}</span>
           </div>
           <div style={{ position: "relative", height: 40, display: "flex", alignItems: "center" }}>
             {/* Track fill */}
@@ -104,6 +107,8 @@ export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
             }} />
             <input
               type="range"
+              aria-label={t("loanApply.loanAmount")}
+              aria-valuetext={fmt(amount)}
               min={MIN}
               max={MAX}
               step={10_000}
@@ -131,12 +136,14 @@ export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
             {[100_000, 250_000, 500_000, 1_000_000, 2_000_000].map((v) => (
               <button
                 key={v}
+                type="button"
+                aria-pressed={amount === v}
                 onClick={() => setAmount(v)}
                 style={{
-                  padding: "4px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600,
+                  minHeight: 36, padding: "6px 12px", borderRadius: 20, fontSize: 12, fontWeight: 600,
                   border: `1.5px solid ${amount === v ? "#1768B5" : "#E5E7EB"}`,
                   background: amount === v ? "#F1F7FC" : "white",
-                  color: amount === v ? "#103B70" : "#6B7280",
+                  color: amount === v ? "#103B70" : "#56616F",
                   cursor: "pointer",
                 }}
               >
@@ -155,12 +162,14 @@ export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
               return (
                 <button
                   key={days}
+                  type="button"
+                  aria-pressed={termIdx === i}
                   onClick={() => setTermIdx(i)}
                   style={{
-                    minWidth: 0, padding: "8px 3px", borderRadius: 10, fontSize: 10, fontWeight: 600, whiteSpace: "nowrap",
+                    minWidth: 0, minHeight: 44, padding: "8px 3px", borderRadius: 10, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap",
                     border: `1.5px solid ${termIdx === i ? "#1768B5" : "#E5E7EB"}`,
                     background: termIdx === i ? "#F1F7FC" : "white",
-                    color: termIdx === i ? "#103B70" : "#6B7280",
+                    color: termIdx === i ? "#103B70" : "#56616F",
                     cursor: "pointer",
                   }}
                 >
@@ -187,7 +196,7 @@ export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
                   padding: "6px 12px", borderRadius: 20, fontSize: 12, fontWeight: 500,
                   border: `1.5px solid ${purposes.includes(option) ? "#1768B5" : "#E5E7EB"}`,
                   background: purposes.includes(option) ? "#F1F7FC" : "white",
-                  color: purposes.includes(option) ? "#103B70" : "#6B7280",
+                  color: purposes.includes(option) ? "#103B70" : "#56616F",
                   cursor: "pointer",
                 }}
               >
@@ -211,6 +220,8 @@ export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
             <p style={{ fontSize: 13, fontWeight: 700, color: "#1F2937", margin: 0 }}>{t("loanApply.summary")}</p>
             <button
+              type="button"
+              aria-expanded={showBreakdown}
               onClick={() => setShowBreakdown(!showBreakdown)}
               style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 4, color: "#103B70", fontSize: 12 }}
             >
@@ -219,7 +230,7 @@ export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
           </div>
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <span style={{ fontSize: 12, color: "#6B7280" }}>{t("loanApply.totalRepayable")}</span>
+            <span style={{ fontSize: 12, color: "#56616F" }}>{t("loanApply.totalRepayable")}</span>
             <span style={{ fontSize: 22, fontWeight: 800, color: "#103B70", letterSpacing: -0.5 }}>
               {fmt(total)}
             </span>
@@ -236,28 +247,29 @@ export function LoanCalculator({ onApply, maxAmount = 2_000_000 }: Props) {
           )}
 
           {!showBreakdown && (
-            <p style={{ fontSize: 11, color: "#6B7280", margin: "4px 0 0" }}>
-              ≈ {fmt(weekly)} / week · {termLabel}
+            <p style={{ fontSize: 11, color: "#56616F", margin: "4px 0 0" }}>
+              ≈ {fmt(weekly)} <UiText text={" / week · "} />{termLabel}
             </p>
           )}
         </div>
 
         {/* CTA */}
         <button
-          disabled={!purposes.length || (purposes.includes("Other") && !otherPurpose.trim())}
+          type="button"
+          disabled={!canApply}
           onClick={() => onApply?.(amount, termDays, formatBusinessLoanPurposes(purposes, otherPurpose))}
           style={{
             width: "100%", height: 52, borderRadius: 14,
             background: "linear-gradient(135deg, #1768B5, #103B70)",
             color: "white", fontSize: 16, fontWeight: 700, border: "none",
             boxShadow: "0 6px 20px rgba(23,104,181,0.35)",
-            cursor: "pointer",
+            cursor: canApply ? "pointer" : "not-allowed", opacity: canApply ? 1 : 0.5,
           }}
         >
           {t("loanApply.apply")} {fmt(amount)}
         </button>
 
-        <p style={{ fontSize: 11, color: "#9CA3AF", textAlign: "center", marginTop: 10 }}>
+        <p style={{ fontSize: 11, color: "#5B6B80", textAlign: "center", marginTop: 10 }}>
           {t("loanApply.fundsDisclaimer")}
         </p>
       </div>

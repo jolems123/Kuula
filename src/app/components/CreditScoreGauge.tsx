@@ -157,7 +157,7 @@ export function CreditScoreGauge({ score, size = 180, showLabel = true, tier }: 
           >
             {text}
           </span>
-          <span style={{ fontSize: size * 0.075, color: "#9CA3AF" }}>out of 850</span>
+          <span style={{ fontSize: size * 0.075, color: "#5B6B80" }}>out of 850</span>
         </div>
       )}
     </div>

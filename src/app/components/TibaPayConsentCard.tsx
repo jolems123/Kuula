@@ -28,7 +28,7 @@ export function TibaPayConsentCard({token}:{token:string|null|undefined}){
  <label style={{fontSize:13}}>TibaPay account reference<input value={reference} onChange={e=>{setReference(e.target.value);setAccepted(false);setCode("");}} maxLength={100} autoComplete="off" style={{width:"100%",boxSizing:"border-box",padding:10,border:"1px solid #CBD5E1",borderRadius:8,marginTop:5}}/></label>
  <label style={{display:"flex",alignItems:"flex-start",gap:8,fontSize:13}}><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/>I have read and accept this account-linking consent.</label>
  <button type="button" style={button} disabled={busy||!accepted||!(/^[A-Za-z0-9_-]{8,100}$/.test(reference.trim()))} onClick={()=>void issue()}>Generate consent code</button>
- {code&&<div role="status" style={{overflowWrap:"anywhere",background:"#F0FDF4",padding:10,borderRadius:8}}><strong>{code}</strong><p style={{fontSize:12}}>Expires {new Date(expires).toLocaleTimeString()}. Enter only in your signed-in TibaPay account. Do not share with staff or anyone else.</p></div>}</>}
+ {code&&<div role="status" style={{overflowWrap:"anywhere",background:"#F0FDF4",padding:10,borderRadius:8}}><strong>{code}</strong><p style={{fontSize:12}}>Expires {new Date(expires).toLocaleTimeString("en-UG", { timeStyle: "short" })}. Enter only in your signed-in TibaPay account. Do not share with staff or anyone else.</p></div>}</>}
  <button type="button" disabled={busy||!token} onClick={()=>void revoke()} style={{...button,background:"#F1F5F9",color:"#334155"}}>Withdraw TibaPay consent</button>
  {message&&<p role="status" style={{fontSize:13,margin:0}}>{message}</p>}
  </section>;

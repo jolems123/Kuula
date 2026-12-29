@@ -1,4 +1,4 @@
-import { Users, FileClock, AlertTriangle, Building2, FileBarChart, ChevronRight, ShieldCheck, Settings2, Landmark, ScrollText, UserCog, Activity, type LucideIcon } from "lucide-react";
+import { Users, FileClock, AlertTriangle, Building2, FileBarChart, ChevronRight, ShieldCheck, Landmark, ScrollText, UserCog, Activity, type LucideIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { AdminLayout, StatusBadge, AdminPageHeader } from "../AdminLayout";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from "recharts";
@@ -68,7 +68,7 @@ export function AdminDashboardScreen({ onNavigate }: Props) {
     { title: "Compliance & KYC", detail: "Verify customer identity review queues", icon: ScrollText, route: "admin-customer-kyc" },
     { title: "Reports & monitoring", detail: "Access authorized operational reports", icon: Activity, route: "admin-reports" },
     { title: "Support oversight", detail: "Review customer support requests", icon: Users, route: "admin-support-inbox" },
-    { title: "System settings", detail: "Administration and configuration", icon: Settings2, route: "admin-settings" },
+    { title: "Partner financing", detail: "Verify partner invoices and settlement details", icon: Building2, route: "admin-partner-financing" },
   ];
 
   return (
@@ -99,7 +99,7 @@ export function AdminDashboardScreen({ onNavigate }: Props) {
           </div>
         </section>
       )}
-            <div className="kx-kpis">
+      <div className="kx-kpis">
         <Kpi label="Customers" value={count(stats.totalCustomers)} sub="Registered accounts" icon={Users} onClick={() => onNavigate("admin-customer-list")} />
         <Kpi label="Awaiting review" value={count(stats.pendingApprovals)} sub="Applications to decide" icon={FileClock} tone="warn" onClick={() => onNavigate("admin-loan-apps")} />
         <Kpi label="Overdue facilities" value={count(stats.overdueLoans)} sub="Need follow-up" icon={AlertTriangle} tone="bad" onClick={() => onNavigate("admin-overdue-loans")} />

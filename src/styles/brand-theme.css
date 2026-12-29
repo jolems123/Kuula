@@ -51,7 +51,7 @@ button:disabled { opacity: .58; cursor: not-allowed !important; }
     background: #103B70; color: #fff; border-right: 1px solid rgba(12,45,84, .08);
   }
   .kuula-customer-sidebar__brand { padding: 0 8px 30px; }
-  .kuula-customer-sidebar__label { padding: 0 10px 10px; color: rgba(255,255,255,.52); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+  .kuula-customer-sidebar__label { padding: 0 10px 10px; color: rgba(255,255,255,.78); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
   .kuula-customer-sidebar__nav { display: grid; gap: 5px; }
   .kuula-customer-sidebar__item {
     width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px;
@@ -79,7 +79,7 @@ button:disabled { opacity: .58; cursor: not-allowed !important; }
     min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
     padding: 0 36px; background: #fff; border-bottom: 1px solid #E3EAF1;
   }
-  .kuula-customer-topbar__eyebrow { display: block; color: #78867e; font-size: 11px; font-weight: 500; }
+  .kuula-customer-topbar__eyebrow { display: block; color: #5B6B80; font-size: 11px; font-weight: 500; }
   .kuula-customer-topbar h1 { margin: 1px 0 0; color: #132C48; font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
   .kuula-customer-topbar__account { display: flex; align-items: center; gap: 12px; color: #47574e; font-size: 13px; font-weight: 500; }
   .kuula-customer-topbar__account .kuula-customer-sidebar__avatar { background: #E6F0FA; color: #1768B5; }
@@ -362,7 +362,7 @@ html body .kuula-app-shell[data-surface="customer"] .kuula-customer-sidebar butt
 .kuula-home-heading { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:28px clamp(18px,3vw,40px) 20px;background:#F4F7FA; }
 .kuula-home-heading h1 {font-size:clamp(23px,2.7vw,31px);font-weight:750;letter-spacing:-.035em;line-height:1.2;margin:5px 0;}
 .kuula-home-heading p {font-size:15px;color:#5b6b62;margin:5px 0 0;}
-.kuula-home-eyebrow {font-size:13px;color:#607b6a;font-weight:650;}
+.kuula-home-eyebrow {font-size:13px;color:#50675A;font-weight:650;}
 .kuula-home-bell {position:relative;flex:none;display:grid;place-items:center;width:46px;height:46px;border:1px solid #d6e2d9;background:white;border-radius:13px;color:#125637;cursor:pointer;}
 .kuula-home-bell__dot {position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:#bd8b17;}
 .kuula-home-content {display:grid;gap:20px;padding:0 clamp(18px,3vw,40px) 110px;box-sizing:border-box;}

@@ -42,7 +42,7 @@ export function TibaPayHospitalTermsPanel({ token }: { token: string }) {
     finally { setBusy(false); }
   }
 
-  if (unavailable) return <section style={{ padding: 12, border: "1px solid #CBD5E1", borderRadius: 10 }}><strong>Hospital partner terms</strong><p style={{ margin: "6px 0 0", color: "#64748B", fontSize: 13 }}>Hospital discount and recourse terms are not enabled.</p></section>;
+  if (unavailable) return <section style={{ padding: 12, border: "1px solid #CBD5E1", borderRadius: 10 }}><strong>Hospital partner terms</strong><p style={{ margin: "6px 0 0", color: "#56657A", fontSize: 13 }}>Hospital discount and recourse terms are not enabled.</p></section>;
   const bps = Math.round(Number(proposal.discountPercent) * 100);
   const proposalValid = /^[A-Za-z0-9_-]{8,100}$/.test(proposal.hospitalRef) && proposal.discountPercent !== "" && bps >= 0 && bps <= 2000 && Number.isInteger(Number(proposal.recourseDays)) && Number(proposal.recourseDays) >= 1 && Number(proposal.recourseDays) <= 180 && proposal.approvalRef.length >= 6 && proposal.rationale.trim().length >= 20;
   const claimValid = /^[0-9a-f-]{36}$/i.test(claim.intakeId) && Number(claim.amount) > 0 && claim.evidenceRef.length >= 8 && claim.rationale.trim().length >= 20;
@@ -64,11 +64,11 @@ export function TibaPayHospitalTermsPanel({ token }: { token: string }) {
     </details>
 
     <div style={{ display: "grid", gap: 6 }}>
-      {terms.length === 0 && <p style={{ margin: 0, color: "#64748B", fontSize: 13 }}>No hospital terms yet.</p>}
+      {terms.length === 0 && <p style={{ margin: 0, color: "#56657A", fontSize: 13 }}>No hospital terms yet.</p>}
       {terms.map((t) => <div key={t.id} style={{ border: "1px solid #E2E8F0", borderRadius: 10, padding: 10, fontSize: 13, overflowWrap: "anywhere" }}>
         <strong>{t.hospitalRef} · v{t.version} · {t.state}</strong>
         <div>Discount {(t.discountBps / 100).toFixed(2)}% · recourse {t.recourseDays} days · approval {t.approvalRef}</div>
-        <div>{t.acceptedAt ? "Signed by " + t.signerName + " on " + new Date(t.acceptedAt).toLocaleString() : "Proposed " + new Date(t.proposedAt).toLocaleString()}</div>
+        <div>{t.acceptedAt ? "Signed by " + t.signerName + " on " + new Date(t.acceptedAt).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" }) : "Proposed " + new Date(t.proposedAt).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" })}</div>
         {t.state === "proposed" && <button type="button" style={{ ...button, background: "#475569", marginTop: 6 }} disabled={busy} onClick={() => { const reason = window.prompt("Why are these terms being withdrawn? (20+ characters)"); if (reason) void run("/terms/" + t.id + "/withdraw", { reason }, "Terms withdrawn."); }}>Withdraw</button>}
       </div>)}
     </div>
@@ -88,7 +88,7 @@ export function TibaPayHospitalTermsPanel({ token }: { token: string }) {
       {claims.map((c) => <div key={c.id} style={{ border: "1px solid #E2E8F0", borderRadius: 10, padding: 10, fontSize: 13, overflowWrap: "anywhere" }}>
         <strong>{money(c.amount)} · {c.reason.replaceAll("_", " ")} · {c.state}</strong>
         <div>Hospital {c.hospitalRef} · bill {c.billRef ?? "—"} · recovered {money(c.recoveredAmount)}</div>
-        <div>Evidence {c.evidenceRef} · opened {new Date(c.openedAt).toLocaleString()}</div>
+        <div>Evidence {c.evidenceRef} · opened {new Date(c.openedAt).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" })}</div>
         {c.responseNote && <div>Hospital: {c.responseNote}</div>}
         {c.resolutionNote && <div>Resolution: {c.resolutionNote}</div>}
         {["open", "disputed"].includes(c.state) && <div style={{ display: "grid", gap: 6, marginTop: 6 }}>

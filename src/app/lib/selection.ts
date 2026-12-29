@@ -15,7 +15,15 @@ export interface SelectedTransaction {
 }
 
 let _selectedTransaction: SelectedTransaction | null = null;
-export function setSelectedTransaction(txn: SelectedTransaction | null): void { _selectedTransaction = txn; }
+// Only the id outlives a reload, so the page reopens the same transaction rather than the newest one.
+const TRANSACTION_ID_KEY = "kuula:selected-transaction";
+export function setSelectedTransaction(txn: SelectedTransaction | null): void {
+  _selectedTransaction = txn;
+  try { if (txn) sessionStorage.setItem(TRANSACTION_ID_KEY, txn.id); else sessionStorage.removeItem(TRANSACTION_ID_KEY); } catch { /* storage unavailable */ }
+}
+export function getSelectedTransactionId(): string | null {
+  try { return _selectedTransaction?.id ?? sessionStorage.getItem(TRANSACTION_ID_KEY); } catch { return _selectedTransaction?.id ?? null; }
+}
 export function getSelectedTransaction(): SelectedTransaction | null { return _selectedTransaction; }
 
 export interface PaymentResult {

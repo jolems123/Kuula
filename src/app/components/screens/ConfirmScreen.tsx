@@ -1,5 +1,5 @@
 import { UiText, uiLocale } from "../../../i18n/ui-text";
-import { CheckCircle, Clock3, AlertTriangle, Download } from "lucide-react";
+import { CheckCircle, Clock3, AlertTriangle, Download, ReceiptText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useAppContext } from "../../context/AppContext";
 import { api } from "../../api/client";
@@ -138,24 +138,40 @@ export function ConfirmScreen({ onNavigate }: Props) {
 
   const { Icon } = visual;
 
+  if (!payment) {
+    return (
+      <div style={{ minHeight: "100%", display: "grid", placeItems: "center", padding: 24 }}>
+        <div style={{ maxWidth: 360, textAlign: "center" }}>
+          <ReceiptText size={44} color="#1768B5" style={{ margin: "0 auto 14px" }} />
+          <h1 style={{ fontSize: 21, fontWeight: 800, color: "#132C48", margin: 0 }}><UiText text={"No repayment to show"} /></h1>
+          <p style={{ fontSize: 14, color: "#526579", margin: "8px 0 20px" }}><UiText text={"You have not started a repayment here. Your past payments are in Transactions."} /></p>
+          <div style={{ display: "grid", gap: 10 }}>
+            <button type="button" className="kuula-primary kuula-wide-action" onClick={() => onNavigate("make-payment")}><UiText text={"Make Repayment"} /></button>
+            <button type="button" className="kuula-secondary kuula-wide-action" onClick={() => onNavigate("transaction-history")}><UiText text={"View transactions"} /></button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col h-full bg-white items-center" style={{ paddingTop: 0 }}>
       <div className="w-full flex flex-col items-center pt-8 pb-10" style={{ background: visual.bg }}>
         <div style={{ width: 96, height: 96, borderRadius: 48, background: "white", boxShadow: "0 8px 28px rgba(0,0,0,0.08)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
           <Icon size={54} color={visual.icon} strokeWidth={1.6} />
         </div>
-        <h1 style={{ fontSize: 26, fontWeight: 800, color: visual.text, letterSpacing: -0.5, margin: 0 }}>{visual.title}</h1>
+        <h1 style={{ fontSize: 26, fontWeight: 800, color: visual.text, letterSpacing: -0.5, margin: 0 }}><UiText text={visual.title} /></h1>
         <p style={{ fontSize: 13, color: visual.text, opacity: 0.85, marginTop: 6, textAlign: "center", padding: "0 24px", lineHeight: 1.55 }}><UiText text={visual.subtitle} /></p>
       </div>
 
       <div className="w-full px-6 -mt-6">
         <div className="rounded-2xl p-5" style={{ background: "white", boxShadow: "0 8px 32px rgba(0,0,0,0.1)" }}>
-          <p style={{ fontSize: 12, color: "#64748B", textAlign: "center", margin: 0 }}><UiText text={providerState === "settled" ? "Amount Settled" : "Amount Requested"} /></p>
+          <p style={{ fontSize: 12, color: "#56657A", textAlign: "center", margin: 0 }}><UiText text={providerState === "settled" ? "Amount Settled" : "Amount Requested"} /></p>
           <p style={{ fontSize: 40, fontWeight: 900, color: "#1F2937", textAlign: "center", letterSpacing: -1, margin: "4px 0 0" }}>{formatUGX(amount)}</p>
           <div style={{ borderTop: "1px dashed #DCE5EE", margin: "16px 0" }} />
           {rows.map((row) => (
             <div key={row.label} className="flex justify-between py-2" style={{ gap: 12 }}>
-              <span style={{ fontSize: 13, color: "#6B7280" }}><UiText text={row.label} /></span>
+              <span style={{ fontSize: 13, color: "#56616F" }}><UiText text={row.label} /></span>
               <span style={{ fontSize: 13, fontWeight: 700, color: "#1F2937", textAlign: "right" }}>{row.value}</span>
             </div>
           ))}

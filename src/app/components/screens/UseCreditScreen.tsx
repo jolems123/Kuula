@@ -8,7 +8,7 @@ import { setCreditUseSelection } from "../../lib/selection";
 
 interface Props { onNavigate: (screen: string) => void; }
 const card: React.CSSProperties = { background: "white", border: "1px solid #DAE4EE", borderRadius: 18, padding: 18 };
-const bodyCopy: React.CSSProperties = { fontSize: 12, lineHeight: 1.6, color: "#64748B" };
+const bodyCopy: React.CSSProperties = { fontSize: 12, lineHeight: 1.6, color: "#56657A" };
 const money = (value: number) => `UGX ${Math.round(value).toLocaleString("en-UG")}`;
 
 function statusLabel(status: string) {
@@ -129,7 +129,7 @@ export function UseCreditScreen({ onNavigate }: Props) {
             {steps.map((step, index) => {
               const Icon = step.icon;
               return <div key={step.label} style={{ display: "flex", gap: 11, alignItems: "start" }}>
-                <span style={{ width: 30, height: 30, flexShrink: 0, borderRadius: 15, display: "grid", placeItems: "center", background: step.done ? "#E6F5EC" : "#F1F5F9", color: step.done ? "#06754A" : "#64748B" }}>
+                <span style={{ width: 30, height: 30, flexShrink: 0, borderRadius: 15, display: "grid", placeItems: "center", background: step.done ? "#E6F5EC" : "#F1F5F9", color: step.done ? "#06754A" : "#56657A" }}>
                   {step.done ? <CheckCircle2 size={17} /> : <Icon size={16} />}
                 </span>
                 <div style={{ flex: 1, borderBottom: index < steps.length - 1 ? "1px solid #EFF3F7" : "none", paddingBottom: 8 }}>

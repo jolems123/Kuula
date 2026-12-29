@@ -223,9 +223,9 @@ router.get("/search", async (req: Request, res: Response) => {
     ORDER BY full_name LIMIT 30
   `);
   const applications = await prisma.$queryRaw<any[]>(Prisma.sql`
-    SELECT id, applicant_id, applicant_name, amount, purpose, status, loan_id, created_at
+    SELECT id, agreement_number, applicant_id, applicant_name, amount, purpose, status, loan_id, created_at
     FROM loan_applications
-    WHERE id::text ILIKE ${like} OR loan_id ILIKE ${like} OR applicant_name ILIKE ${like} OR purpose ILIKE ${like}
+    WHERE id::text ILIKE ${like} OR agreement_number ILIKE ${like} OR loan_id ILIKE ${like} OR applicant_name ILIKE ${like} OR purpose ILIKE ${like}
     ORDER BY created_at DESC LIMIT 30
   `);
   const businesses = await prisma.$queryRaw<any[]>(Prisma.sql`

@@ -6,6 +6,7 @@ import { api, ApiError } from "../../api/client";
 import { useTranslation } from "react-i18next";
 import { adminLoginLimiter } from "../../lib/rate-limiter";
 import { storeSessionTokens } from "../../lib/session-vault";
+import { clearSignedOutNotice, hasSignedOutNotice } from "../../lib/session-end";
 import { AuthLayout } from "../auth/AuthLayout";
 import { authRecoveryApi } from "../../api/auth-recovery";
 
@@ -21,7 +22,8 @@ export function AdminLoginScreen({ onNavigate }: Props) {
   const [mfaCode, setMfaCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(() => hasSignedOutNotice() ? "You were signed out. Sign in again to continue." : "");
+  useEffect(clearSignedOutNotice, []);
   const [lockoutRemaining, setLockoutRemaining] = useState(0);
   // Staff password reset: request a code, then set a new password with it.
   const [resetFor, setResetFor] = useState<string | null>(null);

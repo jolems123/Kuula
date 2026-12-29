@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { UiText, uiText } from "../../../i18n/ui-text";
 
 export const AUTH_SLIDES = [
   { src: "/auth/staff-1.webp", caption: "Market traders", position: "55% 35%" },
@@ -76,13 +77,13 @@ export function SlideIndicator() {
   const active = useAuthSlide();
   return (
     <div className="kx-slides">
-      <span key={active} className="kx-slides__caption">{AUTH_SLIDES[active].caption}</span>
+      <span key={active} className="kx-slides__caption"><UiText text={AUTH_SLIDES[active].caption} /></span>
       <div className="kx-slides__bars">
         {AUTH_SLIDES.map((slide, i) => (
           <button
             key={slide.src}
             type="button"
-            aria-label={`Show photo ${i + 1}`}
+            aria-label={uiText("Show photo {{number}}", { number: i + 1 })}
             className={`kx-slides__bar${i === active ? " is-active" : ""}`}
             onClick={() => showAuthSlide(i)}
           >

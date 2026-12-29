@@ -42,16 +42,16 @@ export function CreditBreakdownScreen({ onNavigate }: Props) {
         <div style={{ background: "linear-gradient(135deg, #F1F7FC, #E2EFFB)", borderRadius: 14, padding: "14px 16px", border: "1px solid #E2EFFB" }}>
           <p style={{ fontSize: 12, color: "#374151", fontWeight: 600, margin: 0 }}>Your Kuula evidence score</p>
           <p style={{ fontSize: 36, fontWeight: 900, color: "#103B70", margin: "2px 0" }}>{headerScore ?? "—"} / 850</p>
-          <p style={{ fontSize: 12, color: "#6B7280", margin: 0 }}>{headerTier} · Internal provisional score, not a credit bureau rating</p>
+          <p style={{ fontSize: 12, color: "#56616F", margin: 0 }}>{headerTier} · Internal provisional score, not a credit bureau rating</p>
         </div>
 
-        {factors.length === 0 && <p style={{ fontSize: 12, color: "#6B7280" }}>Verified credit factors could not be loaded. Refresh to see your actual Kuula score breakdown.</p>}
+        {factors.length === 0 && <p style={{ fontSize: 12, color: "#56616F" }}>Verified credit factors could not be loaded. Refresh to see your actual Kuula score breakdown.</p>}
         {factors.map((f) => (
           <div key={f.label} style={{ background: "white", borderRadius: 16, padding: "16px", boxShadow: "0 2px 6px rgba(0,0,0,0.04)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
               <div>
                 <p style={{ fontSize: 14, fontWeight: 700, color: "#1F2937", margin: 0 }}>{f.label}</p>
-                <p style={{ fontSize: 11, color: "#9CA3AF", margin: "2px 0 0" }}>Weight: {f.weight}</p>
+                <p style={{ fontSize: 11, color: "#5B6B80", margin: "2px 0 0" }}>Weight: {f.weight}</p>
               </div>
               <span style={{ fontSize: 12, fontWeight: 700, color: f.color, background: f.color + "15", padding: "3px 10px", borderRadius: 20 }}>{f.status}</span>
             </div>
@@ -61,7 +61,7 @@ export function CreditBreakdownScreen({ onNavigate }: Props) {
               </div>
               <span style={{ fontSize: 13, fontWeight: 800, color: "#1F2937", minWidth: 36, textAlign: "right" }}>{f.score}</span>
             </div>
-            <p style={{ fontSize: 11, color: "#6B7280", margin: "8px 0 0", lineHeight: 1.5 }}>💡 {f.tip}</p>
+            <p style={{ fontSize: 11, color: "#56616F", margin: "8px 0 0", lineHeight: 1.5 }}>💡 {f.tip}</p>
           </div>
         ))}
       </div>

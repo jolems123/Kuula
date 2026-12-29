@@ -23,6 +23,14 @@ export function uiText(source: string, values?: Record<string, string | number>)
     if (balance) return uiText(`${balance[1]}: {{amount}}`, { amount: balance[2] });
     const item = /^(Expenditure item|Remove item) (\d+)$/.exec(text);
     if (item) return uiText(`${item[1]} {{number}}`, { number: item[2] });
+    const due = /^(?:Due in (\d+) days?|(\d+) days? overdue)$/.exec(text);
+    if (due && Number(due[1] ?? due[2]) !== 1) return due[1] ? uiText("Due in {{count}} days", { count: due[1] }) : uiText("{{count}} days overdue", { count: due[2] });
+    const pay = /^Pay (UGX [\d,.]+) including fee$/.exec(text);
+    if (pay) return uiText("Pay {{amount}} including fee", { amount: pay[1] });
+    const longer = /^This amount needs a longer repayment term\. Go back and select (\d+) days, then review and submit again\.$/.exec(text);
+    if (longer) return uiText("This amount needs a longer repayment term. Go back and select {{days}} days, then review and submit again.", { days: longer[1] });
+    const most = /^With the figures you entered, the most you can request now is (UGX [\d,]+) over (\d+) days\.$/.exec(text);
+    if (most) return uiText("With the figures you entered, the most you can request now is {{amount}} over {{days}} days.", { amount: most[1], days: most[2] });
     const toggle = /^(Enable|Disable) (.+)$/.exec(text);
     if (toggle) return uiText(toggle[1]) + " " + uiText(toggle[2]);
     const remove = /^Remove (bank|mobile money) statement$/.exec(text);

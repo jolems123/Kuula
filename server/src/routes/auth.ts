@@ -75,7 +75,7 @@ const LOGIN_POLICY = { maxAttempts: 5, lockMinutes: 15 } as const;
  * Check a customer's PIN or backup password. A four-digit PIN is guessable, so
  * failures are counted per account and the account pauses after a few misses.
  */
-async function assertLoginSecret(user: User, supplied: string): Promise<void> {
+async function assertLoginSecret(user: User, supplied: string, wrongMessage = "Wrong phone number or PIN"): Promise<void> {
   const now = new Date();
   if (user.loginLockedUntil && user.loginLockedUntil > now) {
     const minutes = Math.ceil((user.loginLockedUntil.getTime() - now.getTime()) / 60_000);
@@ -101,7 +101,7 @@ async function assertLoginSecret(user: User, supplied: string): Promise<void> {
     },
   });
   if (locked) throw new AppError(`Too many wrong attempts. Try again in ${LOGIN_POLICY.lockMinutes} minutes, or reset your PIN.`, 429);
-  throw new AppError("Wrong phone number or PIN", 401);
+  throw new AppError(wrongMessage, 401);
 }
 
 /**
@@ -559,7 +559,7 @@ router.post("/credentials", authenticateToken, async (req: Request, res: Respons
     ...(setsPassword ? { passwordHash: await bcrypt.hash(password(req.body.newPassword), 12) } : {}),
   };
 
-  await assertLoginSecret(user, current);
+  await assertLoginSecret(user, current, "Your current PIN or password is wrong");
   await prisma.user.update({ where: { id: user.id }, data });
   await writeAuditEvent({
     actorId: user.id,

@@ -21,3 +21,8 @@ it("checks whole UGX, Other description, affordability and guarantor details",()
   const issues=checkLoanForm({...good,amount:1.5,purposes:["Other"],debt:2000000,business:{...business,guarantors:[{name:"",phone:"bad"},{name:"Moses",phone:"0701234568"}]}});
   for(const target of ["loan-amount","loan-other-purpose","loan-finances","loan-guarantor-1-name","loan-guarantor-1-phone"]) expect(issues.some(issue=>issue.target===target)).toBe(true);
 });
+
+it("catches one phone number used for both guarantors, however it is written",()=>{
+  const issues=checkLoanForm({...good,business:{...business,guarantors:[{name:"Amina",phone:"0701234567"},{name:"Moses",phone:"+256 701 234567"}]}});
+  expect(issues.some(issue=>issue.target==="loan-guarantor-2-phone")).toBe(true);
+});

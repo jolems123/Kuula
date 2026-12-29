@@ -30,3 +30,13 @@ it("changes screens, field errors and display purposes while preserving data and
   await i18n.changeLanguage("en");
   expect(uiText("Business: Other - Home")).toBe("Business: Other - Home");
 });
+
+it("translates server sentences that carry amounts and day counts", async () => {
+  await i18n.changeLanguage("sw");
+  for (const sentence of [
+    "Due today", "Due in 1 day", "Due in 12 days", "1 day overdue", "9 days overdue", "Pay UGX 51,500 including fee",
+    "This amount needs a longer repayment term. Go back and select 90 days, then review and submit again.",
+    "With the figures you entered, the most you can request now is UGX 150,000 over 90 days.",
+  ]) expect(uiText(sentence), sentence).not.toBe(sentence);
+  expect(uiText("With the figures you entered, the most you can request now is UGX 150,000 over 90 days.")).toContain("UGX 150,000");
+});

@@ -1,4 +1,5 @@
 /** Shared Node API response types. */
+import { isSessionRejection, reportSessionRejection } from "../lib/session-end";
 import type { UserProfile, CreditProfile, LoanProfile, Message, Role } from "../context/AppContext";
 
 export interface SessionPayload {
@@ -88,6 +89,8 @@ export interface BusinessDetails extends Omit<BusinessProfile, "monthlySales" | 
 
 export interface LoanApplication {
   id: string;
+  /** Facility reference shared with repayments and transactions; null before a payout is requested. */
+  loanId?: string | null;
   agreementNumber?: string;
   applicantId: string;
   applicantName: string;
@@ -109,8 +112,9 @@ export interface LoanApplication {
   agreementAccepted?: boolean;
   agreementAcceptedAt?: string | null;
   status: "pending" | "resubmitted" | "offered" | "disbursing" | "approved" | "rejected" | "active" | "paid" | "overdue" | "failed" | "expired" | "cancelled";
-  total: number;
-  apr?: number;
+  /** Null until an offer is priced. */
+  total: number | null;
+  apr?: number | null;
   interest?: number | null;
   serviceFee?: number | null;
   createdAt: string;
@@ -296,5 +300,6 @@ export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
     this.name = "ApiError";
+    if (isSessionRejection(status, message)) reportSessionRejection();
   }
 }

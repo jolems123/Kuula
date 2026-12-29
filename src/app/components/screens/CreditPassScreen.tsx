@@ -69,7 +69,7 @@ export function CreditPassScreen({ onNavigate }: Props) {
               <div style={{ fontSize: 21, fontWeight: 900, color: "#15271D" }}>{Number(signals.loansTotal ?? 0) > 0 ? `${pass?.repaymentRate ?? 0}%` : "New borrower"}</div>
             </div>
           </div>
-          <p style={{ margin: "12px 0 0", fontSize: 11.5, lineHeight: 1.5, color: "#64748B" }}>This provisional Kuula score uses verified identity, reviewed mobile money evidence (where available) and Kuula repayment records. Missing data earns no assumed points. Business cash flow and affordability are reviewed separately before any credit decision. No CRB report is used.</p>
+          <p style={{ margin: "12px 0 0", fontSize: 11.5, lineHeight: 1.5, color: "#56657A" }}>This provisional Kuula score uses verified identity, reviewed mobile money evidence (where available) and Kuula repayment records. Missing data earns no assumed points. Business cash flow and affordability are reviewed separately before any credit decision. No CRB report is used.</p>
         </section>
 
         <h2 style={{ margin: "20px 0 10px", fontSize: 16, color: "#132C48" }}>How your score is calculated</h2>
@@ -82,7 +82,7 @@ export function CreditPassScreen({ onNavigate }: Props) {
             <div key={factor.key} style={{ display: "flex", justifyContent: "space-between", gap: 12, borderTop: "1px solid #EDF2F7", padding: "10px 0" }}>
               <div style={{ flex: 1 }}>
                 <strong style={{ display: "block", fontSize: 12, color: "#132C48" }}>{factor.label} · {factor.weightPercent}%</strong>
-                <span style={{ display: "block", fontSize: 11, color: "#64748B" }}>{factor.detail}</span>
+                <span style={{ display: "block", fontSize: 11, color: "#56657A" }}>{factor.detail}</span>
               </div>
               <strong style={{ whiteSpace: "nowrap", fontSize: 12, color: "#1768B5" }}>+{factor.contribution} pts</strong>
             </div>

@@ -1,5 +1,5 @@
 import { UiText, uiText } from "../../../i18n/ui-text";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Eye, EyeOff, AlertCircle, ArrowRight } from "lucide-react";
 import { api, ApiError } from "../../api/client";
 import { useAppContext } from "../../context/AppContext";
@@ -18,17 +18,24 @@ export const CURRENT_PUBLIC_TERMS_VERSION = "2026-08-20";
  * (name, NIN, phone, PIN, terms) is still collected. Customers sign in with
  * their phone number and a 4-digit PIN; there is no email.
  */
+// Kept in memory only, so opening the Terms or Privacy Notice does not empty the form. The PIN is never kept.
+const emptyDraft = { step: 1 as 1 | 2, name: "", nin: "", phone: "" };
+let draft = emptyDraft;
+
 export function SignUpScreen({ onNavigate }: Props) {
   const { setPendingPhone } = useAppContext();
-  const [step, setStep] = useState<1 | 2>(1);
-  const [name, setName] = useState("");
-  const [nin, setNin] = useState("");
-  const [phone, setPhone] = useState("");
+  const [step, setStep] = useState<1 | 2>(draft.step);
+  const [name, setName] = useState(draft.name);
+  const [nin, setNin] = useState(draft.nin);
+  const [phone, setPhone] = useState(draft.phone);
   const [pin, setPin] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [showPin, setShowPin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  const readPolicy = (screen: string) => { draft = { step, name, nin, phone }; onNavigate(screen); };
+  useEffect(() => { draft = emptyDraft; }, []);
 
   const continueToAccount = (event: FormEvent) => {
     event.preventDefault();
@@ -129,9 +136,9 @@ export function SignUpScreen({ onNavigate }: Props) {
           <label className="kx-terms" style={{ marginTop: 18 }}>
             <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
             <span><UiText text={" I accept Kuula's"} /><UiText text={" "} />
-              <button type="button" className="kx-link" onClick={(e) => { e.preventDefault(); onNavigate("customer-terms"); }}><UiText text={"Terms of Service"} /></button>
+              <button type="button" className="kx-link" onClick={(e) => { e.preventDefault(); readPolicy("customer-terms"); }}><UiText text={"Terms of Service"} /></button>
               <UiText text={" "} /><UiText text={"and"} /><UiText text={" "} />
-              <button type="button" className="kx-link" onClick={(e) => { e.preventDefault(); onNavigate("customer-privacy-policy"); }}><UiText text={"Privacy Notice"} /></button>.
+              <button type="button" className="kx-link" onClick={(e) => { e.preventDefault(); readPolicy("customer-privacy-policy"); }}><UiText text={"Privacy Notice"} /></button>.
             </span>
           </label>
           <div className="kx-auth-stack" style={{ marginTop: 22 }}>

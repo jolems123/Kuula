@@ -29,7 +29,7 @@ legend { font-weight: 600; }
 
 /* Native standalone fields; don't turn checkboxes, file pickers or sliders
    into text boxes, or interfere with OTP cells and intentionally unframed inputs. */
-:is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"],[type="color"],[type="button"],[type="submit"],[type="reset"],[type="image"],.kx-otp__cell), select, textarea):not(.kx-control *, .kuula-input-group *, [style*="border: none"], [style*="border: 0"], [style*="border: 0px"]) {
+:is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"],[type="color"],[type="button"],[type="submit"],[type="reset"],[type="image"],.kx-otp__cell), select, textarea):not(.kx-control *, .kuula-input-group *, .kuula-list-search *, [style*="border: none"], [style*="border: 0"], [style*="border: 0px"]) {
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
@@ -43,8 +43,8 @@ legend { font-weight: 600; }
   font-size: 16px !important;
   line-height: 1.4;
 }
-select:not(.kx-control *, .kuula-input-group *) { padding-right: 32px; }
-textarea:not(.kx-control *, .kuula-input-group *) { min-height: 108px; resize: vertical; }
+select:not(.kx-control *, .kuula-input-group *, .kuula-list-search *) { padding-right: 32px; }
+textarea:not(.kx-control *, .kuula-input-group *, .kuula-list-search *) { min-height: 108px; resize: vertical; }
 :is(input, textarea)::placeholder { color: var(--form-placeholder); opacity: 1; }
 :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: #1768B5; }
 :is(input[type="checkbox"], input[type="radio"]) { flex-shrink: 0; min-width: 16px; min-height: 16px; }
@@ -53,15 +53,15 @@ input[type="file"]::file-selector-button { min-height: 44px; border: 1px solid v
 :is(input, select, textarea):disabled { cursor: not-allowed; opacity: .65; }
 
 /* Use a single continuous 2px focus stroke, without a second outline. */
-:is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"]), select, textarea):not(.kx-control *, .kuula-input-group *):focus {
+:is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"]), select, textarea):not(.kx-control *, .kuula-input-group *, .kuula-list-search *):focus {
   outline: none !important;
   border-color: var(--form-focus) !important;
   box-shadow: 0 0 0 1px var(--form-focus) !important;
 }
-:is(input, select, textarea)[aria-invalid="true"]:not(.kx-control *, .kuula-input-group *) {
+:is(input, select, textarea)[aria-invalid="true"]:not(.kx-control *, .kuula-input-group *, .kuula-list-search *) {
   border-color: var(--form-invalid) !important;
 }
-:is(input, select, textarea)[aria-invalid="true"]:not(.kx-control *, .kuula-input-group *):focus {
+:is(input, select, textarea)[aria-invalid="true"]:not(.kx-control *, .kuula-input-group *, .kuula-list-search *):focus {
   box-shadow: 0 0 0 1px var(--form-invalid) !important;
 }
 
@@ -123,5 +123,8 @@ input[type="file"]::file-selector-button { min-height: 44px; border: 1px solid v
 /* Keep a keyboard indicator visible in system high-contrast mode. */
 @media (forced-colors: active) {
   :is(.kx-control, .kuula-input-group):focus-within,
-  :is(input,select,textarea):not(.kx-control *, .kuula-input-group *):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
+  :is(input,select,textarea):not(.kx-control *, .kuula-input-group *, .kuula-list-search *):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
 }
+
+/* The list search has its own clear button; hide the browser's second one. */
+.kuula-list-search input[type="search"]::-webkit-search-cancel-button { display: none; }

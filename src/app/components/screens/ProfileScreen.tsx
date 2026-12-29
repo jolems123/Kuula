@@ -1,5 +1,5 @@
-import { UiText } from "../../../i18n/ui-text";
-import { ArrowLeft, Camera, Edit2, Star, TrendingUp, UserCircle } from "lucide-react";
+import { UiText, uiText, uiLocale } from "../../../i18n/ui-text";
+import { ArrowLeft, Edit2, Star, TrendingUp, UserCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BottomNav } from "../BottomNav";
 import { useAppContext } from "../../context/AppContext";
@@ -13,20 +13,25 @@ export function ProfileScreen({ onNavigate }: Props) {
   const creditProfile = state.credit;
   const loanProfile = state.loan;
 
+  const joined = user?.memberSince ? new Date(user.memberSince) : null;
+  const joinedDate = joined && !Number.isNaN(joined.getTime()) ? joined : null;
+  const totalLoans = loanProfile?.totalLoansCount ?? 0;
+  const loanStatus = loanProfile?.activeLoan ? uiText("Active loan") : totalLoans > 0 ? t("profile.allRepaid") : uiText("No loans yet");
+
   const rows = [
-    { label: t("profile.fullName"), value: user?.fullName ?? "—" },
-    { label: t("profile.phone"), value: user?.phone ?? "—" },
-    { label: t("profile.nationalId"), value: user?.nationalId ?? "—" },
-    { label: t("profile.dateOfBirth"), value: user?.dateOfBirth ?? "—" },
-    { label: t("profile.district"), value: user?.district ?? "—" },
-    { label: t("profile.occupation"), value: user?.occupation ?? "—" },
+    { label: t("profile.fullName"), value: user?.fullName || "—" },
+    { label: t("profile.phone"), value: user?.phone || "—" },
+    { label: t("profile.nationalId"), value: user?.nationalId || "—" },
+    { label: t("profile.dateOfBirth"), value: user?.dateOfBirth || "—" },
+    { label: t("profile.district"), value: user?.district || "—" },
+    { label: t("profile.occupation"), value: user?.occupation || "—" },
   ];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F9FAFB", paddingTop: 0 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 16px 14px", background: "linear-gradient(135deg, #1768B5, #103B70)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button onClick={() => onNavigate("settings")} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+          <button type="button" aria-label={uiText("Back")} onClick={() => onNavigate("settings")} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
             <ArrowLeft size={18} color="white" />
           </button>
           <span style={{ fontSize: 17, fontWeight: 700, color: "white" }}>{t("profile.myProfile")}</span>
@@ -47,15 +52,12 @@ export function ProfileScreen({ onNavigate }: Props) {
                 <span style={{ fontSize: 36, fontWeight: 800, color: "white" }}>{user?.initials ?? "?"}</span>
               </div>
             )}
-            <button style={{ position: "absolute", bottom: 0, right: 0, width: 28, height: 28, borderRadius: 14, background: "#178654", border: "2px solid white", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
-              <Camera size={13} color="white" />
-            </button>
           </div>
           <div style={{ textAlign: "center" }}>
             <p style={{ fontSize: 20, fontWeight: 800, color: "white", margin: 0 }}>{user?.fullName ?? "—"}</p>
-            <p style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", margin: "2px 0 0" }}>{user?.phone ?? "—"} · {user?.district ?? ""}<UiText text={", Uganda"} /></p>
+            <p style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", margin: "2px 0 0" }}>{[user?.phone, user?.district ? `${user.district}, Uganda` : "Uganda"].filter(Boolean).join(" · ")}</p>
             {user?.verified && (
-              <span style={{ display: "inline-block", fontSize: 11, fontWeight: 700, color: "#178654", background: "rgba(255,255,255,0.95)", padding: "3px 12px", borderRadius: 20, marginTop: 8 }}>{t("profile.verifiedAccount")}</span>
+              <span style={{ display: "inline-block", fontSize: 11, fontWeight: 700, color: "#12703F", background: "rgba(255,255,255,0.95)", padding: "3px 12px", borderRadius: 20, marginTop: 8 }}>{t("profile.verifiedAccount")}</span>
             )}
           </div>
         </div>
@@ -64,15 +66,15 @@ export function ProfileScreen({ onNavigate }: Props) {
           {/* Account statistics from authenticated application state. */}
           <div style={{ display: "flex", gap: 10 }}>
             {[
-              { label: t("profile.creditScore"), value: String(creditProfile?.score ?? "—"), sub: creditProfile?.tier ?? "—", color: "#178654", Icon: Star },
-              { label: t("profile.totalLoans"), value: String(loanProfile?.totalLoansCount ?? 0), sub: t("profile.allRepaid"), color: "#1768B5", Icon: TrendingUp },
-              { label: t("profile.memberSince"), value: "2024", sub: user?.memberSince ?? "—", color: "#F59E0B", Icon: UserCircle },
+              { label: t("profile.creditScore"), value: String(creditProfile?.score ?? "—"), sub: creditProfile?.tier ?? "—", color: "#12703F", Icon: Star },
+              { label: t("profile.totalLoans"), value: String(totalLoans), sub: loanStatus, color: "#1768B5", Icon: TrendingUp },
+              { label: t("profile.memberSince"), value: joinedDate ? String(joinedDate.getFullYear()) : "—", sub: joinedDate ? joinedDate.toLocaleDateString(uiLocale(), { day: "numeric", month: "short" }) : "—", color: "#8A6100", Icon: UserCircle },
             ].map(({ label, value, sub, color, Icon }) => (
               <div key={label} style={{ flex: 1, background: "white", borderRadius: 12, padding: "12px 8px", textAlign: "center", boxShadow: "0 2px 6px rgba(0,0,0,0.04)" }}>
                 <Icon size={14} color={color} style={{ margin: "0 auto 4px" }} />
                 <p style={{ fontSize: 18, fontWeight: 900, color: "#1F2937", margin: 0 }}>{value}</p>
-                <p style={{ fontSize: 9, color: "#9CA3AF", margin: 0 }}><UiText text={label} /></p>
-                <p style={{ fontSize: 9, color, fontWeight: 700, margin: "2px 0 0" }}>{sub}</p>
+                <p style={{ fontSize: 11, color: "#5B6B80", margin: 0 }}><UiText text={label} /></p>
+                <p style={{ fontSize: 11, color, fontWeight: 700, margin: "2px 0 0" }}>{sub}</p>
               </div>
             ))}
           </div>
@@ -82,7 +84,7 @@ export function ProfileScreen({ onNavigate }: Props) {
             <p style={{ fontSize: 14, fontWeight: 700, color: "#1F2937", marginBottom: 12 }}>{t("profile.personalInfo")}</p>
             {rows.map((r, i) => (
               <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 0", borderBottom: i < rows.length - 1 ? "1px solid #F3F4F6" : "none" }}>
-                <span style={{ fontSize: 12, color: "#9CA3AF" }}><UiText text={r.label} /></span>
+                <span style={{ fontSize: 12, color: "#5B6B80" }}><UiText text={r.label} /></span>
                 <span style={{ fontSize: 12, fontWeight: 600, color: "#1F2937", maxWidth: 180, textAlign: "right", wordBreak: "break-word" }}>{r.value}</span>
               </div>
             ))}

@@ -204,7 +204,7 @@ router.post("/applications/:id/pricing-proposal", async (req: Request, res: Resp
   const days = recommendedDays;
   const charges = req.body?.charges;
   if (!Number.isFinite(aprPercent) || aprPercent < 0 || aprPercent > PRICING.MAX_APR * 100 || !Array.isArray(charges) || charges.length > 12)
-    throw new AppError("Provide a valid APR and itemized charges", 422);
+    throw new AppError(`Enter an annual interest rate from 0 to ${Number((PRICING.MAX_APR * 100).toFixed(2))}% and itemize each charge`, 422);
   let otherCharges = 0;
   const breakdown: Array<{label:string;amount:number}> = [];
   for (const item of charges) {
@@ -215,12 +215,12 @@ router.post("/applications/:id/pricing-proposal", async (req: Request, res: Resp
     breakdown.push({label,amount});
   }
   if (!Number.isSafeInteger(otherCharges) || otherCharges > Math.round(principal * PRICING.MAX_APR))
-    throw new AppError("Charges exceed the configured risk limit", 422);
+    throw new AppError(`Charges cannot exceed ${Number((PRICING.MAX_APR * 100).toFixed(2))}% of the recommended amount`, 422);
   const apr = Math.round(aprPercent * 100) / 10000;
   const interest = Math.round(principal * apr * days / 365);
   const allInApr = (interest + otherCharges) / principal * 365 / days;
   if (allInApr > PRICING.MAX_APR + 0.00005)
-    throw new AppError("Total annualized borrowing cost exceeds the configured lending limit",422);
+    throw new AppError(`Interest and charges together come to ${Number((allInApr * 100).toFixed(2))}% a year; the limit is ${Number((PRICING.MAX_APR * 100).toFixed(2))}%. Lower the rate or the charges`,422);
   const total = principal + interest + otherCharges;
   if (!Number.isSafeInteger(total)) throw new AppError("Pricing total is out of range", 422);
   await prisma.$transaction(async tx => {
@@ -245,8 +245,8 @@ router.get("/applications/:id", async (req: Request, res: Response) => {
     prisma.$queryRaw<any[]>(Prisma.sql`SELECT m.*, u.full_name AS sender_name, u.role AS sender_role FROM application_messages m JOIN users u ON u.id = m.sender_id WHERE m.application_id = ${applicationId}::uuid ORDER BY m.created_at`),
     prisma.$queryRaw<any[]>(Prisma.sql`SELECT e.*, u.full_name AS actor_name FROM credit_operation_events e LEFT JOIN users u ON u.id = e.actor_id WHERE e.application_id = ${applicationId}::uuid ORDER BY e.created_at`),
   ]);
-  const pricingProposals=await prisma.$queryRaw<Array<{id:string;proposed_by:string;apr:unknown;interest:bigint;service_fee:bigint;other_charges:bigint;total:bigint;fee_breakdown:unknown;status:string}>>(Prisma.sql`
-    SELECT id,proposed_by,apr,interest,service_fee,other_charges,total,fee_breakdown,status
+  const pricingProposals=await prisma.$queryRaw<Array<{id:string;proposed_by:string;principal:bigint;term_days:number;apr:unknown;interest:bigint;service_fee:bigint;other_charges:bigint;total:bigint;fee_breakdown:unknown;status:string}>>(Prisma.sql`
+    SELECT id,proposed_by,principal,term_days,apr,interest,service_fee,other_charges,total,fee_breakdown,status
     FROM loan_pricing_proposals WHERE application_id=${applicationId}::uuid ORDER BY created_at DESC
   `);
   res.json({
@@ -259,7 +259,7 @@ router.get("/applications/:id", async (req: Request, res: Response) => {
       underwriting: application.underwriting ? { creditScore: application.underwriting.creditScore, approvedLimit: Number(application.underwriting.approvedLimit), disposableIncome: Number(application.underwriting.disposableIncome), maxAffordablePayment: Number(application.underwriting.maxAffordablePayment), status: application.underwriting.status, flags: application.underwriting.flags } : null,
     },
     case: caseData,
-    pricingProposals: pricingProposals.map(p=>({...p,apr:Number(p.apr),interest:Number(p.interest),service_fee:Number(p.service_fee),other_charges:Number(p.other_charges),total:Number(p.total)})),
+    pricingProposals: pricingProposals.map(p=>({...p,principal:Number(p.principal),apr:Number(p.apr),interest:Number(p.interest),service_fee:Number(p.service_fee),other_charges:Number(p.other_charges),total:Number(p.total)})),
     evaluations: evaluations.map((r) => ({ ...r, estimated_monthly_sales: r.estimated_monthly_sales == null ? null : Number(r.estimated_monthly_sales), estimated_stock_value: r.estimated_stock_value == null ? null : Number(r.estimated_stock_value), monthly_operating_expenses: r.monthly_operating_expenses == null ? null : Number(r.monthly_operating_expenses), existing_business_debt: r.existing_business_debt == null ? null : Number(r.existing_business_debt), recommended_amount: r.recommended_amount == null ? null : Number(r.recommended_amount) })),
     evidence, actions: actions.map((r) => ({ ...r, recommended_amount: r.recommended_amount == null ? null : Number(r.recommended_amount) })), assignments, messages, events,
   });
@@ -500,9 +500,9 @@ router.get("/search", requirePermissions("customer.view"), async (req: Request, 
     ORDER BY full_name LIMIT 30
   `);
   const applications = await prisma.$queryRaw<any[]>(Prisma.sql`
-    SELECT id, applicant_id, applicant_name, amount, purpose, status, loan_id, created_at
+    SELECT id, agreement_number, applicant_id, applicant_name, amount, purpose, status, loan_id, created_at
     FROM loan_applications
-    WHERE id::text ILIKE ${like} OR loan_id ILIKE ${like} OR applicant_name ILIKE ${like} OR purpose ILIKE ${like}
+    WHERE id::text ILIKE ${like} OR agreement_number ILIKE ${like} OR loan_id ILIKE ${like} OR applicant_name ILIKE ${like} OR purpose ILIKE ${like}
     ORDER BY created_at DESC LIMIT 30
   `);
   const businesses = await prisma.$queryRaw<any[]>(Prisma.sql`

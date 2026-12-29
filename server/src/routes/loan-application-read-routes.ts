@@ -134,6 +134,8 @@ router.post("/applications", authenticateToken, (req: Request, res: Response, ne
   next();
 });
 
+const PRICED_STATUSES = new Set(["offered", "approved", "disbursing", "active", "overdue", "paid"]);
+
 async function applicationScope(req: Request) {
   const role = req.user!.role;
   const userId = req.user!.userId;
@@ -204,6 +206,7 @@ router.get("/applications", authenticateToken, async (req: Request, res: Respons
   res.json({
     applications: applications.map((application) => {
       const details = detailsByApplication.get(application.id);
+      const priced = PRICED_STATUSES.has(application.status);
       return {
         id: application.id,
         agreementNumber: application.agreementNumber,
@@ -219,9 +222,14 @@ router.get("/applications", authenticateToken, async (req: Request, res: Respons
         reviewLevel: stages.get(application.id)?.current_level ?? null,
         reviewStage: stages.get(application.id)?.status ?? null,
         agreementAccepted: application.agreementAcceptance != null,
-        total: Number(application.total),
-        apr: Number(application.apr),
-        interest: Number(application.interest),
+        agreementAcceptedAt: application.agreementAcceptance?.acceptedAt ?? null,
+        loanId: application.loanId ?? null,
+        // Before an offer these columns hold a submission-time estimate, not terms Kuula has offered.
+        total: priced ? Number(application.total) : null,
+        apr: priced ? Number(application.apr) : null,
+        interest: priced ? Number(application.interest) : null,
+        // The signed agreement states this figure, so it must never be dropped from the response.
+        serviceFee: priced ? Number(application.serviceFee) : null,
         createdAt: application.createdAt,
         decidedAt: application.decidedAt ?? null,
         decisionNotes: application.decisionNotes ?? null,
