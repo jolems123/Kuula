@@ -10,8 +10,8 @@ const CUSTOMER_ROLES = ["user", "customer"];
 // Single-leg (legacy) and split (current) payouts are both disbursements.
 const DISBURSEMENT_TYPES = new Set(["loan_disbursement", "loan_disbursement_leg"]);
 
-/** Every loan that was actually paid out, with its repayment position. */
-async function bookedLoans(): Promise<BookedLoan[]> {
+/** Every loan that was actually paid out, with its repayment position. Seed accounts (".test" emails) can be left out. */
+export async function bookedLoans(skipTestAccounts = false): Promise<BookedLoan[]> {
   const rows = await prisma.$queryRaw<Array<{ id: string; amount: bigint; interest: bigint; total: bigint; amount_paid: bigint | null; repayment_total: bigint | null; due_date: Date | null; disbursed_at: Date | null; sector: string | null }>>`
     SELECT a.id, a.amount, a.interest, a.total, r.amount_paid, r.total AS repayment_total, COALESCE(r.due_date, a.due_date) AS due_date,
            COALESCE(b.completed_at, r.created_at) AS disbursed_at, a.business_profile->>'sector' AS sector
@@ -19,6 +19,7 @@ async function bookedLoans(): Promise<BookedLoan[]> {
     LEFT JOIN repayments r ON r.user_id=a.applicant_id AND r.loan_id=a.loan_id
     LEFT JOIN disbursement_batches b ON b.application_id=a.id AND b.status='settled'
     WHERE a.status IN ('active','paid','overdue')
+      AND NOT (${skipTestAccounts} AND EXISTS (SELECT 1 FROM users u WHERE u.id=a.applicant_id AND u.email LIKE '%.test'))
   `;
   return rows.map((row) => ({
     applicationId: row.id,

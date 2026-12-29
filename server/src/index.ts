@@ -38,6 +38,7 @@ import transactionRoutes from "./routes/transactions.js";
 import notificationRoutes from "./routes/notifications.js";
 import ussdRoutes from "./routes/ussd.js";
 import adminRoutes from "./routes/admin.js";
+import commandFeedRoutes from "./routes/command-feed.js";
 import staffRoutes from "./routes/staff.js";
 import adminKycRoutes from "./routes/admin-kyc.js";
 import adminCreditDataRoutes from "./routes/admin-credit-data.js";
@@ -282,6 +283,7 @@ app.use("/api/admin/reconciliation", adminReconciliationRoutes);
 app.use("/api/admin/refunds", adminRefundRoutes);
 app.use("/api/staff", staffRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/command-feed", commandFeedRoutes);
 app.use("/api/kyc", kycRoutes);
 
 app.get("/api/credit/score", authenticateToken, async (req, res) => {
