@@ -31,26 +31,26 @@ export function ContactSupportScreen({ onNavigate }: Props) {
         <div style={{ display: "grid", gap: 12 }}>
           <button onClick={() => onNavigate("user-support-chat")} style={{ width: "100%", textAlign: "left", background: "white", border: "1px solid #E5E7EB", borderRadius: 16, padding: 16, display: "flex", gap: 12, alignItems: "center", cursor: "pointer" }}>
             <span style={{ width: 42, height: 42, borderRadius: 12, background: "#F1F7FC", display: "grid", placeItems: "center" }}><MessageCircle size={20} color="#1768B5" /></span>
-            <div><strong style={{ display: "block", fontSize: 14, color: "#1F2937" }}><UiText text={"In-app support"} /></strong><span style={{ fontSize: 11.5, color: "#6B7280" }}><UiText text={"Send a message through Kuula's authenticated support channel."} /></span></div>
+            <div><strong style={{ display: "block", fontSize: 14, color: "#1F2937" }}><UiText text={"In-app support"} /></strong><span style={{ fontSize: 11.5, color: "#56616F" }}><UiText text={"Send a message through Kuula's authenticated support channel."} /></span></div>
           </button>
 
           <a href={mailto(SUPPORT_EMAIL, "Kuula customer support request")} style={{ textDecoration: "none", background: "white", border: "1px solid #E5E7EB", borderRadius: 16, padding: 16, display: "flex", gap: 12, alignItems: "center" }}>
             <span style={{ width: 42, height: 42, borderRadius: 12, background: "#EFF6FF", display: "grid", placeItems: "center" }}><Mail size={20} color="#2563EB" /></span>
-            <div><strong style={{ display: "block", fontSize: 14, color: "#1F2937" }}><UiText text={"Customer support"} /></strong><span style={{ fontSize: 11.5, color: "#6B7280" }}>{SUPPORT_EMAIL}</span></div>
+            <div><strong style={{ display: "block", fontSize: 14, color: "#1F2937" }}><UiText text={"Customer support"} /></strong><span style={{ fontSize: 11.5, color: "#56616F" }}>{SUPPORT_EMAIL}</span></div>
           </a>
 
           <a href={mailto(COMPLAINTS_EMAIL, "Formal complaint to Kuula")} style={{ textDecoration: "none", background: "white", border: "1px solid #E5E7EB", borderRadius: 16, padding: 16, display: "flex", gap: 12, alignItems: "center" }}>
             <span style={{ width: 42, height: 42, borderRadius: 12, background: "#FEF2F2", display: "grid", placeItems: "center" }}><ShieldAlert size={20} color="#DC2626" /></span>
-            <div><strong style={{ display: "block", fontSize: 14, color: "#1F2937" }}><UiText text={"Complaints"} /></strong><span style={{ fontSize: 11.5, color: "#6B7280" }}>{COMPLAINTS_EMAIL}</span></div>
+            <div><strong style={{ display: "block", fontSize: 14, color: "#1F2937" }}><UiText text={"Complaints"} /></strong><span style={{ fontSize: 11.5, color: "#56616F" }}>{COMPLAINTS_EMAIL}</span></div>
           </a>
 
           <a href={mailto(PRIVACY_EMAIL, "Kuula privacy request")} style={{ textDecoration: "none", background: "white", border: "1px solid #E5E7EB", borderRadius: 16, padding: 16, display: "flex", gap: 12, alignItems: "center" }}>
             <span style={{ width: 42, height: 42, borderRadius: 12, background: "#F0FDF4", display: "grid", placeItems: "center" }}><FileText size={20} color="#16A34A" /></span>
-            <div><strong style={{ display: "block", fontSize: 14, color: "#1F2937" }}><UiText text={"Privacy & data requests"} /></strong><span style={{ fontSize: 11.5, color: "#6B7280" }}>{PRIVACY_EMAIL}</span></div>
+            <div><strong style={{ display: "block", fontSize: 14, color: "#1F2937" }}><UiText text={"Privacy & data requests"} /></strong><span style={{ fontSize: 11.5, color: "#56616F" }}>{PRIVACY_EMAIL}</span></div>
           </a>
         </div>
 
-        <p style={{ marginTop: 18, fontSize: 11, lineHeight: 1.5, color: "#9CA3AF" }}><UiText text={" Kuula does not currently publish a customer telephone number in the app. A phone contact should only be added after the official support line is activated and verified. "} /></p>
+        <p style={{ marginTop: 18, fontSize: 11, lineHeight: 1.5, color: "#5B6B80" }}><UiText text={" Kuula does not currently publish a customer telephone number in the app. A phone contact should only be added after the official support line is activated and verified. "} /></p>
       </main>
     </div>
   );

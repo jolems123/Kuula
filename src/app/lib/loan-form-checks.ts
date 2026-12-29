@@ -31,5 +31,7 @@ export function checkLoanForm(input: { amount: number; term: number; purposes: s
     if (!guarantor.name?.trim() || guarantor.name.trim().length > 120) add(`loan-guarantor-${index + 1}-name`, `Enter guarantor ${index + 1}'s name.`);
     if (!/^((\+?256\d{9})|(0\d{9}))$/.test((guarantor.phone ?? "").replace(/[\s()-]/g, ""))) add(`loan-guarantor-${index + 1}-phone`, `Enter a valid Ugandan phone number for guarantor ${index + 1}.`);
   });
+  const phones = guarantors.map(guarantor => (guarantor.phone ?? "").replace(/\D/g, "").slice(-9));
+  if (phones.length === 2 && phones[0].length === 9 && phones[0] === phones[1]) add("loan-guarantor-2-phone", "Use two different guarantor phone numbers");
   return issues;
 }

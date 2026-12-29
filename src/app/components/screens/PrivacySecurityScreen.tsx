@@ -47,6 +47,7 @@ export function PrivacySecurityScreen({ onNavigate }: Props) {
 
   const signOutEverywhere = async () => {
     if (busy || !token) return;
+    if (!window.confirm(uiText("Sign out of Kuula on every device, including this one?"))) return;
     setBusy(true); setError("");
     try {
       await api.signOutAll(token);
@@ -78,7 +79,7 @@ export function PrivacySecurityScreen({ onNavigate }: Props) {
             </div>
             <div style={{ flex: 1 }}>
               <p style={{ fontSize: 14, fontWeight: 700, color: "#1F2937", margin: 0 }}><UiText text={"Change PIN"} /></p>
-              <p style={{ fontSize: 11, color: "#9CA3AF", margin: "2px 0 0" }}>{PIN_LENGTH}<UiText text={"-digit app PIN"} /></p>
+              <p style={{ fontSize: 11, color: "#5B6B80", margin: "2px 0 0" }}>{PIN_LENGTH}<UiText text={"-digit app PIN"} /></p>
             </div>
             <button type="button" onClick={() => { setShowChange(!showChange); setError(""); }} style={{ padding: "6px 12px", borderRadius: 8, background: "#F1F7FC", border: "none", color: "#1768B5", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
               <UiText text={showChange ? "Cancel" : "Change"} />
@@ -86,11 +87,11 @@ export function PrivacySecurityScreen({ onNavigate }: Props) {
           </div>
           {showChange && (
             <form onSubmit={changePin} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <label style={{ fontSize: 12, color: "#6B7280" }}><UiText text={"Current PIN "} /><input type="password" inputMode="numeric" autoComplete="current-password" maxLength={PIN_LENGTH} value={currentPin} onChange={(e) => setCurrentPin(digitsOnly(e.target.value))} style={input} />
+              <label style={{ fontSize: 12, color: "#56616F" }}><UiText text={"Current PIN "} /><input type="password" inputMode="numeric" autoComplete="current-password" maxLength={PIN_LENGTH} value={currentPin} onChange={(e) => setCurrentPin(digitsOnly(e.target.value))} style={input} />
               </label>
-              <label style={{ fontSize: 12, color: "#6B7280" }}><UiText text={"New PIN "} /><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={PIN_LENGTH} value={newPin} onChange={(e) => setNewPin(digitsOnly(e.target.value))} style={input} />
+              <label style={{ fontSize: 12, color: "#56616F" }}><UiText text={"New PIN "} /><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={PIN_LENGTH} value={newPin} onChange={(e) => setNewPin(digitsOnly(e.target.value))} style={input} />
               </label>
-              <label style={{ fontSize: 12, color: "#6B7280" }}><UiText text={"Confirm new PIN "} /><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={PIN_LENGTH} value={confirmPin} onChange={(e) => setConfirmPin(digitsOnly(e.target.value))} style={input} />
+              <label style={{ fontSize: 12, color: "#56616F" }}><UiText text={"Confirm new PIN "} /><input type="password" inputMode="numeric" autoComplete="new-password" maxLength={PIN_LENGTH} value={confirmPin} onChange={(e) => setConfirmPin(digitsOnly(e.target.value))} style={input} />
               </label>
               <button type="submit" disabled={busy} style={{ width: "100%", height: 44, marginTop: 4, borderRadius: 10, background: "linear-gradient(135deg, #1768B5, #103B70)", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
                 <UiText text={busy ? "Saving…" : "Set New PIN"} />
@@ -105,7 +106,7 @@ export function PrivacySecurityScreen({ onNavigate }: Props) {
           </div>
           <div style={{ flex: 1 }}>
             <p style={{ fontSize: 14, fontWeight: 700, color: "#1F2937", margin: 0 }}><UiText text={"Sign out of all devices"} /></p>
-            <p style={{ fontSize: 11, color: "#9CA3AF", margin: "2px 0 0" }}><UiText text={"Use this if you lost a phone or shared your PIN"} /></p>
+            <p style={{ fontSize: 11, color: "#5B6B80", margin: "2px 0 0" }}><UiText text={"Use this if you lost a phone or shared your PIN"} /></p>
           </div>
           <button type="button" onClick={() => void signOutEverywhere()} disabled={busy} style={{ padding: "6px 12px", borderRadius: 8, background: "#EEF2FF", border: "none", color: "#4F46E5", fontSize: 12, fontWeight: 700, cursor: "pointer" }}><UiText text={" Sign out "} /></button>
         </div>
@@ -126,7 +127,7 @@ export function PrivacySecurityScreen({ onNavigate }: Props) {
 
         <button onClick={() => onNavigate("delete-account")} style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderRadius: 14, background: "#FEF2F2", border: "1px solid #FECACA", cursor: "pointer" }}>
           <Trash2 size={18} color="#EF4444" />
-          <span style={{ fontSize: 14, fontWeight: 600, color: "#EF4444" }}><UiText text={"Delete Account"} /></span>
+          <span style={{ fontSize: 14, fontWeight: 600, color: "#B42318" }}><UiText text={"Delete Account"} /></span>
         </button>
       </div>
     </div>

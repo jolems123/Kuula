@@ -137,6 +137,7 @@
 .loan-identity-card__actions .kx-map-toggle { min-width: 178px; white-space: nowrap; }
 @media (max-width: 720px) {
   .loan-identity-card { align-items: stretch; flex-direction: column; gap: 14px; }
+  .loan-identity-card__status { flex: none; }
   .loan-identity-card__actions { justify-content: stretch; }
   .loan-identity-card__actions .kx-map-toggle { flex: 1 1 210px; }
 }
@@ -229,3 +230,53 @@
 .kx-badge--warn { color: var(--growth-warning); background: #FFF6DE; border-color: #EAD49A; }
 .kuula-auth-shell .kuula-route-viewport :is(button,a,input,select,textarea,[role="button"]):focus-visible,
 .kuula-customer-sidebar :is(button,a):focus-visible { outline-color: var(--growth-gold); }
+
+
+/* Customer headers are flattened to a white surface (see brand-theme.css), so
+   controls that screens drew for a blue header need dark-on-light colours. */
+.kuula-app-shell[data-surface="customer"] .kuula-route-viewport > div > div:first-child[style*="gradient"] button:not(:has(svg.lucide-arrow-left), .kuula-dashboard-tab) {
+  min-height: 40px;
+  border: 1px solid var(--kuula-line) !important;
+  background: #fff !important;
+  color: var(--growth-royal) !important;
+}
+.kuula-app-shell[data-surface="customer"] .kuula-route-viewport > div > div:first-child[style*="gradient"] button:not(:has(svg.lucide-arrow-left), .kuula-dashboard-tab) svg { stroke: currentColor; }
+.kuula-app-shell[data-surface="customer"] .kuula-route-viewport > div > div:first-child[style*="gradient"] .kuula-input-group--dark {
+  --form-border: #A4B7CC; --form-background: #FCFDFE; --form-text: #132C48; --form-placeholder: #5B6B80; --form-focus: #1768B5;
+}
+.kuula-dashboard-tab {
+  flex: 1; min-width: 0; min-height: 48px; padding: 8px 6px; border: 0; border-bottom: 3px solid transparent;
+  background: transparent; color: #526579; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.kuula-dashboard-tab[aria-selected="true"] { border-bottom-color: var(--growth-royal); color: var(--growth-navy); }
+.kuula-wide-action { width: 100%; min-height: 48px; padding: 12px 20px; font-size: 15px; cursor: pointer; }
+
+.kuula-guarantor { max-width: 560px; margin: 5vh auto; padding: clamp(20px, 5vw, 32px); border: 1px solid var(--kuula-line); border-radius: 18px; background: #fff; color: #263D55; font-size: 15px; line-height: 1.6; }
+.kuula-guarantor h1 { margin: 0 0 12px; color: var(--growth-navy); font-size: 24px; font-weight: 800; line-height: 1.25; }
+.kuula-guarantor h2 { margin: 0; font-size: 18px; font-weight: 800; }
+.kuula-guarantor p { margin: 0 0 12px; }
+.kuula-guarantor__check { display: flex; align-items: flex-start; gap: 10px; }
+.kuula-guarantor__check input { margin-top: 5px; }
+.kuula-guarantor__action { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 18px; border: 1px solid var(--growth-royal); border-radius: 12px; background: #fff; color: var(--growth-royal); font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.kuula-guarantor__action.is-primary { background: var(--growth-royal); color: #fff; }
+
+/* Tailwind makes icons display:block; keep them beside their button label. */
+.kx-admin__content button:has(> svg):not(:has(> :is(div, span))) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.kx-admin__content button > svg { flex: none; }
+
+/* Staff buttons that carry neither a class nor inline styling still need to look like buttons. */
+.kx-admin__content button:not([class], [style]) {
+  min-height: 40px; padding: 8px 14px; border: 1px solid #C5D7E9; border-radius: 10px;
+  background: #fff; color: #103B70; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.kx-admin__content button:not([class], [style]):hover:not(:disabled) { background: #E7F1FA; }
+.kx-admin__content button:disabled { cursor: not-allowed; }
+.kx-admin__content button:not([class], [style]):disabled { opacity: .5; }
+.kx-admin__content .kx-link { min-height: 32px; text-align: left; }
+
+/* Fixed inline column layouts become one column on phones. */
+@media (max-width: 760px) {
+  .kx-admin__content [style*="grid-template-columns"]:not([style*="auto-fit"]) { grid-template-columns: minmax(0, 1fr) !important; }
+  .kx-admin__content :is(button, input, select, textarea) { max-width: 100%; }
+}
+.kx-admin__content > .kx-panel + :is(.kx-panel, .kuula-loan-status-tabs, div) { margin-top: 16px; }

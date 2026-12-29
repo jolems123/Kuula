@@ -90,7 +90,7 @@ export function UserSupportChatScreen({ onNavigate }: Props) {
         </button>
         <div style={{ flex: 1 }}>
           <p style={{ fontSize: 16, fontWeight: 700, color: "white", margin: 0 }}><UiText text={"Kuula Support"} /></p>
-          <p style={{ fontSize: 11, color: "rgba(255,255,255,0.78)", margin: "2px 0 0" }}><UiText text={"Secure support messaging"} /></p>
+          <p style={{ fontSize: 11, color: "rgba(255,255,255,0.92)", margin: "2px 0 0" }}><UiText text={"Secure support messaging"} /></p>
         </div>
       </div>
 
@@ -102,7 +102,7 @@ export function UserSupportChatScreen({ onNavigate }: Props) {
 
       <div style={{ flex: 1, overflowY: "auto", padding: "16px 16px 8px", display: "flex", flexDirection: "column", gap: 10 }}>
         {thread.length === 0 && (
-          <div style={{ textAlign: "center", color: "#64748B", fontSize: 13, marginTop: 40 }}><UiText text={" No messages yet. Send Kuula Support a message and your conversation will appear here. "} /></div>
+          <div style={{ textAlign: "center", color: "#56657A", fontSize: 13, marginTop: 40 }}><UiText text={" No messages yet. Send Kuula Support a message and your conversation will appear here. "} /></div>
         )}
         {thread.map((m) => {
           const isMine = m.senderId === userId;
@@ -120,7 +120,7 @@ export function UserSupportChatScreen({ onNavigate }: Props) {
                 }}>
                   {m.content}
                 </div>
-                <span style={{ fontSize: 10, color: "#64748B" }}>{fmt(m.createdAt)}</span>
+                <span style={{ fontSize: 10, color: "#56657A" }}>{fmt(m.createdAt)}</span>
               </div>
             </div>
           );
@@ -130,6 +130,7 @@ export function UserSupportChatScreen({ onNavigate }: Props) {
 
       <div style={{ padding: "10px 16px 24px", background: "white", borderTop: "1px solid #E2E8F0", display: "flex", gap: 10, alignItems: "flex-end", flexShrink: 0 }}>
         <textarea
+          aria-label={uiText("Message to Kuula Support")}
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void handleSend(); } }}

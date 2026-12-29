@@ -32,6 +32,7 @@ const NAV: NavSection[] = [
           { id: "admin-officer-dashboard", label: "My review queue" },
           { id: "admin-officer-assignment", label: "Intake & assignment" },
           { id: "admin-approval-workflow", label: "Approval workflow" },
+          { id: "admin-approval-levels", label: "Approval levels" },
           { id: "admin-officer-contact", label: "Customer 360°" },
         ],
       },
@@ -195,7 +196,7 @@ export function AdminLayout({ children, activeScreen, onNavigate, title }: Admin
           <div className="kx-topbar__heading"><span className="kx-topbar__eyebrow">{roleName} · Staff workspace</span><h1 className="kx-topbar__title">{title}</h1></div>
           <div className="kx-topbar__actions">{activeScreen !== home && <button type="button" className="kx-topbar__my-work" onClick={goToMyWork}>My work</button>}
             {canSearch && (
-              <button type="button" className="kx-search" onClick={() => onNavigate("admin-officer-contact")}>
+              <button type="button" className="kx-search" aria-label="Customer 360° lookup" onClick={() => onNavigate("admin-officer-contact")}>
                 <Search size={16} strokeWidth={1.75} /><span>Customer 360°</span>
               </button>
             )}
@@ -237,6 +238,7 @@ export function AdminTable({ columns, rows, onRowClick }: { columns: string[]; r
       <table className="kx-table">
         <thead><tr>{columns.map((col) => <th key={col} scope="col">{col}</th>)}</tr></thead>
         <tbody>
+          {rows.length === 0 && <tr><td colSpan={columns.length} style={{ textAlign: "center", padding: 24 }}>No matching records.</td></tr>}
           {rows.map((row, i) => (
             <tr key={i} onClick={onRowClick ? () => onRowClick(i) : undefined} className={onRowClick ? "is-clickable" : undefined}>
               {row.map((cell, j) => <td key={j} data-label={columns[j]}>{cell}</td>)}

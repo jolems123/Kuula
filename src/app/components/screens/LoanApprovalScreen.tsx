@@ -11,7 +11,7 @@ interface Props { onNavigate: (s: string) => void; }
 
 type Status = "pending" | "offered" | "disbursing" | "approved" | "rejected";
 
-function ugx(n: number) { return "UGX " + n.toLocaleString(); }
+function ugx(n: number) { return "UGX " + n.toLocaleString("en-UG"); }
 function fmtDateTime(iso: string | null) {
   if (!iso) return "—";
   return new Date(iso).toLocaleString([], {
@@ -151,7 +151,7 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
           <Icon size={52} color={config.color} strokeWidth={1.5} />
         </div>
         <div style={{ textAlign: "center" }}>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: "#1F2937", margin: 0 }}>{config.title}</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: "#1F2937", margin: 0 }}><UiText text={config.title} /></h1>
           <p style={{ fontSize: 13, color: "#475569", marginTop: 8, lineHeight: 1.6 }}><UiText text={config.sub} /></p>
         </div>
         <span style={{ fontSize: 12, fontWeight: 700, color: config.badge.color, background: config.badge.bg, padding: "4px 16px", borderRadius: 20 }}>
@@ -160,7 +160,7 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
       </div>
 
       {fetchError && <p role="alert" style={{ margin: 12, padding: 12, background: "#FFF3D8", borderRadius: 12, color: "#705510", fontSize: 12 }}><UiText text={"Unable to refresh application status. The last confirmed information is shown; please retry once connected."} /></p>}
-      <div style={{ width: "100%", flex: 1, overflowY: "auto", padding: "20px 16px 120px", display: "flex", flexDirection: "column", gap: 14 }}>
+      <div tabIndex={0} style={{ width: "100%", flex: 1, overflowY: "auto", padding: "20px 16px 120px", display: "flex", flexDirection: "column", gap: 14 }}>
         {status === "approved" && (
           <div style={{ background: "#EDF5FC", borderRadius: 16, padding: "16px", border: "1px solid #C9DDF1" }}>
             <p style={{ fontSize: 12, color: "#374151", fontWeight: 600, margin: "0 0 4px" }}><UiText text={"Amount Settled"} /></p>
@@ -194,13 +194,15 @@ export function LoanApprovalScreen({ onNavigate }: Props) {
         <div style={{ background: "white", borderRadius: 16, padding: "16px", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
           {[
             { label: "Agreement reference", value: app?.agreementNumber ?? "—" },
+            { label: "Requested principal", value: app ? ugx(app.amount) : "—" },
+            { label: "Term", value: app ? uiText("{{count}} days", { count: app.termDays }) : "—" },
             { label: "Payment network", value: isDirectPayee ? "Verified partner destination" : paymentNetwork },
             { label: "Applied On", value: app ? fmtDateTime(app.createdAt) : "—" },
             { label: "Decision Time", value: status === "pending" ? "In progress..." : (app ? fmtDateTime(app.decidedAt) : "—") },
-            { label: "Total Repayment", value: app && app.total > 0 ? ugx(app.total) : "—" },
+            { label: "Total Repayment", value: app?.total ? ugx(app.total) : "—" },
           ].map((row, index, rows) => (
             <div key={row.label} style={{ display: "flex", justifyContent: "space-between", padding: "9px 0", borderBottom: index < rows.length - 1 ? "1px solid #F3F4F6" : "none" }}>
-              <span style={{ fontSize: 13, color: "#6B7280" }}><UiText text={row.label} /></span>
+              <span style={{ fontSize: 13, color: "#56616F" }}><UiText text={row.label} /></span>
               <span style={{ fontSize: 13, fontWeight: 600, color: "#1F2937" }}>{row.value}</span>
             </div>
           ))}

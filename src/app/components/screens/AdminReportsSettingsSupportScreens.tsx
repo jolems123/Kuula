@@ -26,10 +26,13 @@ function useInvestorReport(range?: { start?: string; end?: string }) {
   const [error, setError] = useState(false);
   useEffect(() => {
     if (!token) { setLoading(false); return; }
+    let active = true;
+    setLoading(true); setError(false);
     api.getInvestorReport(token, range)
-      .then((r) => setReport(r))
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
+      .then((r) => { if (active) setReport(r); })
+      .catch(() => { if (active) { setReport(null); setError(true); } })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [token, range?.start, range?.end]);
   return { report, loading, error };
 }
@@ -62,7 +65,7 @@ export function AdminReportsDashboardScreen({ onNavigate }: Props) {
     else if (format === "xlsx") exportInvestorReportExcel(report);
     else await exportInvestorReportWord(report);
   };
-  const chart = (report?.monthly ?? []).map((m) => ({ m: m.month, disbursed: Math.round(m.disbursed / 1_000_000), collected: Math.round(m.collected / 1_000_000) }));
+  const chart = (report?.monthly ?? []).map((m) => ({ m: m.month, disbursed: m.disbursed / 1_000_000, collected: m.collected / 1_000_000 }));
   return (
     <AdminLayout activeScreen="admin-reports" onNavigate={onNavigate} title="Financial Reports">
       <AdminPageHeader title="Financial Reports" subtitle="Live financial performance from Kuula's ledger" />
@@ -71,18 +74,18 @@ export function AdminReportsDashboardScreen({ onNavigate }: Props) {
           <label style={{ fontSize:12,fontWeight:600 }}>Period<select value={period} onChange={event=>setPeriod(event.target.value as ReportPeriod)} style={{ display:"block",marginTop:5,height:38,border:"1px solid #CBD5E1",borderRadius:8,padding:"0 10px" }}>{[["today","Today"],["week","This week"],["month","This month"],["quarter","This quarter"],["year","This year"],["all","All time"],["custom","Custom range"]].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
           {period === "custom" && <><label style={{ fontSize:12,fontWeight:600 }}>Start<input type="date" value={customStart} onChange={e=>setCustomStart(e.target.value)} style={{ display:"block",marginTop:5,height:36,border:"1px solid #CBD5E1",borderRadius:8,padding:"0 8px" }}/></label><label style={{ fontSize:12,fontWeight:600 }}>End<input type="date" value={customEnd} onChange={e=>setCustomEnd(e.target.value)} style={{ display:"block",marginTop:5,height:36,border:"1px solid #CBD5E1",borderRadius:8,padding:"0 8px" }}/></label></>}
           <label style={{ fontSize:12,fontWeight:600 }}>Format<select value={format} onChange={event=>setFormat(event.target.value as typeof format)} style={{ display:"block",marginTop:5,height:38,border:"1px solid #CBD5E1",borderRadius:8,padding:"0 10px" }}><option value="pdf">PDF</option><option value="xlsx">Excel (.xlsx)</option><option value="docx">Word (.docx)</option></select></label>
-          <button onClick={()=>void generate()} disabled={loading || !report || invalidRange} style={{ height:38,padding:"0 16px",border:0,borderRadius:8,background:"#1768B5",color:"white",fontWeight:700,cursor:"pointer" }}><Download size={14} style={{ verticalAlign:"middle",marginRight:6 }}/>Generate Internal Report</button>
+          <button onClick={()=>void generate()} disabled={loading || !report || invalidRange} style={{ minHeight:38,padding:"8px 16px",border:0,borderRadius:8,background:"#1768B5",color:"white",fontWeight:700,cursor:"pointer" }}><Download size={14} style={{ verticalAlign:"middle",marginRight:6 }}/>Generate Internal Report</button>
           <button onClick={() => report && void exportInvestorFundingOverviewPdf(report)} disabled={loading || !report || invalidRange}
-            style={{ height:38,padding:"0 16px",border:"1px solid #1768B5",borderRadius:8,background:"white",color:"#1768B5",fontWeight:700,cursor:"pointer" }}>
+            style={{ minHeight:38,padding:"8px 16px",border:"1px solid #1768B5",borderRadius:8,background:"white",color:"#1768B5",fontWeight:700,cursor:"pointer" }}>
             <Download size={14} style={{ verticalAlign:"middle", marginRight:6 }}/>Funding Overview (No Customer Data)
           </button>
         </div>
         {invalidRange && <p role="alert" style={{ color:"#B91C1C",fontSize:12 }}>Start date must be on or before end date.</p>}
       </AdminCard>
       {loading ? (
-        <div style={{ textAlign:"center",padding:"48px 0",color:"#9CA3AF",fontSize:13 }}>Loading live figures…</div>
+        <div style={{ textAlign:"center",padding:"48px 0",color:"#5B6B80",fontSize:13 }}>Loading live figures…</div>
       ) : error || !report ? (
-        <div style={{ textAlign:"center",padding:"48px 0",color:"#9CA3AF",fontSize:13 }}>Reports are unavailable right now.</div>
+        <div style={{ textAlign:"center",padding:"48px 0",color:"#5B6B80",fontSize:13 }}>Reports are unavailable right now.</div>
       ) : (
       <>
       <div style={{ display:"flex",gap:14,marginBottom:20 }}>
@@ -99,7 +102,7 @@ export function AdminReportsDashboardScreen({ onNavigate }: Props) {
               <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9"/>
               <XAxis dataKey="m" tick={{ fontSize:11,fill:"#94A3B8" }} axisLine={false} tickLine={false}/>
               <YAxis tick={{ fontSize:11,fill:"#94A3B8" }} axisLine={false} tickLine={false}/>
-              <Tooltip contentStyle={{ borderRadius:8,border:"none",boxShadow:"0 4px 12px rgba(0,0,0,.1)" }}/>
+              <Tooltip formatter={(value) => Number(value).toLocaleString("en-UG", { maximumFractionDigits: 3 })} contentStyle={{ borderRadius:8,border:"none",boxShadow:"0 4px 12px rgba(0,0,0,.1)" }}/>
               <Bar key="disbursed" dataKey="disbursed" fill="#1768B5" radius={[4,4,0,0]} name="Disbursed (M)"/>
               <Bar key="collected" dataKey="collected" fill="#178654" radius={[4,4,0,0]} name="Collected (M)"/>
             </BarChart>
@@ -107,9 +110,9 @@ export function AdminReportsDashboardScreen({ onNavigate }: Props) {
         </AdminCard>
         <AdminCard>
           <h3 style={{ fontSize:14,fontWeight:700,margin:"0 0 14px" }}>Performance Ratios</h3>
-          {[["Repayment Rate",`${report.ratios.repaymentRatePct}%`,"#178654"],["Default Rate",`${report.ratios.defaultRatePct}%`,"#EF4444"],["Portfolio at Risk",`${report.ratios.parPct}%`,"#F59E0B"]].map(([l,v,c])=>(
+          {[["Repayment Rate",`${report.ratios.repaymentRatePct}%`,"#12703F"],["Default Rate",`${report.ratios.defaultRatePct}%`,"#B42318"],["Portfolio at Risk",`${report.ratios.parPct}%`,"#B45309"]].map(([l,v,c])=>(
             <div key={l} style={{ display:"flex",justifyContent:"space-between",padding:"9px 0",borderBottom:"1px solid #F8FAFC" }}>
-              <span style={{ fontSize:12,color:"#64748B" }}>{l}</span>
+              <span style={{ fontSize:12,color:"#56657A" }}>{l}</span>
               <span style={{ fontSize:13,fontWeight:800,color:c as string }}>{v}</span>
             </div>
           ))}
@@ -137,13 +140,13 @@ export function AdminNotifTemplatesScreen({ onNavigate }: Props) {
         </div>
         <AdminCard>
           <h3 style={{ fontSize:14,fontWeight:700,margin:"0 0 4px" }}>{TEMPLATES[active]}</h3>
-          <p style={{ fontSize:11,color:"#94A3B8",margin:"0 0 16px" }}>Available variables: {"{{name}}, {{amount}}, {{method}}, {{due_date}}, {{loan_ref}}"}</p>
+          <p style={{ fontSize:11,color:"#5B6B80",margin:"0 0 16px" }}>Available variables: {"{{name}}, {{amount}}, {{method}}, {{due_date}}, {{loan_ref}}"}</p>
           <label style={{ fontSize:12,fontWeight:600,color:"#374151",display:"block",marginBottom:6 }}>Message Body</label>
           <textarea value={body} onChange={(e)=>setBody(e.target.value)} rows={5} style={{ width:"100%",borderRadius:10,border:"1.5px solid #E5E7EB",padding:"10px 12px",fontSize:13,outline:"none",boxSizing:"border-box",resize:"none" }}/>
           <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:8 }}>
-            <span style={{ fontSize:11,color:"#94A3B8" }}>{body.length} / 160 chars</span>
+            <span style={{ fontSize:11,color:"#5B6B80" }}>{body.length} / 160 chars</span>
             <div style={{ display:"flex",gap:8 }}>
-              <button style={{ padding:"8px 14px",borderRadius:8,background:"#F0FDF4",color:"#178654",border:"none",fontSize:12,fontWeight:600,cursor:"pointer" }}>Send Test</button>
+              <button style={{ padding:"8px 14px",borderRadius:8,background:"#F0FDF4",color:"#12703F",border:"none",fontSize:12,fontWeight:600,cursor:"pointer" }}>Send Test</button>
               <button style={{ padding:"8px 14px",borderRadius:8,background:"#1768B5",color:"white",border:"none",fontSize:12,fontWeight:600,cursor:"pointer" }}>Save Template</button>
             </div>
           </div>
@@ -335,10 +338,10 @@ export function AdminStaffManagementScreen({ onNavigate }: Props) {
   };
 
   const statusStyle = (status: StaffMember["status"]) => status === "active"
-    ? { color: "#178654", background: "#F0FDF4" }
+    ? { color: "#12703F", background: "#F0FDF4" }
     : status === "invited" || status === "pending_approval"
       ? { color: "#9B7410", background: "#FFF6DE" }
-      : { color: "#9CA3AF", background: "#F3F4F6" };
+      : { color: "#5B6B80", background: "#F3F4F6" };
 
   return (
     <AdminLayout activeScreen="admin-staff" onNavigate={onNavigate} title="Staff Management">
@@ -348,19 +351,19 @@ export function AdminStaffManagementScreen({ onNavigate }: Props) {
       {showInvite && (
         <AdminCard style={{ marginBottom: 14 }}>
           <h3 style={{ fontSize:14,fontWeight:700,margin:"0 0 6px" }}>Add a staff member</h3>
-          <p style={{ fontSize:12,color:"#64748B",margin:"0 0 14px" }}>Add their work email and role. They choose a password on staff sign-up. Confirm their identity, then approve access below. No signup code is required.</p>
+          <p style={{ fontSize:12,color:"#56657A",margin:"0 0 14px" }}>Add their work email and role. They choose a password on staff sign-up. Confirm their identity, then approve access below. No signup code is required.</p>
           <div style={{ display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 180px), 1fr))",gap:12 }}>
             <div>
               <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#42556C",marginBottom:5 }}>Full name</label>
-              <input value={inviteName} onChange={(e)=>setInviteName(e.target.value)} placeholder="e.g. Alice Kabanda" style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DFEB" }}/>
+              <input aria-label="Full name" value={inviteName} onChange={(e)=>setInviteName(e.target.value)} placeholder="e.g. Alice Kabanda" style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DFEB" }}/>
             </div>
             <div>
               <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#42556C",marginBottom:5 }}>Work email address</label>
-              <input value={inviteEmail} onChange={(e)=>setInviteEmail(e.target.value)} type="email" placeholder="staff@kuulapp.com" style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DFEB" }}/>
+              <input aria-label="Work email address" value={inviteEmail} onChange={(e)=>setInviteEmail(e.target.value)} type="email" placeholder="staff@kuulapp.com" style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DFEB" }}/>
             </div>
             <div>
               <label style={{ display:"block",fontSize:11,fontWeight:700,color:"#42556C",marginBottom:5 }}>Role</label>
-              <select value={inviteRole} onChange={(e)=>setInviteRole(e.target.value)} style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DFEB",background:"white" }}>
+              <select aria-label="Role" value={inviteRole} onChange={(e)=>setInviteRole(e.target.value)} style={{ width:"100%",height:42,padding:"0 12px",borderRadius:10,border:"1px solid #D5DFEB",background:"white" }}>
                 {INVITABLE_ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
               </select>
             </div>
@@ -374,13 +377,14 @@ export function AdminStaffManagementScreen({ onNavigate }: Props) {
         <section className="kx-staff-modal" role="dialog" aria-modal="true" aria-labelledby="edit-staff-title" onMouseDown={(event) => event.stopPropagation()}>
           <div className="kx-staff-modal__head"><div><h3 id="edit-staff-title">Edit staff profile</h3><p>Changing the role or work email of an active member revokes their sessions immediately and requires a new approval.</p></div><button type="button" className="kx-icon-btn" onClick={() => setEditing(null)} aria-label="Close edit staff form">×</button></div>
           <div className="kx-staff-modal__fields"><label>Full name<input aria-label="Staff full name" value={editName} onChange={e=>setEditName(e.target.value)} autoFocus /></label><label>Work email<input aria-label="Staff email" type="email" value={editEmail} onChange={e=>setEditEmail(e.target.value)} /></label><label>Role<select aria-label="Staff role" value={editRole} onChange={e=>setEditRole(e.target.value)}>{INVITABLE_ROLES.map(role=><option key={role.value} value={role.value}>{role.label}</option>)}</select></label></div>
-          <div className="kx-staff-modal__fields"><label>Reason for role or email change<textarea aria-label="Reason for staff permission change" value={editReason} onChange={e=>setEditReason(e.target.value)} rows={3} placeholder="Required for role and email changes; retained in audit history" /></label></div><div className="kx-staff-modal__actions"><button className="kx-btn kx-btn--primary" onClick={()=>void saveEdit()} disabled={busyId===editing.id}>{busyId===editing.id ? "Saving…" : "Save changes"}</button><button className="kx-btn kx-btn--secondary" onClick={()=>setEditing(null)}>Cancel</button></div>
+          <div className="kx-staff-modal__fields"><label>Reason for role or email change<textarea aria-label="Reason for staff permission change" value={editReason} onChange={e=>setEditReason(e.target.value)} rows={3} placeholder="Required for role and email changes; retained in audit history" /></label></div>{error && <p role="alert" style={{ fontSize:13,color:"#B42318",margin:"12px 0 0" }}>{error}</p>}<div className="kx-staff-modal__actions"><button className="kx-btn kx-btn--primary" onClick={()=>void saveEdit()} disabled={busyId===editing.id}>{busyId===editing.id ? "Saving…" : "Save changes"}</button><button className="kx-btn kx-btn--secondary" onClick={()=>setEditing(null)}>Cancel</button></div>
         </section>
       </div>}
       {pendingAction && <div className="kx-staff-modal-backdrop" role="presentation" onMouseDown={() => setPendingAction(null)}>
         <section className="kx-staff-modal kx-staff-modal--confirm" role="dialog" aria-modal="true" aria-labelledby="staff-action-title" onMouseDown={(event) => event.stopPropagation()}>
           <div className="kx-staff-modal__head"><div><h3 id="staff-action-title">{pendingAction.kind === "delete" ? (pendingAction.member.status === "invited" ? "Cancel staff invitation?" : "Delete staff account?") : pendingAction.kind === "deactivate" ? "Deactivate staff account?" : "Reactivate staff account?"}</h3><p>{pendingAction.member.fullName}</p></div><button type="button" className="kx-icon-btn" onClick={() => setPendingAction(null)} aria-label="Close confirmation">×</button></div>
           <p className="kx-staff-modal__message">{pendingAction.kind === "delete" ? (pendingAction.member.status === "invited" ? "This cancels the invitation before activation. The audit record is retained." : "This permanently removes the staff member’s sign-in details and staff-directory entry. Their audit records are retained. This cannot be undone.") : pendingAction.kind === "deactivate" ? "Their current sessions will end immediately. You can reactivate the account later." : "They will regain access using their existing staff credentials."}</p>
+          {error && <p role="alert" style={{ fontSize:13,color:"#B42318",margin:"12px 0 0" }}>{error}</p>}
           <div className="kx-staff-modal__actions"><button className={pendingAction.kind === "delete" ? "kx-btn kx-btn--danger" : "kx-btn kx-btn--primary"} onClick={() => void (pendingAction.kind === "delete" ? deleteAccount(pendingAction.member) : pendingAction.kind === "deactivate" ? deactivate(pendingAction.member) : reactivate(pendingAction.member))} disabled={busyId===pendingAction.member.id}>{busyId===pendingAction.member.id ? "Working…" : pendingAction.kind === "delete" ? (pendingAction.member.status === "invited" ? "Cancel invitation" : "Delete account") : pendingAction.kind === "deactivate" ? "Deactivate account" : "Reactivate account"}</button><button className="kx-btn kx-btn--secondary" onClick={() => setPendingAction(null)}>Cancel</button></div>
         </section>
       </div>}
@@ -389,14 +393,15 @@ export function AdminStaffManagementScreen({ onNavigate }: Props) {
           <div className="kx-staff-modal__head"><div><h3 id="change-staff-password-title">{resetting.status === "pending_approval" ? "Set pending staff password" : "Change staff password"}</h3><p>{resetting.fullName}</p></div><button type="button" className="kx-icon-btn" onClick={() => { setResetting(null); setNewPassword(""); setConfirmPassword(""); }} aria-label="Close password form">×</button></div>
           <p className="kx-staff-modal__message">{resetting.status === "pending_approval" ? "This sets a replacement password but does not activate the account. Approve staff access separately after confirming the staff member’s identity." : "Set a strong replacement password. The old password cannot be viewed, and all current sessions for this staff member will be signed out."}</p>
           <div className="kx-staff-modal__fields" style={{marginTop:18}}><label>New password<input autoComplete="new-password" type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} autoFocus /></label><label>Confirm new password<input autoComplete="new-password" type="password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} /></label></div>
+          {error && <p role="alert" style={{ fontSize:13,color:"#B42318",margin:"12px 0 0" }}>{error}</p>}
           <div className="kx-staff-modal__actions"><button className="kx-btn kx-btn--primary" disabled={busyId===resetting.id||!newPassword||!confirmPassword} onClick={()=>void resetPassword()}>{busyId===resetting.id ? "Saving…" : resetting.status === "pending_approval" ? "Set password" : "Change password"}</button><button className="kx-btn kx-btn--secondary" onClick={()=>{setResetting(null);setNewPassword("");setConfirmPassword("");}}>Cancel</button></div>
         </section>
       </div>}
-      {notice && <p style={{ fontSize:12,color:"#15864E",margin:"0 0 12px" }}>{notice}</p>}
-      {error && <p style={{ fontSize:12,color:"#DC4C4C",margin:"0 0 12px" }}>{error}</p>}
+      {notice && <p role="status" style={{ fontSize:12,color:"#15864E",margin:"0 0 12px" }}>{notice}</p>}
+      {error && <p role="alert" style={{ fontSize:12,color:"#DC4C4C",margin:"0 0 12px" }}>{error}</p>}
       <ListSearch value={staffSearch} onChange={setStaffSearch} placeholder="Search staff name, email, phone, role or status" />
       {loading ? (
-        <AdminCard><p style={{ fontSize:13,color:"#64748B",margin:0 }}>Loading staff accounts…</p></AdminCard>
+        <AdminCard><p style={{ fontSize:13,color:"#56657A",margin:0 }}>Loading staff accounts…</p></AdminCard>
       ) : (
         <div style={{ display:"flex",flexDirection:"column",gap:12 }}>
           {staff.filter(s=>[s.fullName,s.email,s.phone,s.role,s.status].some(v=>String(v||"").toLowerCase().includes(staffSearch.trim().toLowerCase()))).map((s)=>(
@@ -407,8 +412,8 @@ export function AdminStaffManagementScreen({ onNavigate }: Props) {
                 </div>
                 <div style={{ flex:1 }}>
                   <p style={{ fontSize:14,fontWeight:700,color:"#0F172A",margin:0 }}>{s.fullName}</p>
-                  <p style={{ fontSize:12,color:"#64748B",margin:"2px 0 0" }}>{STAFF_ROLE_LABELS[s.role] ?? s.role} · {s.phone || s.email || "—"}</p>
-                  <p style={{ fontSize:11,color:"#94A3B8",margin:"2px 0 0" }}>Added {new Date(s.createdAt).toLocaleDateString("en-UG", { month:"short", day:"numeric", year:"numeric" })}</p>
+                  <p style={{ fontSize:12,color:"#56657A",margin:"2px 0 0" }}>{STAFF_ROLE_LABELS[s.role] ?? s.role} · {s.phone || s.email || "—"}</p>
+                  <p style={{ fontSize:11,color:"#5B6B80",margin:"2px 0 0" }}>Added {new Date(s.createdAt).toLocaleDateString("en-UG", { month:"short", day:"numeric", year:"numeric" })}</p>
                   <p style={{ fontSize:13,color:"#426756",margin:"7px 0 0",lineHeight:1.45 }}>{STAFF_ROLE_AUTHORITY[s.role] || "Staff access based on assigned role"}</p>
                   {s.status === "invited" && <p style={{ fontSize:13,color:"#997012",margin:"5px 0 0" }}>Awaiting staff password setup. No approval has been granted.</p>}
                   {s.status === "pending_approval" && <p style={{ fontSize:13,color:"#997012",margin:"5px 0 0" }}>Access blocked until Super Admin verifies identity and approves the role.</p>}
@@ -422,7 +427,7 @@ export function AdminStaffManagementScreen({ onNavigate }: Props) {
                   {s.status === "deactivated" && s.role !== "super_admin" && <button onClick={()=>setPendingAction({ kind:"reactivate", member:s })} disabled={busyId===s.id} style={{ padding:"6px 10px",borderRadius:8,border:0,background:"#F0FDF4",color:"#15803D",cursor:"pointer",display:"flex",gap:5 }}><RotateCcw size={12}/>Reactivate</button>}
                   {s.role !== "super_admin" && s.id !== state.user?.id && <button onClick={() => setPendingAction({ kind:"delete", member:s })} disabled={busyId === s.id} style={{ padding:"6px 12px",borderRadius:8,background:"#7F1D1D",color:"white",border:"none",fontSize:11,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:5 }}><Trash2 size={12}/>{s.status === "invited" ? "Cancel invitation" : "Delete account"}</button>}
                   {["active", "pending_approval"].includes(s.status) && s.role !== "super_admin" && s.id !== state.user?.id && (
-                    <button onClick={() => setPendingAction({ kind:"deactivate", member:s })} disabled={busyId === s.id} style={{ padding:"6px 12px",borderRadius:8,background:"#FEF2F2",color:"#EF4444",border:"none",fontSize:11,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:5 }}>
+                    <button onClick={() => setPendingAction({ kind:"deactivate", member:s })} disabled={busyId === s.id} style={{ padding:"6px 12px",borderRadius:8,background:"#FEF2F2",color:"#B42318",border:"none",fontSize:11,fontWeight:600,cursor:"pointer",display:"flex",alignItems:"center",gap:5 }}>
                       <Trash2 size={12}/>{busyId === s.id ? "Working…" : "Deactivate"}
                     </button>
                   )}
@@ -430,7 +435,7 @@ export function AdminStaffManagementScreen({ onNavigate }: Props) {
               </div>
             </AdminCard>
           ))}
-          {staff.length === 0 && <AdminCard><p style={{ fontSize:13,color:"#64748B",margin:0 }}>No staff accounts yet. Invite your team by work email.</p></AdminCard>}
+          {staff.length === 0 && <AdminCard><p style={{ fontSize:13,color:"#56657A",margin:0 }}>No staff accounts yet. Invite your team by work email.</p></AdminCard>}
         </div>
       )}
     </AdminLayout>
@@ -456,7 +461,7 @@ export function AdminBulkEmailScreen({ onNavigate }: Props) {
           </div>
           <div style={{ display:"flex",gap:8,marginBottom:14,flexWrap:"wrap" }}>
             {["All Customers","Active Borrowers","Overdue Customers"].map((a)=>(
-              <button key={a} style={{ padding:"6px 12px",borderRadius:20,border:"none",cursor:"pointer",fontSize:12,fontWeight:600,background:"#F3F4F6",color:"#6B7280" }}>{a}</button>
+              <button key={a} style={{ padding:"6px 12px",borderRadius:20,border:"none",cursor:"pointer",fontSize:12,fontWeight:600,background:"#F3F4F6",color:"#56616F" }}>{a}</button>
             ))}
           </div>
           <div style={{ display:"flex",gap:10 }}>

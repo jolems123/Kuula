@@ -1,4 +1,4 @@
-import { UiText } from "../../../i18n/ui-text";
+import { UiText, uiText } from "../../../i18n/ui-text";
 import { ArrowLeft, TrendingUp, Wallet, PlusCircle, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
@@ -19,7 +19,7 @@ interface Props { onNavigate: (s: string) => void; initialTab?: Tab; }
 
 type Tab = "overview" | "loan" | "credit";
 
-function ugx(n: number) { return "UGX " + Math.round(n).toLocaleString(); }
+function ugx(n: number) { return "UGX " + Math.round(n).toLocaleString("en-UG"); }
 
 export function LoanCalculatorScreen(props: Props) {
   return <DashboardScreen {...props} initialTab="loan" />;
@@ -77,6 +77,7 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
         <div style={{ display: "flex", alignItems: "center", marginBottom: 16 }}>
           <button
             onClick={() => onNavigate("home")}
+            aria-label={uiText("Back home")}
             style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
           >
             <ArrowLeft size={18} color="white" />
@@ -85,18 +86,15 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
         </div>
 
         {/* Tab bar */}
-        <div style={{ display: "flex", gap: 4, paddingBottom: 0 }}>
+        <div role="tablist" style={{ display: "flex", gap: 4, paddingBottom: 0 }}>
           {tabs.map((tabItem) => (
             <button
               key={tabItem.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === tabItem.id}
+              className="kuula-dashboard-tab"
               onClick={() => setTab(tabItem.id)}
-              style={{
-                flex: 1, minHeight: 48, borderRadius: "10px 10px 0 0",
-                background: tab === tabItem.id ? "white" : "rgba(255,255,255,0.12)",
-                border: "none", cursor: "pointer", fontSize: 15, fontWeight: 700,
-                color: tab === tabItem.id ? "#103B70" : "rgba(255,255,255,0.8)",
-                transition: "all 0.15s",
-              }}
             >
               <UiText text={tabItem.label} />
             </button>
@@ -119,7 +117,7 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
                   bg: "#F1F7FC",
                   value: <AnimatedStat value={(loan?.availableCredit ?? 0) / 1000} prefix="UGX " suffix="K" decimals={0} style={{ fontSize: 17, fontWeight: 800, color: "#103B70" }} />,
                   sub: loan?.creditIncreaseFromLastMonth
-                    ? <span style={{ fontSize: 9, color: "#178654", fontWeight: 600 }}>+{(loan.creditIncreaseFromLastMonth / 1000).toFixed(0)}K ↑</span>
+                    ? <span style={{ fontSize: 11, color: "#12703F", fontWeight: 600 }}>+{(loan.creditIncreaseFromLastMonth / 1000).toFixed(0)}K ↑</span>
                     : null,
                 },
                 {
@@ -127,7 +125,7 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
                   icon: <TrendingUp size={15} color="#F59E0B" />,
                   bg: "#FFFBEB",
                   value: <AnimatedStat value={credit?.score ?? 0} style={{ fontSize: 17, fontWeight: 800, color: "#1F2937" }} />,
-                  sub: <span style={{ fontSize: 9, color: "#178654", fontWeight: 600 }}>{credit?.tier ?? "—"}</span>,
+                  sub: <span style={{ fontSize: 11, color: "#12703F", fontWeight: 600 }}>{credit?.tier ?? "—"}</span>,
                 },
               ].map(({ label, icon, bg, value, sub }) => (
                 <div key={label} style={{ background: "white", borderRadius: 14, padding: "12px 10px", textAlign: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
@@ -135,7 +133,7 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
                     {icon}
                   </div>
                   {value}
-                  <p style={{ fontSize: 9, color: "#9CA3AF", margin: "2px 0 2px" }}><UiText text={label} /></p>
+                  <p style={{ fontSize: 11, color: "#5B6B80", margin: "2px 0 2px" }}><UiText text={label} /></p>
                   {sub}
                 </div>
               ))}
@@ -144,20 +142,23 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
             {/* Active loan */}
             {loan?.activeLoan && (
               <div
+                role="button"
+                tabIndex={0}
                 onClick={() => onNavigate("loan-detail")}
+                onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onNavigate("loan-detail"); } }}
                 style={{ background: "white", borderRadius: 16, padding: "16px", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", cursor: "pointer" }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                   <p style={{ fontSize: 14, fontWeight: 700, color: "#1F2937", margin: 0 }}>{t("dashboard.activeLoan")}</p>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: "#178654", background: "#F0FDF4", padding: "2px 10px", borderRadius: 20, border: "1px solid #A7F3D0" }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: "#12703F", background: "#F0FDF4", padding: "2px 10px", borderRadius: 20, border: "1px solid #A7F3D0" }}>
                     {loan.activeLoan.status}
                   </span>
                 </div>
                 <p style={{ fontSize: 22, fontWeight: 800, color: "#1F2937", margin: "0 0 10px" }}><UiText text={" UGX "} />{loan.activeLoan.amount.toLocaleString("en-UG")}
                 </p>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                  <span style={{ fontSize: 11, color: "#6B7280" }}>{t("dashboard.repaid")}</span>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: "#178654" }}>{loan.activeLoan.repaidPercent}%</span>
+                  <span style={{ fontSize: 11, color: "#56616F" }}>{t("dashboard.repaid")}</span>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: "#12703F" }}>{loan.activeLoan.repaidPercent}%</span>
                 </div>
                 <div style={{ height: 8, background: "#F3F4F6", borderRadius: 4, overflow: "hidden" }}>
                   <div style={{ width: `${loan.activeLoan.repaidPercent}%`, height: "100%", background: "linear-gradient(90deg, #178654, #34D399)", borderRadius: 4, transition: "width 1s ease" }} />
@@ -185,7 +186,7 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
             {!loan?.activeLoan && (
               <div style={{ background: "white", borderRadius: 16, padding: "16px", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", textAlign: "center" }}>
                 <p style={{ fontSize: 14, fontWeight: 700, color: "#1F2937", margin: "0 0 4px" }}>{t("dashboard.noActiveLoan")}</p>
-                <p style={{ fontSize: 12, color: "#6B7280", margin: 0 }}>{t("dashboard.noActiveLoanSub")}</p>
+                <p style={{ fontSize: 12, color: "#56616F", margin: 0 }}>{t("dashboard.noActiveLoanSub")}</p>
               </div>
             )}
 
@@ -193,14 +194,14 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
             {loan?.nextPayment && (
               <div style={{ background: "white", borderRadius: 16, padding: "14px 16px", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
-                  <p style={{ fontSize: 12, color: "#6B7280", margin: 0 }}>{t("dashboard.nextPayment")}</p>
+                  <p style={{ fontSize: 12, color: "#56616F", margin: 0 }}>{t("dashboard.nextPayment")}</p>
                   <p style={{ fontSize: 20, fontWeight: 800, color: "#1F2937", margin: "2px 0 0" }}><UiText text={" UGX "} />{loan.nextPayment.amount.toLocaleString("en-UG")}
                   </p>
                 </div>
                 <div style={{ textAlign: "right" }}>
-                  <p style={{ fontSize: 12, color: "#6B7280", margin: 0 }}>{t("dashboard.due")}</p>
-                  <p style={{ fontSize: 13, fontWeight: 700, color: "#EF4444", margin: "2px 0 0" }}>{loan.nextPayment.dueDate}</p>
-                  <p style={{ fontSize: 11, color: "#F59E0B", fontWeight: 600, margin: "1px 0 0" }}>{t("common.daysLeft", { count: loan.nextPayment.daysLeft })}</p>
+                  <p style={{ fontSize: 12, color: "#56616F", margin: 0 }}>{t("dashboard.due")}</p>
+                  <p style={{ fontSize: 13, fontWeight: 700, color: "#B42318", margin: "2px 0 0" }}>{loan.nextPayment.dueDate}</p>
+                  <p style={{ fontSize: 11, color: "#B45309", fontWeight: 600, margin: "1px 0 0" }}>{t("common.daysLeft", { count: loan.nextPayment.daysLeft })}</p>
                 </div>
               </div>
             )}
@@ -208,7 +209,7 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
             {/* Quick actions */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               {[
-                { label: t("dashboard.applyLoan"), screen: "loan-calculator", color: "#1768B5", bg: "linear-gradient(135deg, #1768B5, #103B70)", border: "none" },
+                { label: t("dashboard.applyLoan"), screen: "loan-calculator", color: "white", bg: "linear-gradient(135deg, #1768B5, #103B70)", border: "none" },
                 { label: t("dashboard.makePayment"), screen: "make-payment", color: "white", bg: "linear-gradient(135deg, #1768B5, #103B70)", border: "none" },
                 { label: "Loan history", screen: "loan-history", color: "#1768B5", bg: "white", border: "1.5px solid #E2EFFB" },
               ].map((a) => (
@@ -238,7 +239,6 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
               setLoanCalculatorSelection({ amount, termDays, purpose });
               onNavigate("loan-apply");
             }}
-            maxAmount={loan?.availableCredit ?? 0}
           />
         )}
 
@@ -247,7 +247,7 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
           <>
             <div style={{ background: "white", borderRadius: 20, padding: "24px 20px", boxShadow: "0 4px 16px rgba(0,0,0,0.07)", display: "flex", flexDirection: "column", alignItems: "center" }}>
               <CreditScoreGauge score={credit?.score ?? 0} tier={credit?.tier} size={220} />
-              <p style={{ fontSize: 12, color: "#6B7280", marginTop: 8, textAlign: "center" }}>
+              <p style={{ fontSize: 12, color: "#56616F", marginTop: 8, textAlign: "center" }}>
                 {credit?.tier
                   ? t("dashboard.creditTierMsg", { tier: credit.tier, max: credit?.maxScore ?? 850 })
                   : t("dashboard.creditNotComputed")}
@@ -278,7 +278,7 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <p style={{ fontSize: 16, fontWeight: 700, color: "#1F2937", margin: 0 }}>{t("dashboard.requestMoreTitle")}</p>
-              <button onClick={() => setTopUpOpen(false)} style={{ border: "none", background: "none", cursor: "pointer" }}>
+              <button aria-label={uiText("Close")} onClick={() => setTopUpOpen(false)} style={{ border: "none", background: "none", cursor: "pointer" }}>
                 <X size={20} color="#9CA3AF" />
               </button>
             </div>
@@ -286,12 +286,12 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
             {topUpSuccess ? (
               <div style={{ textAlign: "center", padding: "20px 0" }}>
                 <p style={{ fontSize: 40, margin: "0 0 8px" }}>✅</p>
-                <p style={{ fontSize: 16, fontWeight: 700, color: "#178654", margin: 0 }}>{t("dashboard.fundsOnWay")}</p>
-                <p style={{ fontSize: 13, color: "#6B7280", margin: "4px 0 0" }}>{t("dashboard.fundsWillArrive", { amount: ugx(topUpAmount) })}</p>
+                <p style={{ fontSize: 16, fontWeight: 700, color: "#12703F", margin: 0 }}>{t("dashboard.fundsOnWay")}</p>
+                <p style={{ fontSize: 13, color: "#56616F", margin: "4px 0 0" }}>{t("dashboard.fundsWillArrive", { amount: ugx(topUpAmount) })}</p>
               </div>
             ) : (
               <>
-                <p style={{ fontSize: 12, color: "#6B7280", margin: 0, lineHeight: 1.5 }}>
+                <p style={{ fontSize: 12, color: "#56616F", margin: 0, lineHeight: 1.5 }}>
                   {t("dashboard.requestMoreDesc")}
                 </p>
 
@@ -327,7 +327,7 @@ export function DashboardScreen({ onNavigate, initialTab = "overview" }: Props) 
                   ))}
                 </div>
 
-                {topUpError && <p style={{ fontSize: 12, color: "#EF4444", margin: "0" }}>{topUpError}</p>}
+                {topUpError && <p style={{ fontSize: 12, color: "#B42318", margin: "0" }}>{topUpError}</p>}
 
                 <button
                   onClick={handleTopUp}

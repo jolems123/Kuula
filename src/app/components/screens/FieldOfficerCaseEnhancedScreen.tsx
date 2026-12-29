@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Camera, RefreshCw, Send, Upload } from "lucide-react";
 import { AdminLayout, AdminCard, AdminPageHeader } from "../AdminLayout";
+import { ErrorBox } from "../StaffErrorBox";
+import { PRICING } from "../../lib/pricing";
 import { creditOperationsApi, type OperationsStaff } from "../../api/credit-operations";
 import { useAppContext } from "../../context/AppContext";
 import { getCreditOperationsSelection, setCustomer360Id } from "../../lib/selection";
@@ -17,13 +19,9 @@ const textarea = { width: "100%", minHeight: 92, border: `1px solid ${BORDER}`, 
 const fmt = (value: unknown) => value ? new Date(String(value)).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" }) : "—";
 const ugx = (value: unknown) => `UGX ${Math.round(Number(value || 0)).toLocaleString("en-UG")}`;
 
-function ErrorBox({ value }: { value: string | null }) {
-  return value ? <div style={{ padding: 11, borderRadius: 9, background: "#FEF2F2", color: "#991B1B", marginBottom: 12, fontSize: 12 }}>{value}</div> : null;
-}
-
-export function OfficerPricingForm({token,applicationId}:{token:string|null;applicationId:string}) {
-  const [rate,setRate]=useState("");
-  const [charges,setCharges]=useState<Array<{label:string;amount:string}>>([]);
+export function OfficerPricingForm({token,applicationId,saved,onSaved}:{token:string|null;applicationId:string;saved?:Record<string,any>;onSaved:()=>Promise<void>}) {
+  const [rate,setRate]=useState(saved ? String(Number((Number(saved.apr) * 100).toFixed(2))) : "");
+  const [charges,setCharges]=useState<Array<{label:string;amount:string}>>(() => (Array.isArray(saved?.fee_breakdown) ? saved.fee_breakdown : []).map((item: { label: string; amount: number }) => ({ label: item.label, amount: String(item.amount) })));
   const [saving,setSaving]=useState(false);
   const [message,setMessage]=useState("");
   const propose=async()=>{
@@ -32,17 +30,19 @@ export function OfficerPricingForm({token,applicationId}:{token:string|null;appl
     try {
       const parsed=charges.map(c=>({label:c.label.trim(),amount:Number(c.amount)}));
       if(rate.trim()==="" || parsed.some(c=>!c.label||!Number.isSafeInteger(c.amount)||c.amount<0))throw new Error("Enter a valid interest rate and describe each additional charge.");
+      if(Number(rate)<0||Number(rate)>PRICING.MAX_APR*100)throw new Error(`The annual interest rate must be between 0 and ${Number((PRICING.MAX_APR*100).toFixed(2))}%.`);
       await creditOperationsApi.proposePricing(token,applicationId,Number(rate),parsed);
       setMessage("Pricing proposal saved for independent review.");
+      await onSaved();
     } catch(err){setMessage(err instanceof Error?err.message:"Could not save pricing proposal");}
     finally{setSaving(false);}
   };
-  return <AdminCard><h3>Proposed interest and charges</h3><p style={{fontSize:12,color:"#64748B"}}>Pricing applies to the recommended amount and term saved in the business assessment, so save those first. Enter the annual simple interest rate and each additional fee. If the recommendation changes, price it again. The customer only sees terms after independent approval.</p>
-    <label>Annual interest rate (%)<input type="number" min={0} max={33.6} step="0.01" style={input} value={rate} onChange={e=>setRate(e.target.value)}/></label>
+  return <AdminCard><h3>Proposed interest and charges</h3><p style={{fontSize:12,color:"#56657A"}}>Pricing applies to the recommended amount and term saved in the business assessment, so save those first. Enter the annual simple interest rate and each additional fee. If the recommendation changes, price it again. The customer only sees terms after independent approval.</p>
+    <label>Annual interest rate (%)<input type="number" min={0} max={Number((PRICING.MAX_APR*100).toFixed(2))} step="0.01" style={input} value={rate} onChange={e=>setRate(e.target.value)}/></label>
     {charges.map((charge,index)=><div key={index} style={{display:"flex",gap:8,marginTop:8}}>
       <input aria-label="Charge description" placeholder="Charge description" style={input} value={charge.label} onChange={e=>setCharges(prev=>prev.map((v,i)=>i===index?{...v,label:e.target.value}:v))}/>
       <input aria-label="Charge amount UGX" type="number" min={0} step={1} style={input} value={charge.amount} onChange={e=>setCharges(prev=>prev.map((v,i)=>i===index?{...v,amount:e.target.value}:v))}/>
-      <button type="button" onClick={()=>setCharges(prev=>prev.filter((_,i)=>i!==index))}>Remove</button>
+      <button type="button" style={button} onClick={()=>setCharges(prev=>prev.filter((_,i)=>i!==index))}>Remove</button>
     </div>)}
     <div style={{display:"flex",gap:8,marginTop:12}}><button type="button" style={button} onClick={()=>setCharges(prev=>[...prev,{label:"",amount:""}])} disabled={charges.length>=12}>Add charge</button><button type="button" style={primary} onClick={()=>void propose()} disabled={saving}>{saving?"Saving...":"Save pricing proposal"}</button></div>
     {message&&<p role="status" style={{fontSize:12,marginTop:8}}>{message}</p>}
@@ -66,7 +66,8 @@ export function FieldOfficerCaseEnhancedScreen({ onNavigate }: Props) {
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
 
-  const load = async () => {
+  // Uploading evidence or sending a message refreshes the case; it must not discard unsaved assessment text.
+  const load = async (keepForm = false) => {
     if (!token || !applicationId) return;
     setError(null);
     try {
@@ -77,6 +78,7 @@ export function FieldOfficerCaseEnhancedScreen({ onNavigate }: Props) {
       setDetail(caseData);
       setManagers(staff.staff);
       if (staff.staff.length === 1) setNextAssignee(staff.staff[0].id);
+      if (keepForm) return;
       const ev = caseData.evaluations?.[0] || {};
       setForm({
         businessName: ev.business_name || "",
@@ -106,7 +108,7 @@ export function FieldOfficerCaseEnhancedScreen({ onNavigate }: Props) {
   useEffect(() => { void load(); }, [token, applicationId]);
 
   if (!applicationId) return <AdminLayout activeScreen="admin-approval-history" onNavigate={onNavigate} title="Field Evaluation"><AdminCard>Select an assigned application from your queue.</AdminCard></AdminLayout>;
-  if (!detail) return <AdminLayout activeScreen="admin-approval-history" onNavigate={onNavigate} title="Field Evaluation"><ErrorBox value={error}/><AdminCard>Loading assigned application…</AdminCard></AdminLayout>;
+  if (!detail) return <AdminLayout activeScreen="admin-approval-history" onNavigate={onNavigate} title="Field Evaluation"><ErrorBox value={error}/>{error ? <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button style={primary} onClick={() => onNavigate("admin-officer-dashboard")}>My queue</button><button style={button} onClick={() => void load()}>Try again</button></div> : <AdminCard>Loading assigned application…</AdminCard>}</AdminLayout>;
 
   const application = detail.application || {};
   const evidence = (detail.evidence || []) as Array<Record<string, any>>;
@@ -136,7 +138,7 @@ export function FieldOfficerCaseEnhancedScreen({ onNavigate }: Props) {
     try {
       const dataUrl = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(file); });
       await creditOperationsApi.uploadEvidence(token, applicationId, { evidenceType, dataUrl, gpsLatitude: form.gpsLatitude === "" ? undefined : form.gpsLatitude, gpsLongitude: form.gpsLongitude === "" ? undefined : form.gpsLongitude });
-      await load();
+      await load(true);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not upload evidence."); }
     finally { setBusy(false); }
   };
@@ -161,7 +163,7 @@ export function FieldOfficerCaseEnhancedScreen({ onNavigate }: Props) {
 
   const postMessage = async () => {
     if (!token || !message.trim()) return;
-    try { await creditOperationsApi.postMessage(token, applicationId, message.trim(), undefined, channel); setMessage(""); await load(); }
+    try { await creditOperationsApi.postMessage(token, applicationId, message.trim(), undefined, channel); setMessage(""); await load(true); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not post the message."); }
   };
 
@@ -175,16 +177,16 @@ export function FieldOfficerCaseEnhancedScreen({ onNavigate }: Props) {
     <ErrorBox value={error}/>
     <div className="kx-staff-case-tabs" role="tablist" aria-label="Credit case sections">{tabs.map(item => <button key={item} role="tab" aria-selected={tab === item} className={tab === item ? "is-active" : ""} onClick={() => setTab(item)}>{labels[item]}</button>)}</div>
 
-    {tab === "overview" && <><CreditCaseSummaryPanel detail={detail}/><AdminCard><h3 style={{ marginTop: 0 }}>Customer & application</h3>{[["Phone",application.customer?.phone],["District",application.customer?.district],["Existing occupation",application.customer?.occupation],["KYC",application.customer?.kycVerified?"Verified":"Not verified"],["Purpose",application.purpose],["Term",`${application.termDays} days`],["Status",application.status]].map(([label,value]) => <div key={label} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: `1px solid ${BORDER}`, fontSize: 12 }}><span style={{ color: "#64748B" }}>{label}</span><strong>{value || "—"}</strong></div>)}</AdminCard></>}
+    {tab === "overview" && <><CreditCaseSummaryPanel detail={detail}/><AdminCard><h3 style={{ marginTop: 0 }}>Customer & application</h3>{[["Phone",application.customer?.phone],["District",application.customer?.district],["Existing occupation",application.customer?.occupation],["KYC",application.customer?.kycVerified?"Verified":"Not verified"],["Purpose",application.purpose],["Term",`${application.termDays} days`],["Status",application.status]].map(([label,value]) => <div key={label} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: `1px solid ${BORDER}`, fontSize: 12 }}><span style={{ color: "#56657A" }}>{label}</span><strong>{value || "—"}</strong></div>)}</AdminCard></>}
 
-    {tab === "evaluation" && <AdminCard><h3 style={{ marginTop: 0 }}>Field evaluation</h3><div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 10 }}>{fieldInputs.map(([key,label]) => <label key={key} style={{ fontSize: 12, color: "#475569" }}>{label}<input style={{ ...input, marginTop: 5 }} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)}/></label>)}</div><div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 10, marginTop: 12 }}>{narratives.map(([key,label]) => <label key={key} style={{ fontSize: 12, color: "#475569" }}>{label}<textarea style={{ ...textarea, marginTop: 5 }} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)}/></label>)}</div><div style={{ display: "flex", gap: 8, marginTop: 12 }}><button type="button" style={button} disabled={locating || busy} onClick={() => void captureGps()}>{locating ? "Finding visit location…" : "Capture visit GPS"}</button><button style={primary} disabled={busy} onClick={() => void saveEvaluation()}>{busy ? "Saving…" : "Save evaluation draft"}</button></div>{form.gpsLatitude !== "" && form.gpsLatitude != null && form.gpsLongitude !== "" && form.gpsLongitude != null && <div style={{ marginTop: 6, fontSize: 11, color: "#64748B" }}>GPS: {Number(form.gpsLatitude).toFixed(6)}, {Number(form.gpsLongitude).toFixed(6)}</div>}</AdminCard>}
+    {tab === "evaluation" && <AdminCard><h3 style={{ marginTop: 0 }}>Field evaluation</h3><div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 10 }}>{fieldInputs.map(([key,label]) => <label key={key} style={{ fontSize: 12, color: "#475569" }}>{label}<input style={{ ...input, marginTop: 5 }} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)}/></label>)}</div><div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 10, marginTop: 12 }}>{narratives.map(([key,label]) => <label key={key} style={{ fontSize: 12, color: "#475569" }}>{label}<textarea style={{ ...textarea, marginTop: 5 }} value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)}/></label>)}</div><div style={{ display: "flex", gap: 8, marginTop: 12 }}><button type="button" style={button} disabled={locating || busy} onClick={() => void captureGps()}>{locating ? "Finding visit location…" : "Capture visit GPS"}</button><button style={primary} disabled={busy} onClick={() => void saveEvaluation()}>{busy ? "Saving…" : "Save evaluation draft"}</button></div>{form.gpsLatitude !== "" && form.gpsLatitude != null && form.gpsLongitude !== "" && form.gpsLongitude != null && <div style={{ marginTop: 6, fontSize: 11, color: "#56657A" }}>GPS: {Number(form.gpsLatitude).toFixed(6)}, {Number(form.gpsLongitude).toFixed(6)}</div>}</AdminCard>}
 
-    {tab === "evidence" && <AdminCard><h3 style={{ marginTop: 0 }}>Supporting evidence</h3><p style={{ fontSize: 12, color: "#64748B" }}>Field supporting evidence is optional. Upload relevant items to support your evaluation.</p><div style={{ display: "flex", gap: 8, marginBottom: 12 }}><select style={{ ...input, maxWidth: 250 }} value={evidenceType} onChange={(e) => setEvidenceType(e.target.value)}>{["storefront","business_interior","stock","equipment","licence","supplier_invoice","applicant_at_business","other"].map((item) => <option key={item} value={item}>{item.replace(/_/g, " ")}</option>)}</select><label style={{ ...primary, display: "inline-flex", gap: 7, alignItems: "center" }}><Upload size={14}/>{busy ? "Uploading…" : "Upload evidence"}<input hidden type="file" accept="image/jpeg,image/png,image/webp" capture="environment" disabled={busy} onChange={(e) => { const file=e.target.files?.[0]; if(file) void uploadEvidence(file); e.currentTarget.value=""; }}/></label></div><div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 9 }}>{evidence.map((item) => <button key={item.id} style={{ ...button, textAlign: "left" }} onClick={() => void openEvidence(String(item.id))}><Camera size={16} color={GREEN}/><div style={{ marginTop: 5, fontSize: 12, fontWeight: 700 }}>{String(item.evidence_type).replace(/_/g, " ")}</div><div style={{ fontSize: 10, color: "#64748B", marginTop: 3 }}>{Math.round(Number(item.bytes || 0)/1024)} KB · {fmt(item.created_at)}</div></button>)}</div></AdminCard>}
+    {tab === "evidence" && <AdminCard><h3 style={{ marginTop: 0 }}>Supporting evidence</h3><p style={{ fontSize: 12, color: "#56657A" }}>Field supporting evidence is optional. Upload relevant items to support your evaluation.</p><div style={{ display: "flex", gap: 8, marginBottom: 12 }}><select style={{ ...input, maxWidth: 250 }} value={evidenceType} onChange={(e) => setEvidenceType(e.target.value)}>{["storefront","business_interior","stock","equipment","licence","supplier_invoice","applicant_at_business","other"].map((item) => <option key={item} value={item}>{item.replace(/_/g, " ")}</option>)}</select><label style={{ ...primary, display: "inline-flex", gap: 7, alignItems: "center" }}><Upload size={14}/>{busy ? "Uploading…" : "Upload evidence"}<input hidden type="file" accept="image/jpeg,image/png,image/webp" capture="environment" disabled={busy} onChange={(e) => { const file=e.target.files?.[0]; if(file) void uploadEvidence(file); e.currentTarget.value=""; }}/></label></div><div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 9 }}>{evidence.map((item) => <button key={item.id} style={{ ...button, textAlign: "left" }} onClick={() => void openEvidence(String(item.id))}><Camera size={16} color={GREEN}/><div style={{ marginTop: 5, fontSize: 12, fontWeight: 700 }}>{String(item.evidence_type).replace(/_/g, " ")}</div><div style={{ fontSize: 10, color: "#56657A", marginTop: 3 }}>{Math.round(Number(item.bytes || 0)/1024)} KB · {fmt(item.created_at)}</div></button>)}</div></AdminCard>}
 
-    {tab === "review" && <><OfficerPricingForm token={token} applicationId={applicationId}/><AdminCard><h3 style={{ marginTop: 0 }}>Officer recommendation & escalation</h3><p style={{ fontSize: 12, color: "#64748B" }}>Your narrative becomes part of the permanent credit audit trail. The manager and final approver will see the system underwriting separately from your judgement.</p><textarea style={textarea} value={narrative} onChange={(e) => setNarrative(e.target.value)} placeholder="Explain evidence considered, affordability, risks, mitigants and why you recommend the amount/term…"/><label style={{ display: "block", fontSize: 12, color: "#475569", marginTop: 10 }}>Level 2 reviewer<select style={{ ...input, marginTop: 5 }} value={nextAssignee} onChange={(e) => setNextAssignee(e.target.value)}><option value="">Select Level 2 reviewer…</option>{managers.map((staff) => <option key={staff.id} value={staff.id}>{staff.fullName} · {staff.activeCases} active</option>)}</select></label><button style={{ ...primary, marginTop: 10 }} disabled={busy} onClick={() => void submitToManager()}>{busy ? "Submitting…" : "Submit to Level 2"}</button></AdminCard></>}
+    {tab === "review" && <><OfficerPricingForm token={token} applicationId={applicationId} saved={(detail.pricingProposals || []).find((item: Record<string, any>) => item.status === "proposed")} onSaved={() => load(true)}/><AdminCard><h3 style={{ marginTop: 0 }}>Officer recommendation & escalation</h3><p style={{ fontSize: 12, color: "#56657A" }}>Your narrative becomes part of the permanent credit audit trail. The manager and final approver will see the system underwriting separately from your judgement.</p><textarea style={textarea} value={narrative} onChange={(e) => setNarrative(e.target.value)} placeholder="Explain evidence considered, affordability, risks, mitigants and why you recommend the amount/term…"/><label style={{ display: "block", fontSize: 12, color: "#475569", marginTop: 10 }}>Level 2 reviewer<select style={{ ...input, marginTop: 5 }} value={nextAssignee} onChange={(e) => setNextAssignee(e.target.value)}><option value="">Select Level 2 reviewer…</option>{managers.map((staff) => <option key={staff.id} value={staff.id}>{staff.fullName} · {staff.activeCases} active</option>)}</select></label><button style={{ ...primary, marginTop: 10 }} disabled={busy} onClick={() => void submitToManager()}>{busy ? "Submitting…" : "Submit to Level 2"}</button></AdminCard></>}
 
-    {tab === "thread" && <AdminCard><h3 style={{ marginTop: 0 }}>Application communication</h3><div style={{ display: "flex", gap: 7, marginBottom: 10 }}><button style={channel === "internal" ? primary : button} onClick={() => setChannel("internal")}>Internal reviewers</button><button style={channel === "customer" ? primary : button} onClick={() => setChannel("customer")}>Customer-visible</button><button style={button} onClick={() => void load()}><RefreshCw size={13}/> Refresh</button></div><div style={{ maxHeight: 280, overflowY: "auto" }}>{messages.filter((item) => item.message_type === channel).map((item) => <div key={item.id} style={{ padding: "8px 0", borderBottom: `1px solid ${BORDER}` }}><strong style={{ fontSize: 11 }}>{item.sender_name} · {item.sender_role}</strong><div style={{ fontSize: 12, marginTop: 3 }}>{item.content}</div><div style={{ color: "#94A3B8", fontSize: 10 }}>{fmt(item.created_at)}</div></div>)}</div><textarea style={{ ...textarea, minHeight: 64, marginTop: 10 }} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={channel === "internal" ? "Message another reviewer…" : "Send an update to the customer…"}/><button style={{ ...primary, marginTop: 8 }} onClick={() => void postMessage()}><Send size={14}/> Send</button></AdminCard>}
+    {tab === "thread" && <AdminCard><h3 style={{ marginTop: 0 }}>Application communication</h3><div style={{ display: "flex", gap: 7, marginBottom: 10 }}><button style={channel === "internal" ? primary : button} onClick={() => setChannel("internal")}>Internal reviewers</button><button style={channel === "customer" ? primary : button} onClick={() => setChannel("customer")}>Customer-visible</button><button style={button} onClick={() => void load(true)}><RefreshCw size={13}/> Refresh</button></div><div style={{ maxHeight: 280, overflowY: "auto" }}>{messages.filter((item) => item.message_type === channel).map((item) => <div key={item.id} style={{ padding: "8px 0", borderBottom: `1px solid ${BORDER}` }}><strong style={{ fontSize: 11 }}>{item.sender_name} · {item.sender_role}</strong><div style={{ fontSize: 12, marginTop: 3 }}>{item.content}</div><div style={{ color: "#5B6B80", fontSize: 10 }}>{fmt(item.created_at)}</div></div>)}</div><textarea style={{ ...textarea, minHeight: 64, marginTop: 10 }} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={channel === "internal" ? "Message another reviewer…" : "Send an update to the customer…"}/><button style={{ ...primary, marginTop: 8 }} onClick={() => void postMessage()}><Send size={14}/> Send</button></AdminCard>}
 
-    {tab === "timeline" && <AdminCard><h3 style={{ marginTop: 0 }}>Permanent workflow history</h3>{events.map((item) => <div key={item.id} style={{ display: "grid", gridTemplateColumns: "150px 1fr", gap: 12, padding: "9px 0", borderBottom: `1px solid ${BORDER}` }}><div style={{ fontSize: 11, color: "#64748B" }}>{fmt(item.created_at)}</div><div><strong style={{ fontSize: 12 }}>{item.event_type}</strong><div style={{ fontSize: 11, color: "#64748B" }}>{item.actor_name || "System"}</div></div></div>)}</AdminCard>}
+    {tab === "timeline" && <AdminCard><h3 style={{ marginTop: 0 }}>Permanent workflow history</h3>{events.map((item) => <div key={item.id} style={{ display: "grid", gridTemplateColumns: "150px 1fr", gap: 12, padding: "9px 0", borderBottom: `1px solid ${BORDER}` }}><div style={{ fontSize: 11, color: "#56657A" }}>{fmt(item.created_at)}</div><div><strong style={{ fontSize: 12 }}>{item.event_type}</strong><div style={{ fontSize: 11, color: "#56657A" }}>{item.actor_name || "System"}</div></div></div>)}</AdminCard>}
   </AdminLayout>;
 }

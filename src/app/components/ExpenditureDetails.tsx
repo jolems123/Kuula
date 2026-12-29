@@ -31,6 +31,8 @@ export function ExpenditureSummary({ business, requestedAmount }: { business?: P
   const total = declared.reduce((sum, key) => sum + Number(business.useOfFunds?.[key] ?? 0), 0);
   const hasCompleteBreakdown = declared.length === categories.length;
   const validRequest = Number.isFinite(requestedAmount) && (requestedAmount ?? 0) > 0;
+  // The breakdown is optional on the application form, so leaving it empty is not a discrepancy.
+  if (total === 0 && !business.expenditureItems?.length) return <section className="kuula-expenditure"><h3><UiText text={"Planned expenditure"} /></h3><p><UiText text={"The customer did not provide the optional spending breakdown."} /></p></section>;
   return <section className="kuula-expenditure"><h3><UiText text={"Planned expenditure"} /></h3>
     {Object.entries(spendingCategories).map(([key, label]) => <p key={key}><UiText text={label} /><UiText text={": UGX "} />{Object.prototype.hasOwnProperty.call(business.useOfFunds, key) ? Number(business.useOfFunds?.[key as Item["category"]] ?? 0).toLocaleString("en-UG") : "Not provided"}</p>)}
     <p><strong>Declared allocation total: UGX {total.toLocaleString("en-UG")}</strong>{!hasCompleteBreakdown ? " (incomplete breakdown)" : ""}</p>

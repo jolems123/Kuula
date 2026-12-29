@@ -1,4 +1,4 @@
-import { UiText, uiLocale } from "../../../i18n/ui-text";
+import { UiText, uiText, uiLocale } from "../../../i18n/ui-text";
 import { ArrowLeft, Bell, CheckCircle, AlertTriangle, Info } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,8 +17,8 @@ const TYPE_ICON: Record<string, typeof Bell> = {
 };
 
 const TYPE_COLOR: Record<string, { color: string; bg: string }> = {
-  success: { color: "#178654", bg: "#F0FDF4" },
-  warning: { color: "#F59E0B", bg: "#FFF7ED" },
+  success: { color: "#12703F", bg: "#F0FDF4" },
+  warning: { color: "#B45309", bg: "#FFF7ED" },
   info:    { color: "#1768B5", bg: "#F1F7FC" },
   alert:   { color: "#8B5CF6", bg: "#F5F3FF" },
 };
@@ -74,7 +74,7 @@ export function NotificationsListScreen({ onNavigate }: Props) {
     <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#F9FAFB", paddingTop: 0 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 16px 14px", background: "linear-gradient(135deg, #1768B5, #103B70)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button onClick={() => onNavigate("home")} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+          <button type="button" aria-label={uiText("Back home")} onClick={() => onNavigate("home")} style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,255,255,0.2)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
             <ArrowLeft size={18} color="white" />
           </button>
           <div>
@@ -91,7 +91,7 @@ export function NotificationsListScreen({ onNavigate }: Props) {
 
       <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px 90px", display: "flex", flexDirection: "column", gap: 10 }}>
         {loading && (
-          <div style={{ textAlign: "center", padding: "40px 0", color: "#9CA3AF" }}>
+          <div style={{ textAlign: "center", padding: "40px 0", color: "#5B6B80" }}>
             <p style={{ fontSize: 14 }}><UiText text={"Loading notifications…"} /></p>
           </div>
         )}
@@ -109,17 +109,17 @@ export function NotificationsListScreen({ onNavigate }: Props) {
                 <Icon size={22} color={style.color} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 13, fontWeight: !n.isRead ? 700 : 600, color: "#1F2937", margin: "0 0 3px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.title}</p>
-                <p style={{ fontSize: 12, color: "#6B7280", margin: "0 0 5px", lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{n.body}</p>
-                <span style={{ fontSize: 10, color: "#9CA3AF" }}>{timeAgo(n.createdAt)}</span>
+                <p style={{ fontSize: 13, fontWeight: !n.isRead ? 700 : 600, color: "#1F2937", margin: "0 12px 3px 0", overflowWrap: "anywhere" }}>{n.title}</p>
+                <p style={{ fontSize: 12, color: "#56616F", margin: "0 0 5px", lineHeight: 1.4, overflowWrap: "anywhere" }}>{n.body}</p>
+                <span style={{ fontSize: 10, color: "#5B6B80" }}>{timeAgo(n.createdAt)}</span>
               </div>
             </button>
           );
         })}
         {!loading && notifications.length === 0 && (
-          <div style={{ textAlign: "center", padding: "60px 16px", color: "#9CA3AF" }}>
+          <div style={{ textAlign: "center", padding: "60px 16px", color: "#5B6B80" }}>
             <Bell size={40} color="#D1D5DB" style={{ margin: "0 auto 12px" }} />
-            <p style={{ fontSize: 16, fontWeight: 600, color: "#6B7280" }}><UiText text={"No notifications yet"} /></p>
+            <p style={{ fontSize: 16, fontWeight: 600, color: "#56616F" }}><UiText text={"No notifications yet"} /></p>
             <p style={{ fontSize: 13 }}><UiText text={"Loan updates and account alerts will appear here."} /></p>
           </div>
         )}

@@ -14,7 +14,8 @@ import { REGISTERED_SCREENS, type ScreenAccess } from "./screens/registry";
 import { PhotoBackdrop } from "./components/auth/PhotoBackdrop";
 import { AdminPartnerFinancingScreen } from "./components/screens/AdminPartnerFinancingScreen";
 import { PartnerFinancingScreen } from "./components/screens/PartnerFinancingScreen";
-import { api } from "./api/client";
+import { api, ApiError } from "./api/client";
+import { leaveSignedOutNotice, onSessionRejected, signedOutNoticePath } from "./lib/session-end";
 import { useNativeChrome } from "../lib/native-chrome";
 import { useRealtimeSubscriptions } from "./lib/useRealtimeSubscriptions";
 import { clearSessionTokens, readSessionTokens, storeSessionTokens } from "./lib/session-vault";
@@ -87,7 +88,8 @@ function CustomerWorkspace({ screenId, children }: { screenId: string; children:
     "borrow";
   // Full-screen signing, payment and application forms keep their own guarded
   // actions; a fixed tab bar must never cover an Accept/Submit control.
-  const showMobileTabs = !["loan-apply", "loan-review", "loan-agreement",
+  const showMobileTabs = !["quick-actions", "loan-apply", "loan-review", "loan-approval", "loan-detail", "loan-agreement",
+    "personal-info", "user-support-chat",
     "make-payment", "payment-confirm", "partner-financing", "delete-account"].includes(screenId);
   const initials = (state.user?.fullName ?? "Kuula Customer")
     .trim()
@@ -255,6 +257,42 @@ function useSessionRefresh(): void {
   }, [isAuthenticated, expiresAt, updateToken]);
 }
 
+/** Leaves a page whose session the server has ended, instead of showing its error with nothing to do. */
+function useSessionEnd(): void {
+  const { state, updateToken, logout } = useAppContext();
+  const navigate = useNavigate();
+  const { isAuthenticated } = state.session;
+  const isStaff = isStaffRole(state.role);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let active = true;
+    let checking = false;
+    const stop = onSessionRejected(async () => {
+      if (checking) return;
+      checking = true;
+      const stored = readSessionTokens();
+      try {
+        if (!stored?.refreshToken) throw new ApiError("No refresh session", 401);
+        // An access token that only expired (a phone asleep in a pocket) is renewed quietly.
+        const refreshed = await api.refresh(stored.refreshToken);
+        const nextExpiresAt = Date.now() + refreshed.accessExpiresInSeconds * 1000;
+        storeSessionTokens({ accessToken: refreshed.token, refreshToken: refreshed.refreshToken, accessExpiresAt: nextExpiresAt });
+        if (active) updateToken(refreshed.token, nextExpiresAt);
+      } catch (error) {
+        // Offline is not signed out: only the server's own refusal ends the session here.
+        if (active && error instanceof ApiError && error.status === 401) {
+          const signInPath = isStaff ? "/admin-login" : "/login";
+          leaveSignedOutNotice(signInPath);
+          logout();
+          navigate(signInPath, { replace: true });
+        }
+      } finally { checking = false; }
+    });
+    return () => { active = false; stop(); };
+  }, [isAuthenticated, isStaff, updateToken, logout, navigate]);
+}
+
 /** Shown while a lazily-loaded screen downloads: a thin bar, not a full-screen splash. */
 function PageLoader() {
   return <div className="kx-page-loader" role="progressbar" aria-label={uiText("Loading")} />;
@@ -271,7 +309,7 @@ function Guard({ access, screenId, children }: { access: ScreenAccess; screenId:
     // KYC, so allowlisted destinations (e.g. a Tendlo loan link) are also kept
     // in sessionStorage. Writing the same value again is harmless.
     rememberReturnPath(location.pathname + location.search);
-    return <Navigate to="/welcome" replace state={{ from: location }} />;
+    return <Navigate to={signedOutNoticePath() ?? "/welcome"} replace state={{ from: location }} />;
   }
   if (access === "admin") {
     if (!isStaff) return <Navigate to="/home" replace />;
@@ -307,6 +345,7 @@ function Shell() {
   const location = useLocation();
   const restoringSession = useSessionBootstrap();
   useSessionRefresh();
+  useSessionEnd();
   useNativeChrome();
   useRealtimeSubscriptions();
   // Keep partner attribution (only allowlisted codes such as "tendlo") from any deep link.

@@ -69,7 +69,7 @@ export function DeleteAccountScreen({ onNavigate }: Props) {
           ].map((t, i) => (
             <div key={i} style={{ display: "flex", gap: 8, padding: "6px 0" }}>
               <ShieldCheck size={15} color="#6B7280" style={{ flexShrink: 0, marginTop: 2 }} />
-              <span style={{ fontSize: 12.5, color: "#4B5563", lineHeight: 1.55 }}>{t}</span>
+              <span style={{ fontSize: 12.5, color: "#4B5563", lineHeight: 1.55 }}><UiText text={t} /></span>
             </div>
           ))}
         </div>
@@ -88,7 +88,7 @@ export function DeleteAccountScreen({ onNavigate }: Props) {
             autoCapitalize="characters"
             style={{ width: "100%", height: 46, borderRadius: 12, border: "1.5px solid #E5E7EB", padding: "0 14px", fontSize: 15, letterSpacing: 2, fontWeight: 700, color: "#1F2937", outline: "none", boxSizing: "border-box" }}
           />
-        {error && <p style={{ fontSize: 12, color: "#EF4444", margin: "4px 0 0" }}><UiText text={error} /></p>}
+        {error && <p style={{ fontSize: 12, color: "#B42318", margin: "4px 0 0" }}><UiText text={error} /></p>}
         </div>
 
         <button
@@ -98,7 +98,7 @@ export function DeleteAccountScreen({ onNavigate }: Props) {
             width: "100%", height: 50, borderRadius: 14, border: "none",
             display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
             background: canDelete ? "linear-gradient(135deg, #DC2626, #B91C1C)" : "#E5E7EB",
-            color: canDelete ? "white" : "#9CA3AF",
+            color: canDelete ? "white" : "#5B6B80",
             fontSize: 15, fontWeight: 700, cursor: canDelete ? "pointer" : "not-allowed",
           }}
         >

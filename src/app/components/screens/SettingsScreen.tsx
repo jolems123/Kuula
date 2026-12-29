@@ -15,10 +15,10 @@ interface Props {
 
 const menuItems = [
   { icon: User, label: "Personal Information", subtitle: "Name, ID, date of birth", color: "#1768B5", screen: "personal-info" },
-  { icon: Bell, label: "Notification Settings", subtitle: "SMS and push alerts", color: "#F59E0B", screen: "notification-settings" },
-  { icon: Shield, label: "Privacy & Security", subtitle: "PIN, biometric, 2FA", color: "#8B5CF6", screen: "privacy-security" },
-  { icon: LifeBuoy, label: "Help & Support", subtitle: "Chat, call, FAQ", color: "#06B6D4", screen: "help-support" },
-  { icon: Info, label: "About App", subtitle: "Version 2.4.1", color: "#6B7280", screen: "about-app" },
+  { icon: Bell, label: "Notification Settings", subtitle: "SMS and push alerts", color: "#B45309", screen: "notification-settings" },
+  { icon: Shield, label: "Privacy & Security", subtitle: "PIN, sign-out, data privacy", color: "#8B5CF6", screen: "privacy-security" },
+  { icon: LifeBuoy, label: "Help & Support", subtitle: "Chat, email, FAQ", color: "#06B6D4", screen: "help-support" },
+  { icon: Info, label: "About App", subtitle: "Version 2.4.1", color: "#56616F", screen: "about-app" },
 ];
 
 export function SettingsScreen({ onNavigate }: Props) {
@@ -32,7 +32,7 @@ export function SettingsScreen({ onNavigate }: Props) {
     "notification-settings": { label: t("settings.notifSettings"), subtitle: t("settings.notifSettingsSub") },
     "privacy-security": { label: t("settings.privacySecurity"), subtitle: t("settings.privacySecuritySub") },
     "help-support": { label: t("settings.helpSupport"), subtitle: t("settings.helpSupportSub") },
-    "about-app": { label: t("settings.aboutApp"), subtitle: "Version 2.4.1 · UMRA licensed" },
+    "about-app": { label: t("settings.aboutApp"), subtitle: t("settings.aboutAppSub") },
   };
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
@@ -45,6 +45,8 @@ export function SettingsScreen({ onNavigate }: Props) {
         style={{ background: "linear-gradient(135deg, #1768B5, #103B70)" }}
       >
         <button
+          type="button"
+          aria-label={uiText("Back")}
           onClick={goBack}
           style={{
             width: 36,
@@ -72,10 +74,10 @@ export function SettingsScreen({ onNavigate }: Props) {
         <CustomerProfilePhoto token={state.session.token} initials={user?.initials ?? "?"} />
         <div className="flex-1">
           <p style={{ fontSize: 17, fontWeight: 700, color: "#1F2937" }}>{user?.fullName ?? "—"}</p>
-          <p style={{ fontSize: 13, color: "#6B7280" }}>{user?.phone ?? "—"}</p>
+          <p style={{ fontSize: 13, color: "#56616F" }}>{user?.phone ?? "—"}</p>
           <div className="flex items-center gap-1 mt-0.5">
-            <div style={{ width: 6, height: 6, borderRadius: 3, background: user?.verified ? "#178654" : "#9B6F15" }} />
-            <span style={{ fontSize: 11, color: user?.verified ? "#178654" : "#9B6F15", fontWeight: 500 }}><UiText text={user?.verified ? t("settings.verifiedAccount") : "Verification pending"} /></span>
+            <div style={{ width: 6, height: 6, borderRadius: 3, background: user?.verified ? "#178654" : "#7A5410" }} />
+            <span style={{ fontSize: 11, color: user?.verified ? "#12703F" : "#7A5410", fontWeight: 500 }}><UiText text={user?.verified ? t("settings.verifiedAccount") : "Verification pending"} /></span>
           </div>
         </div>
         <button
@@ -99,7 +101,7 @@ export function SettingsScreen({ onNavigate }: Props) {
       <div className="mx-4 mt-3 p-3 rounded-2xl" style={{ background: "white", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
         <button
           onClick={() => onNavigate("language")}
-          style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0 }}
+          style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0, textAlign: "left" }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 34, height: 34, borderRadius: 10, background: "#F1F7FC", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -107,7 +109,7 @@ export function SettingsScreen({ onNavigate }: Props) {
             </div>
             <div>
               <p style={{ fontSize: 13, fontWeight: 600, color: "#1F2937", margin: 0 }}><UiText text={"App Language"} /></p>
-              <p style={{ fontSize: 11, color: "#9CA3AF", margin: "1px 0 0" }}>
+              <p style={{ fontSize: 11, color: "#5B6B80", margin: "1px 0 0" }}>
                 <UiText text={i18n.resolvedLanguage === "en" ? "English" : i18n.resolvedLanguage === "lg" ? "Oluganda" : i18n.resolvedLanguage === "sw" ? "Kiswahili" : i18n.resolvedLanguage} />
               </p>
             </div>
@@ -115,15 +117,6 @@ export function SettingsScreen({ onNavigate }: Props) {
           <ChevronRight size={16} color="#D1D5DB" />
         </button>
       </div>
-
-      {/* Notification preferences are managed in one persisted settings screen.
-          Do not show non-persistent local toggles that could mislead customers. */}
-      <button type="button" onClick={() => onNavigate("notification-settings")} className="mx-4 mt-3 p-4 rounded-2xl"
-        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "white", border: 0, textAlign: "left", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
-        <span><strong style={{ display: "block", color: "#1F2937", fontSize: 13 }}><UiText text={"Notification preferences"} /></strong>
-          <span style={{ fontSize: 11, color: "#6B7280" }}><UiText text={"Manage SMS and push notifications"} /></span></span>
-        <ChevronRight size={16} color="#6B7280" />
-      </button>
 
       {/* Menu items */}
       <div
@@ -162,7 +155,7 @@ export function SettingsScreen({ onNavigate }: Props) {
               </div>
               <div className="flex-1">
                 <p style={{ fontSize: 14, fontWeight: 600, color: "#1F2937" }}><UiText text={menuItemI18n[item.screen]?.label ?? item.label} /></p>
-                <p style={{ fontSize: 11, color: "#9CA3AF" }}><UiText text={menuItemI18n[item.screen]?.subtitle ?? item.subtitle} /></p>
+                <p style={{ fontSize: 11, color: "#5B6B80" }}><UiText text={menuItemI18n[item.screen]?.subtitle ?? item.subtitle} /></p>
               </div>
               <ChevronRight size={16} color={isHovered ? "#1768B5" : "#D1D5DB"} style={{ transition: "color 0.15s", transform: isHovered ? "translateX(2px)" : "none" }} />
             </button>

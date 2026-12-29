@@ -20,7 +20,7 @@ import { setCreditOperationsSelection } from "../../lib/selection";
 import { useTranslation } from "react-i18next";
 
 interface Props { onNavigate: (s: string) => void; }
-function ugx(n: number) { return "UGX " + n.toLocaleString(); }
+function ugx(n: number) { return "UGX " + n.toLocaleString("en-UG"); }
 /** Partner that referred the application, e.g. "tendlo" → "Tendlo". */
 function referralLabel(source: string) { return source === "tendlo" ? "Tendlo" : source.charAt(0).toUpperCase() + source.slice(1); }
 function fmtDate(iso: string) {
@@ -52,7 +52,7 @@ function BusinessPhotoReview({ token, applicationId }: { token: string; applicat
   const missing = recommendedTypes.filter(kind => !photos.some(photo => photo.type === kind));
   return <div style={{ border: "1px solid #D6E2EF", borderRadius: 12, padding: 14, marginTop: 14 }}>
     <strong style={{ fontSize: 14 }}>Applicant business photographs</strong>
-    <p style={{ color: "#64748B", fontSize: 12 }}>Compare premises, applicant identity and other evidence. Images alone do not establish authenticity.</p>
+    <p style={{ color: "#56657A", fontSize: 12 }}>Compare premises, applicant identity and other evidence. Images alone do not establish authenticity.</p>
     {loading ? <p style={{ fontSize: 12 }}>Loading private evidence...</p> : <>
       <p style={{ color: missing.length ? "#B45309" : "#1768B5", fontSize: 12 }}>
         {!photos.length ? "No optional business photos provided" : missing.length ? "Optional photos not provided: " + missing.join(", ") : "Photos received — authenticity still requires review"}
@@ -206,12 +206,12 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
         subtitle={`${apps.length} total · ${pendingCount} awaiting review · ${disbursingCount} in disbursement`}
         action={
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            {pendingCount > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: "#F59E0B", background: "#FEF3C7", padding: "6px 14px", borderRadius: 8 }}>{pendingCount} Pending</span>}
+            {pendingCount > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: "#B45309", background: "#FEF3C7", padding: "6px 14px", borderRadius: 8 }}>{pendingCount} Pending</span>}
             {canAssignOfficer && <button type="button" onClick={() => onNavigate("admin-officer-assignment")} style={{ padding: "8px 12px", borderRadius: 8, border: "none", background: "#1768B5", color: "white", fontWeight: 700, cursor: "pointer" }}>Assign field officers</button>}
           </div>
         }
       />
-      <p style={{ margin: "-8px 0 14px", color: "#64748B", fontSize: 12 }}>
+      <p style={{ margin: "-8px 0 14px", color: "#56657A", fontSize: 12 }}>
         Track applications through review, approval, Mobile Money disbursement and repayment. Approval is not confirmation that funds were received.
       </p>
 
@@ -230,7 +230,7 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
         {loadError} <button type="button" onClick={() => void refresh()}>Retry</button>
       </div>}
       {loading ? (
-        <div style={{ textAlign: "center", padding: "32px 0", color: "#9CA3AF", fontSize: 13 }}>Loading applications…</div>
+        <div style={{ textAlign: "center", padding: "32px 0", color: "#5B6B80", fontSize: 13 }}>Loading applications…</div>
       ) : filtered.length === 0 ? (
         <section className="kuula-loan-empty-state" aria-live="polite">
           <strong>{loadError ? "Applications are unavailable" : applicationSearch.trim() ? "No matching applications" : filter === "All" ? "No loan applications yet" : `No ${filter.toLowerCase()} applications`}</strong>
@@ -245,7 +245,7 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
         <AdminTable
           columns={["Applicant / business", "Amount", "Loan purpose", "Applied", "Decision", "Status", "Action"]}
           rows={filtered.map((a) => [
-            <div key={a.id + "-name"}><strong>{a.applicantName || "—"}</strong>{a.businessProfile && <div style={{ fontSize: 11, color: "#64748B" }}>{a.businessProfile.businessName} · {a.businessProfile.sector}</div>}{a.referralSource && <div style={{ fontSize: 11, color: "#1768B5", fontWeight: 700 }}>Referred by {referralLabel(a.referralSource)}</div>}</div>,
+            <div key={a.id + "-name"}><strong>{a.applicantName || "—"}</strong>{a.businessProfile && <div style={{ fontSize: 11, color: "#56657A" }}>{a.businessProfile.businessName} · {a.businessProfile.sector}</div>}{a.referralSource && <div style={{ fontSize: 11, color: "#1768B5", fontWeight: 700 }}>Referred by {referralLabel(a.referralSource)}</div>}</div>,
             <strong key={a.id + "-amount"} style={{ whiteSpace: "nowrap", fontSize: 15, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{ugx(a.amount)}</strong>,
             <span key={a.id + "-purpose"} style={{ fontSize: 14, lineHeight: 1.5 }}>{a.purpose}</span>,
             <span key={a.id + "-applied"} style={{ whiteSpace: "nowrap", fontSize: 14 }}>{fmtDate(a.createdAt)}</span>,
@@ -268,7 +268,7 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
                   {busyId === a.id ? "…" : "Approve"}
                 </button>
                 <button disabled={busyId === a.id} onClick={(e) => { e.stopPropagation(); decide(a.id, "rejected"); }}
-                  style={{ padding: "4px 10px", borderRadius: 6, background: "#EF4444", color: "white", border: "none", fontSize: 11, fontWeight: 600, cursor: busyId === a.id ? "not-allowed" : "pointer" }}>
+                  style={{ padding: "4px 10px", borderRadius: 6, background: "#B42318", color: "white", border: "none", fontSize: 11, fontWeight: 600, cursor: busyId === a.id ? "not-allowed" : "pointer" }}>
                   Reject
                 </button>
               </div>
@@ -296,10 +296,10 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
           <section aria-label="Payment and settlement status" style={{ marginTop: 18, padding: 18, background: "#F4F8F5", borderRadius: 12, border: "1px solid #DBE7DE" }}>
             <h3 style={{ fontSize: 17, fontWeight: 800, color: "#153C28", margin: "0 0 12px" }}>Payment and settlement</h3>
             <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14, margin: 0 }}>
-              <div><dt style={{ fontSize: 13, color: "#64748B" }}>Mobile Money network</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentNetwork}</dd></div>
-              <div><dt style={{ fontSize: 13, color: "#64748B" }}>Payment batch</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus?.status?.replaceAll("_", " ") || "Not confirmed"}</dd></div>
-              <div><dt style={{ fontSize: 13, color: "#64748B" }}>Settled amount</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus ? ugx(paymentStatus.totalSettled) : "Not confirmed"}</dd></div>
-              <div><dt style={{ fontSize: 13, color: "#64748B" }}>Outstanding payout</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus ? ugx(paymentStatus.remainingAmount) : "Not confirmed"}</dd></div>
+              <div><dt style={{ fontSize: 13, color: "#56657A" }}>Mobile Money network</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentNetwork}</dd></div>
+              <div><dt style={{ fontSize: 13, color: "#56657A" }}>Payment batch</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus?.status?.replaceAll("_", " ") || "Not confirmed"}</dd></div>
+              <div><dt style={{ fontSize: 13, color: "#56657A" }}>Settled amount</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus ? ugx(paymentStatus.totalSettled) : "Not confirmed"}</dd></div>
+              <div><dt style={{ fontSize: 13, color: "#56657A" }}>Outstanding payout</dt><dd style={{ margin: "5px 0 0", fontSize: 16, fontWeight: 750 }}>{paymentStatus ? ugx(paymentStatus.remainingAmount) : "Not confirmed"}</dd></div>
             </dl>
             <p role="status" style={{ fontSize: 14, lineHeight: 1.55, margin: "14px 0 0", color: "#355444" }}>{paymentMessage}</p>
             <p style={{ fontSize: 12, color: "#697E70", marginBottom: 0 }}>Read-only payment evidence. Only authorized Finance staff may release or reconcile funds.</p>
@@ -321,10 +321,10 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
                   ["Existing debt payments (declared)", ugx(selected.businessProfile.monthlyExistingDebt)],
                   ["Guarantor contacts", selected.businessProfile.guarantors?.map(guarantor => `${guarantor.name} (${guarantor.phone})`).join(" · ") || "Not supplied on this application"],
                   ["Business verification", selected.businessReviewStatus ?? "Pending"],
-                ] as [string, string][]).map(([label, value]) => <div key={label}><dt style={{ color: "#66788C", marginBottom: 4 }}>{label}</dt><dd style={{ fontWeight: 700, margin: 0, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{value}</dd></div>)}
+                ] as [string, string][]).map(([label, value]) => <div key={label}><dt style={{ color: "#526579", marginBottom: 4 }}>{label}</dt><dd style={{ fontWeight: 700, margin: 0, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{value}</dd></div>)}
               </dl>
               {token && <BusinessPhotoReview token={token} applicationId={selected.id} />}
-              <p style={{ fontSize: 12, color: "#66788C", marginTop: 12 }}>Declarations require independent document / field evidence. Do not mark verified based only on what the borrower entered.</p>
+              <p style={{ fontSize: 12, color: "#526579", marginTop: 12 }}>Declarations require independent document / field evidence. Do not mark verified based only on what the borrower entered.</p>
               {["pending", "resubmitted"].includes(selected.status) && (
                 <div style={{ marginTop: 16 }}>
                   <label htmlFor="business-review-notes" style={{ display: "block", fontSize: 13, fontWeight: 700 }}>Verification findings and supporting evidence reference</label>
@@ -337,7 +337,7 @@ export function AdminLoanAppsListScreen({ onNavigate }: Props) {
               )}
               {selected.businessReviewNotes && <p style={{ fontSize: 12, color: "#475569", whiteSpace: "pre-wrap" }}>Latest review: {selected.businessReviewNotes}</p>}
             </>
-          ) : <p style={{ fontSize: 13, color: "#64748B" }}>Historical loan: no business profile collected. Existing loan records remain accessible.</p>}
+          ) : <p style={{ fontSize: 13, color: "#56657A" }}>Historical loan: no business profile collected. Existing loan records remain accessible.</p>}
         </section>
       )}
     </AdminLayout>
@@ -351,31 +351,32 @@ export function AdminActiveLoansListScreen({ onNavigate }: Props) {
   const [apps, setApps] = useState<LoanApplication[]>([]);
   const [recordSearch,setRecordSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     if (!token) { setLoading(false); return; }
     api.getApplications(token)
-      .then(({ applications }) => setApps(applications.filter((a) => ["approved", "active"].includes(a.status))))
-      .catch(() => {})
+      .then(({ applications }) => { setApps(applications.filter((a) => ["approved", "active"].includes(a.status))); setLoadError(""); })
+      .catch((cause) => setLoadError(cause instanceof Error ? cause.message : "Active loans could not be loaded."))
       .finally(() => setLoading(false));
   }, [token]);
 
   return (
     <AdminLayout activeScreen="admin-active-loans" onNavigate={onNavigate} title="Active Loans">
-      <AdminPageHeader title="Active Loans" subtitle={loading ? "Loading…" : `${apps.length} loans currently active`}
-        action={<button disabled={loading || apps.length === 0} onClick={() => downloadCsv("kuula-active-loans", ["Customer", "Loan ID", "Amount (UGX)", "Applied", "Status"], apps.map((a) => [a.applicantName || "—", a.id, a.amount, fmtDate(a.createdAt), a.status]))} style={{ padding:"8px 14px",borderRadius:8,background:"white",border:"1px solid #E2E8F0",color:"#374151",fontSize:12,fontWeight:600,cursor: loading || apps.length === 0 ? "default" : "pointer",opacity: loading || apps.length === 0 ? 0.6 : 1,display:"flex",alignItems:"center",gap:6 }}><Download size={14}/>Export CSV</button>}
-      />
+      <AdminPageHeader title="Active Loans" subtitle={loading ? "Loading…" : loadError ? "Unavailable" : `${apps.length} ${apps.length === 1 ? "loan" : "loans"} approved or active`} />
       <ExportToolbar title="Authorized active facilities" filename="kuula-active-facilities" columns={["Customer","Application ID","Amount (UGX)","Applied","Status"]} rows={apps.map(a=>[a.applicantName||"—",a.id,a.amount,fmtDate(a.createdAt),a.status])} disabled={loading}/>
       <ListSearch value={recordSearch} onChange={setRecordSearch} placeholder="Search active customer or loan ID" />
       <div style={{ display:"flex",gap:14,marginBottom:20 }}>
-        <StatCard label="Active Loans" value={loading ? "…" : String(apps.length)} color="#1768B5" icon={<></>} />
-        <StatCard label="Total Amount" value={loading ? "…" : `UGX ${(apps.reduce((s, a) => s + a.amount, 0) / 1000000).toFixed(1)}M`} color="#178654" icon={<></>} />
-        <StatCard label="Pending Decisions" value={loading ? "…" : String(apps.filter(a => a.status === "pending").length)} color="#F59E0B" icon={<></>} />
+        <StatCard label="Active Loans" value={loading ? "…" : loadError ? "—" : String(apps.filter(a => a.status === "active").length)} color="#1768B5" icon={<></>} />
+        <StatCard label="Total Amount" value={loading ? "…" : loadError ? "—" : `UGX ${(apps.reduce((s, a) => s + a.amount, 0) / 1000000).toFixed(1)}M`} color="#178654" icon={<></>} />
+        <StatCard label="Approved, not yet disbursed" value={loading ? "…" : loadError ? "—" : String(apps.filter(a => a.status === "approved").length)} color="#F59E0B" icon={<></>} />
       </div>
       {loading ? (
-        <div style={{ textAlign: "center", padding: "32px 0", color: "#9CA3AF", fontSize: 13 }}>Loading active loans…</div>
+        <div style={{ textAlign: "center", padding: "32px 0", color: "#5B6B80", fontSize: 13 }}>Loading active loans…</div>
+      ) : loadError ? (
+        <p role="alert" style={{ color: "#991B1B" }}>{loadError}</p>
       ) : apps.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "32px 0", color: "#9CA3AF", fontSize: 13 }}>No active loans</div>
+        <div style={{ textAlign: "center", padding: "32px 0", color: "#5B6B80", fontSize: 13 }}>No active loans</div>
       ) : (
         <AdminTable
           columns={["Customer", "Loan ID", "Amount", "Applied", "Status"]}
@@ -429,26 +430,26 @@ export function AdminOverdueLoansListScreen({ onNavigate }: Props) {
 
   return (
     <AdminLayout activeScreen="admin-overdue-loans" onNavigate={onNavigate} title="Overdue Loans">
-      <AdminPageHeader title="Overdue Loans" subtitle={loading ? "Loading…" : `${accounts.length} loans past due date`} />
+      <AdminPageHeader title="Overdue Loans" subtitle={loading ? "Loading…" : error && !accounts.length ? "Unavailable" : `${accounts.length} ${accounts.length === 1 ? "loan" : "loans"} past the due date`} />
       {error&&<p role="alert" style={{color:"#991B1B"}}>{error}</p>}
       {accounts.length > 0 && (
         <div style={{ padding:"10px 14px",borderRadius:10,background:"#FEF2F2",border:"1px solid #FECACA",marginBottom:16 }}>
-          <p style={{ fontSize:12,color:"#991B1B",margin:0 }}>⚠ {accounts.length} loan{accounts.length !== 1 ? "s are" : " is"} overdue. Contact customers immediately.</p>
+          <p style={{ fontSize:12,color:"#991B1B",margin:0 }}>{accounts.length} loan{accounts.length !== 1 ? "s are" : " is"} overdue. Contact {accounts.length !== 1 ? "these customers" : "this customer"} as soon as possible.</p>
         </div>
       )}
       <ListSearch value={overdueSearch} onChange={setOverdueSearch} placeholder="Search overdue customer or repayment reference" />
       {loading ? (
-        <div style={{ textAlign: "center", padding: "32px 0", color: "#9CA3AF", fontSize: 13 }}>Loading…</div>
-      ) : accounts.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "32px 0", color: "#9CA3AF", fontSize: 13 }}>No overdue loans 🎉</div>
+        <div style={{ textAlign: "center", padding: "32px 0", color: "#5B6B80", fontSize: 13 }}>Loading…</div>
+      ) : error && accounts.length === 0 ? null : accounts.length === 0 ? (
+        <div style={{ textAlign: "center", padding: "32px 0", color: "#5B6B80", fontSize: 13 }}>No overdue loans</div>
       ) : (
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16}}><AdminTable
           columns={["Customer", "Amount due", "Days past due", "Status"]}
           rows={accounts.filter(a=>[a.full_name,a.repayment_id].some(v=>String(v||"").toLowerCase().includes(overdueSearch.trim().toLowerCase()))).map((a) => [
-            <button key={String(a.repayment_id)} onClick={()=>setSelected(String(a.repayment_id))}>{String(a.full_name||"—")}</button>,
+            <button type="button" className="kx-link" key={String(a.repayment_id)} aria-pressed={selected === String(a.repayment_id)} onClick={()=>setSelected(String(a.repayment_id))}>{String(a.full_name||"—")}</button>,
             ugx(Number(a.total||0)-Number(a.amount_paid||0)),
             String(a.days_past_due||0), <StatusBadge key={String(a.repayment_id)} status="overdue" />,
-          ])}/><AdminCard>{!selected?<p>Select an account to record recovery work.</p>:<><h3>Collection activity</h3><select value={activityType} onChange={e=>setActivityType(e.target.value)}><option value="contact">Contact</option><option value="note">Note</option><option value="assignment">Assign to me</option><option value="promise_to_pay">Promise to pay</option><option value="promise_update">Update promise status</option></select>{activityType==="promise_to_pay"&&<div><input aria-label="Promise amount" type="number" min="1" value={promiseAmount} onChange={e=>setPromiseAmount(e.target.value)}/><input aria-label="Promise date" type="date" value={promiseDate} onChange={e=>setPromiseDate(e.target.value)}/></div>}{activityType==="promise_update"&&<select aria-label="Promise status" value={promiseStatus} onChange={e=>setPromiseStatus(e.target.value)}><option value="kept">Kept</option><option value="broken">Broken</option><option value="cancelled">Cancelled</option></select>}<textarea aria-label="Collection note" maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/><button onClick={()=>void addActivity()}>Save activity</button><h4>History</h4>{activities.filter(a=>a.repayment_id===selected).map(a=><div key={String(a.id)}><strong>{String(a.activity_type).replaceAll("_"," ")}</strong>{a.promise_status?` (${String(a.promise_status)})`:""} — {String(a.note)}<small> {new Date(String(a.created_at)).toLocaleString()}</small></div>)}</>}</AdminCard></div>
+          ])}/><AdminCard>{!selected?<p>Select an account to record recovery work.</p>:<><h3>Collection activity</h3><select aria-label="Activity type" value={activityType} onChange={e=>setActivityType(e.target.value)}><option value="contact">Contact</option><option value="note">Note</option><option value="assignment">Assign to me</option><option value="promise_to_pay">Promise to pay</option><option value="promise_update">Update promise status</option></select>{activityType==="promise_to_pay"&&<div><input aria-label="Promise amount" type="number" min="1" value={promiseAmount} onChange={e=>setPromiseAmount(e.target.value)}/><input aria-label="Promise date" type="date" value={promiseDate} onChange={e=>setPromiseDate(e.target.value)}/></div>}{activityType==="promise_update"&&<select aria-label="Promise status" value={promiseStatus} onChange={e=>setPromiseStatus(e.target.value)}><option value="kept">Kept</option><option value="broken">Broken</option><option value="cancelled">Cancelled</option></select>}<textarea aria-label="Collection note" maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/><button type="button" className="kx-btn kx-btn--primary" disabled={!note.trim() || (activityType === "promise_to_pay" && (!(Number(promiseAmount) > 0) || !promiseDate))} onClick={()=>void addActivity()}>Save activity</button><h4>History</h4>{activities.filter(a=>a.repayment_id===selected).map(a=><div key={String(a.id)}><strong>{String(a.activity_type).replaceAll("_"," ")}</strong>{a.promise_status?` (${String(a.promise_status)})`:""} — {String(a.note)}<small> {new Date(String(a.created_at)).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" })}</small></div>)}</>}</AdminCard></div>
       )}
     </AdminLayout>
   );
@@ -461,30 +462,31 @@ export function AdminLoanHistoryAllScreen({ onNavigate }: Props) {
   const [apps, setApps] = useState<LoanApplication[]>([]);
   const [recordSearch,setRecordSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     if (!token) { setLoading(false); return; }
     api.getApplications(token)
-      .then(({ applications }) => setApps(applications.filter((a) => ["paid", "rejected"].includes(a.status))))
-      .catch(() => {})
+      .then(({ applications }) => { setApps(applications.filter((a) => ["paid", "rejected"].includes(a.status))); setLoadError(""); })
+      .catch((cause) => setLoadError(cause instanceof Error ? cause.message : "Loan history could not be loaded."))
       .finally(() => setLoading(false));
   }, [token]);
 
   return (
     <AdminLayout activeScreen="admin-loan-history" onNavigate={onNavigate} title="Loan History">
-      <AdminPageHeader title="Loan History (All)" subtitle={loading ? "Loading…" : `${apps.length} closed applications`}
-        action={<button disabled={loading || apps.length === 0} onClick={() => downloadCsv("kuula-loan-history", ["Customer", "Amount (UGX)", "Purpose", "Date", "Status"], apps.map((a) => [a.applicantName || "—", a.amount, a.purpose, fmtDate(a.createdAt), a.status]))} style={{ padding:"8px 14px",borderRadius:8,background:"white",border:"1px solid #E2E8F0",color:"#374151",fontSize:12,fontWeight:600,cursor: loading || apps.length === 0 ? "default" : "pointer",opacity: loading || apps.length === 0 ? 0.6 : 1,display:"flex",alignItems:"center",gap:6 }}><Download size={14}/>Export</button>}
-      />
+      <AdminPageHeader title="Loan History (All)" subtitle={loading ? "Loading…" : loadError ? "Unavailable" : `${apps.length} closed ${apps.length === 1 ? "application" : "applications"}`} />
       <ListSearch value={recordSearch} onChange={setRecordSearch} placeholder="Search loan history by customer, ID or purpose" />
       <ExportToolbar title="Authorized loan history" filename="kuula-loan-history" columns={["Customer","Amount (UGX)","Purpose","Date","Status"]} rows={apps.map(a=>[a.applicantName||"—",a.amount,a.purpose,fmtDate(a.createdAt),a.status])} disabled={loading}/>
       {loading ? (
-        <div style={{ textAlign: "center", padding: "32px 0", color: "#9CA3AF", fontSize: 13 }}>Loading…</div>
+        <div style={{ textAlign: "center", padding: "32px 0", color: "#5B6B80", fontSize: 13 }}>Loading…</div>
+      ) : loadError ? (
+        <p role="alert" style={{ color: "#991B1B" }}>{loadError}</p>
       ) : apps.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "32px 0", color: "#9CA3AF", fontSize: 13 }}>No closed loans yet</div>
+        <div style={{ textAlign: "center", padding: "32px 0", color: "#5B6B80", fontSize: 13 }}>No closed loans yet</div>
       ) : (
         <AdminTable
           columns={["Customer", "Amount", "Purpose", "Date", "Status"]}
-          rows={apps.map((a) => [
+          rows={apps.filter(a=>[a.applicantName,a.id,a.purpose].some(v=>String(v||"").toLowerCase().includes(recordSearch.trim().toLowerCase()))).map((a) => [
             a.applicantName || "—",
             ugx(a.amount),
             a.purpose,

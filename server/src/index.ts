@@ -5,7 +5,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import { errorHandler } from "./middleware/error-handler.js";
+import { AppError, errorHandler } from "./middleware/error-handler.js";
 import { requestContext } from "./middleware/request-context.js";
 import authRoutes from "./routes/auth.js";
 import authPrivacyGuardRoutes from "./routes/auth-privacy-guard.js";
@@ -141,7 +141,7 @@ app.use(cors({
   origin(origin, callback) {
     if (!origin) return callback(null, true);
     if (corsOrigins.includes(origin)) return callback(null, true);
-    callback(new Error("Origin is not allowed"));
+    callback(new AppError("Origin is not allowed", 403));
   },
   credentials: false,
 }));

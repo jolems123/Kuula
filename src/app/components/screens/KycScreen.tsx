@@ -159,6 +159,11 @@ export function KycScreen({ onNavigate }: Props) {
       if (!dob || Number.isNaN(birthday.getTime()) || birthday.toISOString().slice(0, 10) !== dob) {
         setError("Enter your correct date of birth."); return;
       }
+      const now = new Date();
+      if (birthday.getTime() > Date.UTC(now.getUTCFullYear() - 18, now.getUTCMonth(), now.getUTCDate())) { setError("Kuula requires an applicant aged 18 or over"); return; }
+      // The account only carries a masked NIN; catch an obvious mismatch before the photos are taken.
+      const [prefix, suffix] = (state.user?.nationalId ?? "").split(/•+/);
+      if (suffix !== undefined && !(normalizeNin(idNumber).startsWith(prefix) && normalizeNin(idNumber).endsWith(suffix))) { setError("The NIN must match the one you registered"); return; }
       setStep(2);
       return;
     }
@@ -203,23 +208,24 @@ export function KycScreen({ onNavigate }: Props) {
           <p><UiText text={step === 1 ? "Enter the details printed on your Uganda National ID." : step === 2 ? "Photograph the front and back of the original card, then take a clear portrait of yourself." : status === "verified" ? "Your identity verification has been completed." : "Your photographs are securely submitted for review by an authorized Kuula officer."} /></p>
         </div>
         {step === 1 && <>
-          {status === "rejected" && <section className="kuula-kyc-resubmit" aria-label="Identity verification rejected" role="status">
-            <div className="kuula-kyc-resubmit__header"><RefreshCcw size={21} /><div><h3>Identity verification rejected</h3><p>{submissionVersion ? `Submission ${submissionVersion} needs replacement documents.` : "Your identity documents need to be submitted again."}</p></div></div>
-            <div className="kuula-kyc-resubmit__reason"><strong>Reason provided by the reviewer</strong><p>{rejectionReason || "The identity review was not approved. Please capture and submit a new set of clear photographs."}</p></div>
-            <p><strong>Resubmission checklist:</strong> You must replace all three photographs, even if only one photo was rejected.</p>
-            <ul><li>Front of your original National ID — all corners and writing visible</li><li>Back of your National ID — sharp and without glare</li><li>A new portrait — face clearly visible in good lighting</li></ul>
-            <button type="button" className="kx-btn kx-btn--primary" onClick={() => { setError(""); setStep(2); }}>Resubmit all documents</button>
-            <p className="kuula-kyc-resubmit__note">You may first correct your National ID number, legal name or date of birth in the fields below. The new upload will be reviewed independently.</p>
+          {status === "rejected" && <section className="kuula-kyc-resubmit" aria-label={uiText("Identity verification rejected")} role="status">
+            <div className="kuula-kyc-resubmit__header"><RefreshCcw size={21} /><div><h3><UiText text={"Identity verification rejected"} /></h3><p>{submissionVersion ? uiText("Submission {{number}} needs replacement documents.", { number: submissionVersion }) : uiText("Your identity documents need to be submitted again.")}</p></div></div>
+            <div className="kuula-kyc-resubmit__reason"><strong><UiText text={"Reason provided by the reviewer"} /></strong><p>{rejectionReason || uiText("The identity review was not approved. Please capture and submit a new set of clear photographs.")}</p></div>
+            <p><strong><UiText text={"Resubmission checklist:"} /></strong> <UiText text={"You must replace all three photographs, even if only one photo was rejected."} /></p>
+            <ul><li><UiText text={"Front of your original National ID — all corners and writing visible"} /></li><li><UiText text={"Back of your National ID — sharp and without glare"} /></li><li><UiText text={"A new portrait — face clearly visible in good lighting"} /></li></ul>
+            <button type="button" className="kx-btn kx-btn--primary" onClick={() => { setError(""); setStep(2); }}><UiText text={"Resubmit all documents"} /></button>
+            <p className="kuula-kyc-resubmit__note"><UiText text={"You may first correct your National ID number, legal name or date of birth in the fields below. The new upload will be reviewed independently."} /></p>
           </section>}
           <div className="kx-field"><label htmlFor="kyc-nin" className="kx-label"><UiText text={"National ID number (NIN)"} /></label>
-            <input id="kyc-nin" className="kx-input" value={idNumber} maxLength={14} autoComplete="off" onChange={e => setIdNumber(normalizeNin(e.target.value))} placeholder={uiText("14-character NIN")} /></div>
+            <input id="kyc-nin" className="kx-input" value={idNumber} maxLength={14} autoComplete="off" onChange={e => setIdNumber(normalizeNin(e.target.value))} placeholder={uiText("14-character NIN")} />
+            {!idNumber && state.user?.nationalId?.includes("•") && <p className="kx-hint"><UiText text={"Re-enter the NIN you registered with:"} /> {state.user.nationalId}</p>}</div>
           <div className="kx-field"><label htmlFor="kyc-name" className="kx-label"><UiText text={"Full legal name"} /></label>
             <input id="kyc-name" className="kx-input" value={fullName} maxLength={120} autoComplete="name" onChange={e => setFullName(e.target.value)} /></div>
           <div className="kx-field"><label htmlFor="kyc-dob" className="kx-label"><UiText text={"Date of birth"} /></label>
             <input id="kyc-dob" className="kx-input" type="date" value={dob} onChange={e => setDob(e.target.value)} autoComplete="bday" /></div>
         </>}
         {step === 2 && <div className="kx-auth-stack">
-          {status === "rejected" && <div className="kx-alert kx-alert--info" role="status">Replacement submission: upload a fresh National ID front, back and portrait. All three are required.</div>}
+          {status === "rejected" && <div className="kx-alert kx-alert--info" role="status"><UiText text={"Replacement submission: upload a fresh National ID front, back and portrait. All three are required."} /></div>}
           <div className="kx-alert kx-alert--info"><Shield size={18} /><span><UiText text={"Your ID and portrait are private. There is no automatic photo-based identity approval. An authorized Kuula officer reviews your submission."} /></span></div>
           <PhotoField kind="front" label="Front of National ID" hint="Show all four corners and readable text." file={pictures.front} onPick={selectPhoto} busy={preparing.front} disabled={submitting} />
           <PhotoField kind="back" label="Back of National ID" hint="Keep the reverse side fully visible, without glare." file={pictures.back} onPick={selectPhoto} busy={preparing.back} disabled={submitting} />

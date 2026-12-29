@@ -126,8 +126,8 @@ export function PartnerFinancingScreen({ onNavigate }: Props) {
             <span style={{ width: 58, height: 58, borderRadius: 20, background: "#E7F1FA", color: "#1768B5", display: "grid", placeItems: "center", margin: "0 auto" }}><CheckCircle2 size={30} /></span>
             <h2 style={{ margin: "14px 0 6px", color: "#173025", fontSize: 19 }}><UiText text={"Application created"} /></h2>
             <p style={{ margin: 0, color: "#6B7971", fontSize: 12, lineHeight: 1.6 }}><UiText text={success.message} /></p>
-            <div style={{ marginTop: 12, fontSize: 10.5, color: "#64748B" }}><UiText text={"Partner request: "} />{success.id}</div>
-            <div style={{ marginTop: 4, fontSize: 10.5, color: "#64748B" }}><UiText text={"Credit application: "} />{success.applicationId}</div>
+            <div style={{ marginTop: 12, fontSize: 10.5, color: "#56657A" }}><UiText text={"Partner request: "} />{success.id}</div>
+            <div style={{ marginTop: 4, fontSize: 10.5, color: "#56657A" }}><UiText text={"Credit application: "} />{success.applicationId}</div>
             <button onClick={() => onNavigate("customer-officer-assigned")} style={{ width: "100%", height: 48, border: 0, borderRadius: 14, background: "#1768B5", color: "white", fontWeight: 800, marginTop: 18 }}><UiText text={"Track application"} /></button>
           </div>
         ) : <>

@@ -87,7 +87,7 @@ router.post("/", authenticateToken, async (req: Request, res: Response) => {
 
   if (!receiverId) throw new AppError("Receiver ID is required", 400);
   const receiver = await prisma.user.findFirst({ where: { id: receiverId, deletedAt: null }, select: { id: true } });
-  if (!receiver) throw new AppError("Receiver not found", 404);
+  if (!receiver) throw new AppError("This customer's account has been closed, so they cannot receive replies", 404);
 
   const tickets = await prisma.$queryRaw<Array<{id:string}>>(Prisma.sql`SELECT id FROM support_tickets WHERE customer_id=${receiver.id}::uuid AND status<>'closed' ORDER BY updated_at DESC LIMIT 1`);
   if (!tickets[0]) throw new AppError("Open ticket not found for customer", 409);

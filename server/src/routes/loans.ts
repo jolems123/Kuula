@@ -16,6 +16,7 @@ import { localQuote, type LoanQuote } from "../lib/pricing.js";
 import { parseBusinessProfile, type BusinessProfile } from "../lib/business-profile.js";
 import { effectiveCreditEvidence } from "../lib/credit-evidence.js";
 import { evaluateUnderwriting, UNDERWRITING_POLICY } from "../lib/underwriting.js";
+import { explainRefusal } from "../lib/eligibility-advice.js";
 import { writeAuditEvent } from "../lib/audit.js";
 import { isBusinessLoanPurpose } from "../lib/business-loan-purpose.js";
 import { assertWithinApprovalAuthority } from "../lib/credit-authority.js";
@@ -107,6 +108,7 @@ const mapApplication = (application: any) => ({
   businessReviewedAt: application.businessReviewedAt ?? null,
   agreementAccepted: Boolean(application.agreementAcceptance),
   agreementAcceptedAt: application.agreementAcceptance?.acceptedAt ?? null,
+  loanId: application.loanId ?? null,
   referralSource: application.referralSource ?? null,
 });
 
@@ -203,10 +205,7 @@ async function createLoanApplicationForUser(
       existingDebtPayment !== business.monthlyExistingDebt)
     throw new AppError("Loan affordability figures must match the business profile", 422);
   const evidence = await effectiveCreditEvidence(userId);
-  const underwriting = evaluateUnderwriting({
-    requestedAmount: quote.principal,
-    totalRepayment: quote.total,
-    termDays: quote.termDays,
+  const applicant = {
     declaredMonthlyIncome,
     declaredMonthlyExpenses,
     existingDebtPayment,
@@ -216,9 +215,10 @@ async function createLoanApplicationForUser(
     evidence,
     loansRepaid: user.loansRepaid,
     loansTotal: user.loansTotal,
-  });
+  };
+  const underwriting = evaluateUnderwriting({ ...applicant, requestedAmount: quote.principal, totalRepayment: quote.total, termDays: quote.termDays });
   if (!underwriting.approved) {
-    throw new AppError(`Application does not meet current lending criteria: ${underwriting.flags.join(", ")}`, 422);
+    throw new AppError(explainRefusal(applicant, quote.principal, quote.termDays, underwriting.flags), 422);
   }
 
   try {
@@ -954,7 +954,8 @@ router.get("/repayment", authenticateToken, async (req: Request, res: Response) 
       due_date: repayment.dueDate,
       collection: {
         stage: repayment.pendingCollectionRef ? "processing" : "scheduled",
-        label: repayment.pendingCollectionRef ? "Mobile-money payment pending" : daysToDue < 0 ? `${Math.abs(daysToDue)} days overdue` : `Due in ${daysToDue} days`,
+        // Always the due state: an unconfirmed payment must not hide that a loan is overdue.
+        label: daysToDue === 0 ? "Due today" : `${daysToDue < 0 ? "" : "Due in "}${Math.abs(daysToDue)} ${Math.abs(daysToDue) === 1 ? "day" : "days"}${daysToDue < 0 ? " overdue" : ""}`,
         daysToDue,
       },
     },

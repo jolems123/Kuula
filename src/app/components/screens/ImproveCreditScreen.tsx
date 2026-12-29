@@ -38,7 +38,7 @@ export function ImproveCreditScreen({ onNavigate }: Props) {
           <div style={{ height: 8, background: "#F3F4F6", borderRadius: 4 }}>
             <div style={{ width: `${(done / TIPS.length) * 100}%`, height: "100%", background: "#F59E0B", borderRadius: 4 }} />
           </div>
-          <p style={{ fontSize: 12, color: "#6B7280", margin: "8px 0 0" }}><UiText text={"This shows evidence recorded by Kuula, not a guaranteed approval or a credit bureau report."} /></p>
+          <p style={{ fontSize: 12, color: "#56616F", margin: "8px 0 0" }}><UiText text={"This shows evidence recorded by Kuula, not a guaranteed approval or a credit bureau report."} /></p>
         </div>
 
         {/* Tips */}
@@ -50,9 +50,9 @@ export function ImproveCreditScreen({ onNavigate }: Props) {
             <div style={{ flex: 1 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
                 <span style={{ fontSize: 13, fontWeight: 700, color: "#1F2937" }}>{tip.title}</span>
-                <span style={{ fontSize: 10, fontWeight: 700, color: tip.impact === "40%" ? "#178654" : "#9CA3AF", background: "#F3F4F6", padding: "2px 6px", borderRadius: 6 }}>{tip.impact}</span>
+                <span style={{ fontSize: 10, fontWeight: 700, color: tip.impact === "40%" ? "#178654" : "#5B6B80", background: "#F3F4F6", padding: "2px 6px", borderRadius: 6 }}>{tip.impact}</span>
               </div>
-              <p style={{ fontSize: 11, color: "#6B7280", margin: 0, lineHeight: 1.5 }}>{tip.desc}</p>
+              <p style={{ fontSize: 11, color: "#56616F", margin: 0, lineHeight: 1.5 }}>{tip.desc}</p>
             </div>
             {tip.done
               ? <CheckCircle size={20} color="#178654" style={{ flexShrink: 0 }} />

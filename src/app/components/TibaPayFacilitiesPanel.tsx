@@ -41,7 +41,7 @@ async function request<T>(token: string, path: string, body?: unknown): Promise<
 }
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "warn" | "bad" }) {
-  return <div style={tile}><div style={{ fontSize: 12, color: "#64748B" }}>{label}</div><div style={{ fontWeight: 800, fontSize: 18, color: tone === "bad" ? "#991B1B" : tone === "warn" ? "#92400E" : "#0F172A", overflowWrap: "anywhere" }}>{value}</div></div>;
+  return <div style={tile}><div style={{ fontSize: 12, color: "#56657A" }}>{label}</div><div style={{ fontWeight: 800, fontSize: 18, color: tone === "bad" ? "#991B1B" : tone === "warn" ? "#92400E" : "#0F172A", overflowWrap: "anywhere" }}>{value}</div></div>;
 }
 
 /**
@@ -94,13 +94,13 @@ export function TibaPayFacilitiesPanel({ token }: { token: string }) {
   }
 
   if (unavailable) {
-    return <section style={{ padding: 12, border: "1px solid #CBD5E1", borderRadius: 10 }}><strong>Healthcare financing desk</strong><p style={{ margin: "6px 0 0", color: "#64748B", fontSize: 13 }}>Binding healthcare financing is not activated. Approved policy, agreement and capital settings must be configured before offers can be issued.</p></section>;
+    return <section style={{ padding: 12, border: "1px solid #CBD5E1", borderRadius: 10 }}><strong>Healthcare financing desk</strong><p style={{ margin: "6px 0 0", color: "#56657A", fontSize: 13 }}>Binding healthcare financing is not activated. Approved policy, agreement and capital settings must be configured before offers can be issued.</p></section>;
   }
 
   return <section style={{ display: "grid", gap: 14 }}>
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "baseline" }}>
       <strong style={{ fontSize: 16 }}>Healthcare financing desk</strong>
-      <span style={{ fontSize: 12, color: "#64748B" }}>{portfolio ? "Policy " + portfolio.policyVersion + " · as of " + new Date(portfolio.asOf).toLocaleString() : "Loading"} · Hospital settlement {portfolio?.settlementEnabled ? "enabled" : "disabled"}</span>
+      <span style={{ fontSize: 12, color: "#56657A" }}>{portfolio ? "Policy " + portfolio.policyVersion + " · as of " + new Date(portfolio.asOf).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" }) : "Loading"} · Hospital settlement {portfolio?.settlementEnabled ? "enabled" : "disabled"}</span>
     </div>
     {error && <p role="alert" style={{ color: "#991B1B", margin: 0 }}>{error}</p>}
     {portfolio && <>
@@ -134,11 +134,11 @@ export function TibaPayFacilitiesPanel({ token }: { token: string }) {
       <label style={{ fontSize: 13 }}>Bill or hospital reference<input style={field} value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void load(); }} /></label>
       <button type="button" style={{ ...button, alignSelf: "end" }} onClick={() => void load()}>Search</button>
     </div>
-    {facilities.length === 0 && <p style={{ margin: 0, color: "#64748B", fontSize: 13 }}>No healthcare facilities match.</p>}
+    {facilities.length === 0 && <p style={{ margin: 0, color: "#56657A", fontSize: 13 }}>No healthcare facilities match.</p>}
     {facilities.map((item) => <article key={item.intakeId} style={{ border: "1px solid #E2E8F0", borderRadius: 10, padding: 12, overflowWrap: "anywhere" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between" }}>
         <strong>{money(item.principal)} · {item.state}</strong>
-        <span style={{ fontSize: 12, color: "#64748B" }}>{item.snapshot?.agreementNumber ?? ""}</span>
+        <span style={{ fontSize: 12, color: "#56657A" }}>{item.snapshot?.agreementNumber ?? ""}</span>
       </div>
       <div style={{ fontSize: 13, color: "#334155" }}>Bill {item.billRef} · Hospital {item.hospitalRef}</div>
       {item.snapshot && <div style={{ fontSize: 13 }}>Settlement: {item.snapshot.settlement.status.replaceAll("_", " ")} · Outstanding {money(item.snapshot.outstanding)}{item.snapshot.overdueAmount > 0 ? " · Overdue " + money(item.snapshot.overdueAmount) + " (" + item.snapshot.daysPastDue + " days)" : ""}</div>}
@@ -147,10 +147,10 @@ export function TibaPayFacilitiesPanel({ token }: { token: string }) {
         {item.snapshot && <div style={{ display: "grid", gap: 4, fontSize: 13 }}>
           <div>Total repayable {money(item.total)} · Paid {money(item.snapshot.paid)}</div>
           <div>Hospital account {item.snapshot.settlement.destination}{item.snapshot.settlement.receiptNumber ? " · Receipt " + item.snapshot.settlement.receiptNumber : ""}{item.snapshot.settlement.providerReference ? " · Provider ref " + item.snapshot.settlement.providerReference : ""}</div>
-          {item.snapshot.installments.map((row) => <div key={row.installment}>Installment {row.installment}: {money(row.amount)} · {row.dueDate ? new Date(row.dueDate).toLocaleDateString() : "starts after hospital payment"} · {row.status.replaceAll("_", " ")}</div>)}
-          {item.snapshot.payments.map((p) => <div key={p.reference}>Payment {money(p.amount)} · {p.receipt ?? "no receipt"} · {p.confirmedAt ? new Date(p.confirmedAt).toLocaleString() : ""}</div>)}
+          {item.snapshot.installments.map((row) => <div key={row.installment}>Installment {row.installment}: {money(row.amount)} · {row.dueDate ? new Date(row.dueDate).toLocaleDateString("en-UG", { dateStyle: "medium" }) : "starts after hospital payment"} · {row.status.replaceAll("_", " ")}</div>)}
+          {item.snapshot.payments.map((p) => <div key={p.reference}>Payment {money(p.amount)} · {p.receipt ?? "no receipt"} · {p.confirmedAt ? new Date(p.confirmedAt).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" }) : ""}</div>)}
         </div>}
-        {item.reservation && <div style={{ fontSize: 13 }}>Capital {item.reservation.state} · {money(item.reservation.amount)} · by {item.reservation.reservedBy} on {new Date(item.reservation.reservedAt).toLocaleString()}</div>}
+        {item.reservation && <div style={{ fontSize: 13 }}>Capital {item.reservation.state} · {money(item.reservation.amount)} · by {item.reservation.reservedBy} on {new Date(item.reservation.reservedAt).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" })}</div>}
         {["accepted", "reserved", "offered", "disbursing"].includes(item.state) && <>
           <label style={{ fontSize: 13 }}>{item.state === "accepted" ? "Liquidity evidence" : item.state === "reserved" ? "Release verification note" : "Cancellation reason"} (at least 20 characters)
             <textarea style={{ ...field, minHeight: 70 }} value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} />
@@ -160,10 +160,10 @@ export function TibaPayFacilitiesPanel({ token }: { token: string }) {
             {item.state === "reserved" && <button type="button" style={button} disabled={busy || note.trim().length < 20 || !portfolio?.settlementEnabled} onClick={() => void act(item.intakeId, "release")}>Release hospital payout</button>}
             <button type="button" style={{ ...button, background: "#991B1B" }} disabled={busy || note.trim().length < 20} onClick={() => { if (window.confirm("Cancel this facility? Only possible when the hospital was not paid.")) void act(item.intakeId, "cancel"); }}>Cancel facility</button>
           </div>
-          <p style={{ margin: 0, fontSize: 12, color: "#64748B" }}>Reservation and release need two different finance officers who took no part in the credit decision. A payout whose provider outcome is unknown cannot be cancelled or resent.</p>
+          <p style={{ margin: 0, fontSize: 12, color: "#56657A" }}>Reservation and release need two different finance officers who took no part in the credit decision. A payout whose provider outcome is unknown cannot be cancelled or resent.</p>
         </>}
         {notice && <p style={{ margin: 0, color: "#065F46", fontSize: 13 }}>{notice}</p>}
-        {history.length > 0 && <details><summary style={{ cursor: "pointer", fontSize: 13 }}>Audit history ({history.length})</summary><div style={{ display: "grid", gap: 2, fontSize: 12, marginTop: 6 }}>{history.map((row, index) => <div key={index}>{new Date(row.createdAt).toLocaleString()} · {row.action}{row.actorId ? " · " + row.actorId : ""}</div>)}</div></details>}
+        {history.length > 0 && <details><summary style={{ cursor: "pointer", fontSize: 13 }}>Audit history ({history.length})</summary><div style={{ display: "grid", gap: 2, fontSize: 12, marginTop: 6 }}>{history.map((row, index) => <div key={index}>{new Date(row.createdAt).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" })} · {row.action}{row.actorId ? " · " + row.actorId : ""}</div>)}</div></details>}
       </div>}
     </article>)}
   </section>;

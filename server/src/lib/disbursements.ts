@@ -435,13 +435,15 @@ export interface ReleaseCandidate {
   phone: string;
   network: string;
   amount: number;
+  /** What leaves the wallet: principal less the disclosed payout fee. */
+  netAmount: number;
   legs: number;
   createdAt: Date;
 }
 
 export async function batchesAwaitingRelease(): Promise<ReleaseCandidate[]> {
-  const rows = await prisma.$queryRaw<Array<{ id: string; application_id: string; user_id: string; applicant_name: string; beneficiary_reference: string; network: string; approved_amount: bigint; legs: bigint; created_at: Date }>>(Prisma.sql`
-    SELECT b.id, b.application_id, b.user_id, a.applicant_name, b.beneficiary_reference, b.network, b.approved_amount, b.created_at,
+  const rows = await prisma.$queryRaw<Array<{ id: string; application_id: string; user_id: string; applicant_name: string; beneficiary_reference: string; network: string; approved_amount: bigint; total_planned: bigint; legs: bigint; created_at: Date }>>(Prisma.sql`
+    SELECT b.id, b.application_id, b.user_id, a.applicant_name, b.beneficiary_reference, b.network, b.approved_amount, b.total_planned, b.created_at,
            (SELECT count(*) FROM disbursement_legs l WHERE l.batch_id=b.id) AS legs
     FROM disbursement_batches b JOIN loan_applications a ON a.id=b.application_id
     WHERE b.status='awaiting_release'
@@ -450,7 +452,7 @@ export async function batchesAwaitingRelease(): Promise<ReleaseCandidate[]> {
   `);
   return rows.map((row) => ({
     batchId: row.id, applicationId: row.application_id, userId: row.user_id, applicantName: row.applicant_name,
-    phone: row.beneficiary_reference, network: row.network, amount: Number(row.approved_amount), legs: Number(row.legs), createdAt: row.created_at,
+    phone: row.beneficiary_reference, network: row.network, amount: Number(row.approved_amount), netAmount: Number(row.total_planned), legs: Number(row.legs), createdAt: row.created_at,
   }));
 }
 

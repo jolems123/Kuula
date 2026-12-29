@@ -3,6 +3,7 @@ import prisma from "./prisma.js";
 import { localQuote } from "./pricing.js";
 import { effectiveCreditEvidence } from "./credit-evidence.js";
 import { evaluateUnderwriting } from "./underwriting.js";
+import { explainRefusal } from "./eligibility-advice.js";
 import { AppError } from "../middleware/error-handler.js";
 import { writeAuditEvent } from "./audit.js";
 import { expireLapsedOffers } from "./loan-offer-expiry.js";
@@ -71,10 +72,7 @@ export async function createPartnerFinancingApplication(input: PartnerApplicatio
     throw new AppError(error instanceof Error ? error.message : "Could not price this financing request", 400);
   }
 
-  const underwriting = evaluateUnderwriting({
-    requestedAmount: quote.principal,
-    totalRepayment: quote.total,
-    termDays: quote.termDays,
+  const applicant = {
     declaredMonthlyIncome,
     declaredMonthlyExpenses,
     existingDebtPayment,
@@ -84,9 +82,10 @@ export async function createPartnerFinancingApplication(input: PartnerApplicatio
     evidence,
     loansRepaid: user.loansRepaid,
     loansTotal: user.loansTotal,
-  });
+  };
+  const underwriting = evaluateUnderwriting({ ...applicant, requestedAmount: quote.principal, totalRepayment: quote.total, termDays: quote.termDays });
   if (!underwriting.approved) {
-    throw new AppError(`Request does not meet current lending criteria: ${underwriting.flags.join(", ")}`, 422);
+    throw new AppError(explainRefusal(applicant, quote.principal, quote.termDays, underwriting.flags), 422);
   }
   if (quote.principal > underwriting.approvedLimit) {
     throw new AppError("Requested amount exceeds the current underwritten credit limit", 422);

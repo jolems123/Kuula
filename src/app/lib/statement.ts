@@ -14,11 +14,12 @@ const TYPE_LABEL: Record<string, string> = {
   loan_disbursement: "Loan disbursement",
   loan_disbursement_leg: "Loan disbursement",
   loan_payment: "Loan repayment",
+  customer_refund: "Refund to you",
   wallet_topup: "Wallet top-up",
 };
 
 function isCredit(type: string): boolean {
-  return type === "loan_disbursement" || type === "loan_disbursement_leg" || type === "wallet_topup";
+  return type === "loan_disbursement" || type === "loan_disbursement_leg" || type === "customer_refund" || type === "wallet_topup";
 }
 
 function safeFilePart(value: string): string {
@@ -39,7 +40,7 @@ export function downloadTransactionStatement(transactions: StatementTransaction[
   let y = 42;
 
   const header = () => {
-    doc.setFillColor(255, 107, 53);
+    doc.setFillColor(23, 104, 181);
     doc.rect(0, 0, pageWidth, 62, "F");
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");

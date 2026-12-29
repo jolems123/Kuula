@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 
 interface Props { onNavigate: (s: string) => void; }
 const S: React.CSSProperties = { boxSizing: "border-box" as "border-box" };
-function ugx(n: number) { return "UGX " + n.toLocaleString(); }
+function ugx(n: number) { return "UGX " + n.toLocaleString("en-UG"); }
 
 // ─── 82. Customer: Loan Disbursement Status ───────────────────────────────────
 export function CustomerPrivacyPolicyScreen({ onNavigate }: Props) {
@@ -27,31 +27,31 @@ export function CustomerPrivacyPolicyScreen({ onNavigate }: Props) {
         <button onClick={goBack} aria-label={uiText("Back")} style={{ width:36,height:36,borderRadius:10,background:"rgba(255,255,255,0.2)",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer" }}><ArrowLeft size={18} color="white"/></button>
         <span style={{ fontSize:17,fontWeight:700,color:"white",marginLeft:12 }}><UiText text={"Privacy Policy"} /></span>
       </div>
-      <div style={{ flex:1,overflowY:"auto",padding:"20px 16px 30px" }}>
+      <div tabIndex={0} style={{ flex:1,overflowY:"auto",padding:"20px 16px 30px" }}>
         <div style={{ background:"white",borderRadius:16,padding:"20px",boxShadow:"0 2px 6px rgba(0,0,0,0.04)",display:"flex",flexDirection:"column",gap:16 }}>
           <div style={{ textAlign:"center",borderBottom:"1px solid #F3F4F6",paddingBottom:12 }}>
-            <p style={{ fontSize:11,color:"#9CA3AF",margin:0 }}><UiText text={"KUULA MICROFINANCE LIMITED"} /></p>
+            <p style={{ fontSize:11,color:"#5B6B80",margin:0 }}><UiText text={"KUULA MICROFINANCE LIMITED"} /></p>
             <h2 style={{ fontSize:18,fontWeight:800,color:"#1F2937",margin:"4px 0" }}><UiText text={"Privacy Policy"} /></h2>
-            <p style={{ fontSize:11,color:"#9CA3AF",margin:0 }}><UiText text={"Effective: January 1, 2024 · Last updated: Jun 11, 2026"} /></p>
+            <p style={{ fontSize:11,color:"#5B6B80",margin:0 }}><UiText text={"Effective: January 1, 2024 · Last updated: Jun 11, 2026"} /></p>
           </div>
           {[
             { title:"1. Information We Collect", body:"We collect information you provide when creating your account (name, NIN, phone, email), transaction data (loan amounts, repayment history), device information (device ID, OS version), and location data (only when explicitly permitted)." },
             { title:"2. How We Use Your Information", body:"We use your data to process loan applications, assess creditworthiness, disburse funds, collect repayments, improve our services, and comply with regulatory requirements from UMRA and the Bank of Uganda." },
-            { title:"3. Data Sharing", body:"We share data with: Uganda Registration Services Bureau (NIRA) for identity verification, MTN and Airtel for payment processing, Uganda Credit Reference Bureau for credit reporting, and regulatory authorities when legally required." },
+            { title:"3. Data Sharing", body:"We share data with: the National Identification and Registration Authority (NIRA) for identity verification, MTN and Airtel for payment processing, Uganda Credit Reference Bureau for credit reporting, and regulatory authorities when legally required." },
             { title:"4. Data Security", body:"All data is encrypted using AES-256 encryption at rest and TLS 1.3 in transit. We conduct regular security audits and penetration testing." },
-            { title:"5. Your Rights", body:"You have the right to access, correct, or delete your personal data. Contact us at privacy@kuula.ug or call 0800 123 456." },
+            { title:"5. Your Rights", body:"You have the right to access, correct, or delete your personal data. Contact us at privacy@kuulapp.com." },
             { title:"6. Account Deletion", body:"You can delete your account at any time from Settings → Privacy & Security → Delete Account. Some records are retained where Ugandan financial regulations (UMRA / AML) require it." },
             { title:"7. Children's Privacy", body:"Kuula is intended for users aged 18 and above. We do not knowingly collect data from minors." },
           ].map(({title,body})=>(
             <div key={title}>
               <p style={{ fontSize:13,fontWeight:700,color:"#1F2937",margin:"0 0 6px" }}><UiText text={title} /></p>
-              <p style={{ fontSize:12,color:"#6B7280",margin:0,lineHeight:1.7 }}><UiText text={body} /></p>
+              <p style={{ fontSize:12,color:"#56616F",margin:0,lineHeight:1.7 }}><UiText text={body} /></p>
             </div>
           ))}
           <div style={{ borderTop:"1px solid #F3F4F6", paddingTop:12, marginTop:4, textAlign:"center" }}>
-            <p style={{ fontSize:11,color:"#9CA3AF",margin:"0 0 4px" }}><UiText text={"This policy is also published at:"} /></p>
-            <p style={{ fontSize:12,color:"#1768B5",fontWeight:700,margin:0 }}>https://kuula.ug/privacy</p>
-            <p style={{ fontSize:11,color:"#9CA3AF",margin:"8px 0 0" }}><UiText text={"Questions? privacy@kuula.ug · 0800 123 456 (toll-free)"} /></p>
+            <p style={{ fontSize:11,color:"#5B6B80",margin:"0 0 4px" }}><UiText text={"This policy is also published at:"} /></p>
+            <p style={{ fontSize:12,color:"#1768B5",fontWeight:700,margin:0 }}>https://app.kuulapp.com/#/customer-privacy-policy</p>
+            <p style={{ fontSize:11,color:"#5B6B80",margin:"8px 0 0" }}><UiText text={"Questions? privacy@kuulapp.com"} /></p>
           </div>
         </div>
       </div>
@@ -69,11 +69,11 @@ export function CustomerTermsScreen({ onNavigate }: Props) {
         <button onClick={goBack} aria-label={uiText("Back")} style={{ width:36,height:36,borderRadius:10,background:"rgba(255,255,255,0.2)",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer" }}><ArrowLeft size={18} color="white"/></button>
         <span style={{ fontSize:17,fontWeight:700,color:"white",marginLeft:12 }}><UiText text={"Terms of Service"} /></span>
       </div>
-      <div style={{ flex:1,overflowY:"auto",padding:"20px 16px 30px" }}>
+      <div tabIndex={0} style={{ flex:1,overflowY:"auto",padding:"20px 16px 30px" }}>
         <div style={{ background:"white",borderRadius:16,padding:"20px",boxShadow:"0 2px 6px rgba(0,0,0,0.04)",display:"flex",flexDirection:"column",gap:14 }}>
           <div style={{ textAlign:"center",borderBottom:"1px solid #F3F4F6",paddingBottom:12 }}>
             <h2 style={{ fontSize:18,fontWeight:800,color:"#1F2937",margin:0 }}><UiText text={"Terms of Service"} /></h2>
-            <p style={{ fontSize:11,color:"#9CA3AF",margin:"4px 0 0" }}><UiText text={"Kuula Microfinance Limited · Last updated Jun 11, 2026"} /></p>
+            <p style={{ fontSize:11,color:"#5B6B80",margin:"4px 0 0" }}><UiText text={"Kuula Microfinance Limited · Last updated Jun 11, 2026"} /></p>
           </div>
           {[
             { title:"1. Eligibility", body:"You must be at least 18 years old, a Ugandan citizen or resident, and hold a valid National ID (NIN) to use Kuula's services." },
@@ -85,13 +85,13 @@ export function CustomerTermsScreen({ onNavigate }: Props) {
           ].map(({title,body})=>(
             <div key={title}>
               <p style={{ fontSize:13,fontWeight:700,color:"#1F2937",margin:"0 0 4px" }}><UiText text={title} /></p>
-              <p style={{ fontSize:12,color:"#6B7280",margin:0,lineHeight:1.7 }}><UiText text={body} /></p>
+              <p style={{ fontSize:12,color:"#56616F",margin:0,lineHeight:1.7 }}><UiText text={body} /></p>
             </div>
           ))}
           <div style={{ borderTop:"1px solid #F3F4F6", paddingTop:12, marginTop:4, textAlign:"center" }}>
-            <p style={{ fontSize:11,color:"#9CA3AF",margin:"0 0 4px" }}><UiText text={"These terms are also published at:"} /></p>
-            <p style={{ fontSize:12,color:"#1768B5",fontWeight:700,margin:0 }}>https://kuula.ug/terms</p>
-            <p style={{ fontSize:11,color:"#9CA3AF",margin:"8px 0 0" }}><UiText text={"Questions? support@kuula.ug · 0800 123 456 (toll-free)"} /></p>
+            <p style={{ fontSize:11,color:"#5B6B80",margin:"0 0 4px" }}><UiText text={"These terms are also published at:"} /></p>
+            <p style={{ fontSize:12,color:"#1768B5",fontWeight:700,margin:0 }}>https://app.kuulapp.com/#/customer-terms</p>
+            <p style={{ fontSize:11,color:"#5B6B80",margin:"8px 0 0" }}><UiText text={"Questions? support@kuulapp.com"} /></p>
           </div>
         </div>
       </div>
@@ -112,7 +112,7 @@ export function AdminBackupRestoreScreen({ onNavigate }: Props) {
           <div style={{ display:"flex",flexDirection:"column",gap:12 }}>
             {[["Last Backup","Jun 11, 2026 · 2:00 AM"],["Backup Size","2.4 GB"],["Location","AWS S3 Uganda"],["Retention","90 days"],["Encryption","AES-256"]].map(([l,v])=>(
               <div key={l} style={{ display:"flex",justifyContent:"space-between",padding:"6px 0",borderBottom:"1px solid #F8FAFC" }}>
-                <span style={{ fontSize:12,color:"#64748B" }}>{l}</span><span style={{ fontSize:12,fontWeight:600,color:"#0F172A" }}>{v}</span>
+                <span style={{ fontSize:12,color:"#56657A" }}>{l}</span><span style={{ fontSize:12,fontWeight:600,color:"#0F172A" }}>{v}</span>
               </div>
             ))}
             {backed ? (
@@ -133,12 +133,12 @@ export function AdminBackupRestoreScreen({ onNavigate }: Props) {
             <div key={b.label} style={{ display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0",borderBottom:"1px solid #F8FAFC" }}>
               <div>
                 <p style={{ fontSize:12,fontWeight:600,color:"#0F172A",margin:0 }}>{b.label}</p>
-                <p style={{ fontSize:10,color:"#94A3B8",margin:0 }}>{b.time}</p>
+                <p style={{ fontSize:10,color:"#5B6B80",margin:0 }}>{b.time}</p>
               </div>
               <StatusBadge status={b.status.toLowerCase()}/>
             </div>
           ))}
-          <button style={{ width:"100%",height:38,marginTop:14,borderRadius:8,background:"#FEF2F2",color:"#EF4444",border:"none",fontSize:12,fontWeight:700,cursor:"pointer" }}>⚠ Restore from Backup</button>
+          <button style={{ width:"100%",height:38,marginTop:14,borderRadius:8,background:"#FEF2F2",color:"#B42318",border:"none",fontSize:12,fontWeight:700,cursor:"pointer" }}>⚠ Restore from Backup</button>
         </AdminCard>
       </div>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>

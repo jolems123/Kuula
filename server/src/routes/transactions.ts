@@ -3,7 +3,7 @@ import prisma from "../lib/prisma.js";
 import { authenticateToken, hasPermission } from "../middleware/auth.js";
 
 const router = Router();
-const ACTIVE_TRANSACTION_TYPES = ["loan_disbursement", "loan_disbursement_leg", "loan_payment"];
+const ACTIVE_TRANSACTION_TYPES = ["loan_disbursement", "loan_disbursement_leg", "loan_payment", "customer_refund"];
 
 // GET /api/transactions
 router.get("/", authenticateToken, async (req: Request, res: Response) => {

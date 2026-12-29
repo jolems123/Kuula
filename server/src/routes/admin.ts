@@ -96,7 +96,7 @@ router.get("/stats", authenticateToken, requirePermissions("report.view"), async
     const month = new Date(row.createdAt).toLocaleString("en-UG", { month: "short" });
     if (!monthMap[month]) monthMap[month] = { loans: 0, amount: 0 };
     monthMap[month].loans += 1;
-    monthMap[month].amount += Math.round(Number(row.amount) / 1_000_000);
+    monthMap[month].amount += Number(row.amount) / 1_000_000;
   }
   res.json({
     totalCustomers: customerCount,

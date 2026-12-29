@@ -84,13 +84,13 @@ export function LanguageScreen({ onNavigate }: Props) {
           <p style={{ fontSize: 14, color: "#1F2937", fontWeight: 600, margin: "0 0 4px" }}>
             {t("language.subtitle")}
           </p>
-          <p style={{ fontSize: 11, color: "#6B7280", margin: 0 }}>
+          <p style={{ fontSize: 11, color: "#56616F", margin: 0 }}>
             {t("language.appWillChange")}
           </p>
         </div>
 
         {/* Bundled languages (fully translated) */}
-        <p style={{ fontSize: 11, fontWeight: 700, color: "#6B7280", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>
+        <p style={{ fontSize: 11, fontWeight: 700, color: "#56616F", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>
           {t("language.currentLang")}
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 20 }}>
@@ -135,7 +135,7 @@ export function LanguageScreen({ onNavigate }: Props) {
                     <p style={{ fontSize: 14, fontWeight: 600, color: isActive ? "white" : "#1F2937", margin: 0 }}>
                       {lang.native}
                     </p>
-                    <p style={{ fontSize: 11, color: isActive ? "rgba(255,255,255,0.7)" : "#9CA3AF", margin: "2px 0 0" }}>
+                    <p style={{ fontSize: 11, color: isActive ? "rgba(255,255,255,0.7)" : "#5B6B80", margin: "2px 0 0" }}>
                       {lang.label}
                     </p>
                   </div>
@@ -147,7 +147,7 @@ export function LanguageScreen({ onNavigate }: Props) {
         </div>
 
         {/* Coming soon languages */}
-        <p style={{ fontSize: 11, fontWeight: 700, color: "#6B7280", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>
+        <p style={{ fontSize: 11, fontWeight: 700, color: "#56616F", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>
           {t("language.otherLangs")}
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -190,12 +190,12 @@ export function LanguageScreen({ onNavigate }: Props) {
                     <p style={{ fontSize: 14, fontWeight: 600, color: "#1F2937", margin: 0 }}>
                       {lang.native}
                     </p>
-                    <p style={{ fontSize: 11, color: "#9CA3AF", margin: "2px 0 0" }}>
+                    <p style={{ fontSize: 11, color: "#5B6B80", margin: "2px 0 0" }}>
                       {lang.label}
                     </p>
                   </div>
                 </div>
-                <span style={{ fontSize: 9, fontWeight: 700, color: "#9CA3AF", background: "#F3F4F6", padding: "3px 8px", borderRadius: 8 }}>
+                <span style={{ fontSize: 9, fontWeight: 700, color: "#5B6B80", background: "#F3F4F6", padding: "3px 8px", borderRadius: 8 }}>
                   {uiText("SOON")}
                 </span>
               </button>

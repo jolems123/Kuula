@@ -101,12 +101,28 @@ export function PhoneVerifyScreen({ onNavigate }: Props) {
     }
   };
 
+  if (!pendingPhone) {
+    return (
+      <AuthLayout onBack={() => onNavigate("create-account")}>
+        <div className="kx-auth-head">
+          <div className="kx-auth-head__icon"><MessageSquareText size={22} /></div>
+          <h2><UiText text={"No verification in progress"} /></h2>
+          <p><UiText text={"No code has been sent from this page. Start sign-up again to receive a code, or log in if your phone is already verified."} /></p>
+        </div>
+        <div className="kx-auth-stack">
+          <button type="button" className="kx-btn kx-btn--primary kx-btn--lg kx-btn--block" onClick={() => onNavigate("create-account")}><UiText text={"Start sign-up"} /></button>
+          <button type="button" className="kx-btn kx-btn--secondary kx-btn--lg kx-btn--block" onClick={() => onNavigate("login")}><UiText text={"Log in"} /></button>
+        </div>
+      </AuthLayout>
+    );
+  }
+
   return (
     <AuthLayout onBack={() => onNavigate("create-account")}>
       <div className="kx-auth-head">
         <div className="kx-auth-head__icon"><MessageSquareText size={22} /></div>
         <h2>{t("phoneVerify.enterCode")}</h2>
-        <p>{t("phoneVerify.sentTo")} <strong>{pendingPhone || "your phone"}</strong>. {t("phoneVerify.expiresIn")} {t("phoneVerify.tenMinutes")}.</p>
+        <p>{t("phoneVerify.sentTo")} <strong>{pendingPhone}</strong>. {t("phoneVerify.expiresIn")} {t("phoneVerify.tenMinutes")}.</p>
       </div>
 
       <form onSubmit={verify} noValidate>

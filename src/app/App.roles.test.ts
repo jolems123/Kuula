@@ -23,4 +23,11 @@ describe("staff dashboard routing", () => {
     expect(staffCanOpenScreen("admin-staff", "administrator")).toBe(false);
     expect(staffCanOpenScreen("admin-staff", "super_admin")).toBe(true);
   });
+
+  it("gives the manager role the same screens as a credit manager", () => {
+    expect(staffHome("manager")).toBe(staffHome("credit_manager"));
+    for (const screen of ["admin-officer-assignment", "admin-approval-levels", "admin-customer-kyc", "admin-reports", "admin-staff", "admin-reconciliation"]) {
+      expect(staffCanOpenScreen(screen, "manager")).toBe(staffCanOpenScreen(screen, "credit_manager"));
+    }
+  });
 });

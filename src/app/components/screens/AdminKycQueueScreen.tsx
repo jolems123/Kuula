@@ -101,7 +101,7 @@ export function AdminKycQueueScreen({ onNavigate }: Props) {
     {notice && <div className="kx-alert kx-alert--success" role="status" style={{ marginBottom: 16 }}><CheckCircle2 size={18} />{notice}</div>}
     {error && !selected && <div role="alert" style={{ marginBottom: 14, color: "#B91C1C", background: "#FEF2F2", padding: 12, borderRadius: 10 }}>{error}</div>}
     {status === "customers" ? (loading ? <AdminCard>Loading customers…</AdminCard> : error ? <AdminCard>Customer registry is temporarily unavailable. Please retry after the API is available.</AdminCard> : null) : loading ? <AdminCard>Loading KYC submissions…</AdminCard> : rows.length === 0 ? <AdminCard>No {status === "all" ? "" : status} KYC submissions.</AdminCard> : <div className="kx-kyc-review-grid">
-      <AdminCard>{rows.filter(row=>[row.fullName,row.nationalId].some(v=>String(v||"").toLowerCase().includes(search.trim().toLowerCase()))).map(row => <button type="button" disabled={busy} aria-pressed={selected?.id === row.id} className="kx-kyc-submission" key={String(row.id)} onClick={() => selectRow(row)}><div className="kx-kyc-submission__title"><strong>{String(row.fullName || "Unnamed customer")}</strong><ChevronRight size={18} /></div><div style={{ fontSize: 12, color: "#64748B", marginTop: 4 }}>{String(row.nationalId || "No NIN")} · {String(row.provider || "No provider")}</div><StatusBadge status={String(row.status || "pending")} /><span style={{fontSize:12,color:"#64748B",display:"block",marginTop:6}}>Submission {String(row.version ?? "—")}</span></button>)}</AdminCard>
+      <AdminCard>{rows.filter(row=>[row.fullName,row.nationalId].some(v=>String(v||"").toLowerCase().includes(search.trim().toLowerCase()))).map(row => <button type="button" disabled={busy} aria-pressed={selected?.id === row.id} className="kx-kyc-submission" key={String(row.id)} onClick={() => selectRow(row)}><div className="kx-kyc-submission__title"><strong>{String(row.fullName || "Unnamed customer")}</strong><ChevronRight size={18} /></div><div style={{ fontSize: 12, color: "#56657A", marginTop: 4 }}>{String(row.nationalId || "No NIN")} · {String(row.provider || "No provider")}</div><StatusBadge status={String(row.status || "pending")} /><span style={{fontSize:12,color:"#56657A",display:"block",marginTop:6}}>Submission {String(row.version ?? "—")}</span></button>)}</AdminCard>
       <AdminCard>
         {!selected ? "Select a submission to review its photographs and ID details." : <>
           <h3 style={{ marginTop: 0 }}>{String(selected.fullName)}</h3>
@@ -111,7 +111,7 @@ export function AdminKycQueueScreen({ onNavigate }: Props) {
           {selected.status === "rejected" && <div className="kx-alert kx-alert--error" role="status"><strong>Previous review rejected:</strong> {String(selected.decisionReason || "No review reason recorded.")} The customer can resubmit the complete set of photographs; the next submission will have a new version.</div>}
           <p>Capture method: <strong>{selected.provider === "kuula-manual" ? "Direct document upload" : String(selected.provider || "Legacy")}</strong></p>
           <p>Status: <strong>{String(selected.providerStatus || "Awaiting review")}</strong></p>
-          <p>Submitted: <strong>{selected.submittedAt ? new Date(String(selected.submittedAt)).toLocaleString() : "Not available"}</strong></p>
+          <p>Submitted: <strong>{selected.submittedAt ? new Date(String(selected.submittedAt)).toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short" }) : "Not available"}</strong></p>
           <button type="button" className="kx-btn kx-btn--secondary kx-kyc-photo-button" onClick={() => void loadImages()} disabled={previewBusy || busy}><Images size={18} />
             {previewBusy ? "Opening photos…" : "Review ID and portrait photographs"}
           </button>
@@ -123,7 +123,7 @@ export function AdminKycQueueScreen({ onNavigate }: Props) {
             </figure>)}
           </div>}
           {selected.status === "pending" && <>
-            <p style={{ fontSize: 12, marginTop: 14, color: "#64748B" }}>Before approving, independently compare the front and back, the claimed NIN, the portrait and borrower details. Photographs alone do not prove authenticity.</p>
+            <p style={{ fontSize: 12, marginTop: 14, color: "#56657A" }}>Before approving, independently compare the front and back, the claimed NIN, the portrait and borrower details. Photographs alone do not prove authenticity.</p>
             <label htmlFor="kyc-decision-reason" style={{ fontWeight: 700, fontSize: 13 }}>Review decision notes</label>
             <textarea id="kyc-decision-reason" className="kx-kyc-notes" disabled={busy} value={reason} onChange={e => setReason(e.target.value)} placeholder="Document your checks and reasons (at least 10 characters)" aria-describedby="kyc-review-help" />
             <p id="kyc-review-help" className="kx-kyc-help">Review all three photographs and write your decision notes. Missing steps will be explained when you select an action.</p>

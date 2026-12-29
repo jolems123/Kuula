@@ -22,6 +22,7 @@ export function MakePaymentScreen({ onNavigate }: Props) {
   const [amount, setAmount] = useState<number | null>(useServer ? null : 100_000);
   const [outstanding, setOutstanding] = useState<number | null>(useServer ? null : 300_000);
   const [collection, setCollection] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const [loading, setLoading] = useState(false);
   const [dataLoading, setDataLoading] = useState(useServer);
   const [dataError, setDataError] = useState("");
@@ -59,13 +60,15 @@ export function MakePaymentScreen({ onNavigate }: Props) {
         setOutstanding(due > 0 ? due : null);
         setAmount(due > 0 ? due : null);
         setCollection(repayment.collection?.label ?? null);
+        setPending(repayment.collection?.stage === "processing");
       })
       .catch((err) => { if (active) setDataError(err instanceof Error ? err.message : "Could not load your repayment balance."); })
       .finally(() => { if (active) setDataLoading(false); });
     return () => { active = false; };
   }, [useServer, token]);
 
-  const canPay = quote != null && quote.loanCredit === amount && !quoteError && !loading && !dataLoading && !dataError && outstanding != null && amount != null && Number.isFinite(amount) && amount > 0 && amount <= outstanding;
+  const validAmount = amount != null && outstanding != null && Number.isSafeInteger(amount) && amount > 0 && amount <= outstanding;
+  const canPay = !pending && validAmount && quote != null && quote.loanCredit === amount && !quoteError && !loading && !dataLoading && !dataError && outstanding != null && amount != null && Number.isFinite(amount) && amount > 0 && amount <= outstanding;
 
   const pay = async () => {
     if (!canPay || !quote || !token || outstanding == null || amount == null) return;
@@ -126,12 +129,19 @@ export function MakePaymentScreen({ onNavigate }: Props) {
             <>
               <p style={{ fontSize: 12, color: "#4B5F54", fontWeight: 600, margin: 0 }}><UiText text={"Outstanding Balance"} /></p>
               <p style={{ fontSize: 30, fontWeight: 900, color: "#1768B5", margin: "4px 0 0" }}>{ugx(outstanding)}</p>
-              {collection && <p style={{ fontSize: 11, color: "#475569", margin: "9px 0 0", fontWeight: 600 }}>{collection}</p>}
+              {collection && <p style={{ fontSize: 11, color: "#475569", margin: "9px 0 0", fontWeight: 600 }}><UiText text={collection} /></p>}
             </>
           )}
         </div>
 
-        {outstanding != null && (
+        {pending && (
+          <div role="status" style={{ background: "#FFF9E5", border: "1px solid #E7C875", borderRadius: 16, padding: 16 }}>
+            <p style={{ fontSize: 13, fontWeight: 700, color: "#6B4E00", margin: 0 }}><UiText text={"A repayment is still being confirmed"} /></p>
+            <p style={{ fontSize: 12, lineHeight: 1.5, color: "#6B4E00", margin: "4px 0 0" }}><UiText text={"Approve the Mobile Money prompt if it is still open. You can pay again after this payment is confirmed or cancelled."} /></p>
+            <button type="button" onClick={() => onNavigate("transaction-history")} style={{ marginTop: 10, minHeight: 40, padding: "0 14px", borderRadius: 10, border: "1px solid #E7C875", background: "white", color: "#6B4E00", fontSize: 13, fontWeight: 700, cursor: "pointer" }}><UiText text={"View transactions"} /></button>
+          </div>
+        )}
+        {outstanding != null && !pending && (
           <div style={{ background: "white", borderRadius: 16, padding: "16px", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
             <p style={{ fontSize: 13, fontWeight: 700, color: "#374151", margin: "0 0 12px" }}><UiText text={"Repayment amount"} /></p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
@@ -141,18 +151,19 @@ export function MakePaymentScreen({ onNavigate }: Props) {
                 </button>
               ))}
             </div>
-            <label style={{ fontSize: 12, fontWeight: 600, color: "#374151", display: "block", marginBottom: 6 }}><UiText text={"Custom amount"} /></label>
+            <label htmlFor="repayment-amount" style={{ fontSize: 12, fontWeight: 600, color: "#374151", display: "block", marginBottom: 6 }}><UiText text={"Custom amount"} /></label>
             <input
+              id="repayment-amount"
               inputMode="numeric"
               type="number"
               min={1}
               max={outstanding}
-              step={500}
+              step={1}
               value={amount ?? ""}
               onChange={(e) => setAmount(e.target.value === "" ? null : Number(e.target.value))}
               style={{ width: "100%", height: 50, borderRadius: 12, border: "1.5px solid #DCE5EE", padding: "0 16px", fontSize: 18, fontWeight: 800, color: "#1768B5", background: "#F8FAFC", outline: "none", boxSizing: "border-box" }}
             />
-            {amount != null && (amount <= 0 || amount > outstanding) && <p style={{ fontSize: 11, color: "#B42318", margin: "6px 0 0" }}><UiText text={"Enter a positive amount no greater than the outstanding balance."} /></p>}
+            {amount != null && !validAmount && <p role="alert" style={{ fontSize: 11, color: "#B42318", margin: "6px 0 0" }}><UiText text={"Enter a whole amount no greater than the outstanding balance."} /></p>}
           </div>
         )}
 
@@ -161,19 +172,19 @@ export function MakePaymentScreen({ onNavigate }: Props) {
             <div style={{ width: 42, height: 42, borderRadius: 12, background: "#EDF5FC", display: "grid", placeItems: "center" }}><Smartphone size={20} color="#1768B5" /></div>
             <div>
               <p style={{ fontSize: 13, fontWeight: 700, color: "#1F2937", margin: 0 }}><UiText text={"Verified Mobile Money"} /></p>
-              <p style={{ fontSize: 11, color: "#64748B", margin: "2px 0 0" }}><UiText text={"Kuula sends the collection prompt only to "} />{maskPhone(state.user?.phone)}.</p>
+              <p style={{ fontSize: 11, color: "#56657A", margin: "2px 0 0" }}><UiText text={"Kuula sends the collection prompt only to "} />{maskPhone(state.user?.phone)}.</p>
             </div>
           </div>
         </div>
 
-        {amount != null && outstanding != null && <div style={{ padding: 16, background: "white", borderRadius: 16 }} aria-live="polite">
-          <strong>Payment breakdown</strong>
+        {!pending && validAmount && <div style={{ padding: 16, background: "white", borderRadius: 16 }} aria-live="polite">
+          <strong><UiText text={"Payment breakdown"} /></strong>
           {quote && quote.loanCredit === amount ? <>
-            <p>Applied to loan: {ugx(quote.loanCredit)}</p>
-            <p>Kuula payment fee (3%): {ugx(quote.customerFee)}</p>
-            <p><strong>Total deducted from your phone: {ugx(quote.totalDebit)}</strong></p>
-            <p style={{ fontSize: 12 }}>The 3% fee is added to your repayment amount. Only {ugx(quote.loanCredit)} reduces your loan. MarzPay charges Kuula separately; its charge may differ from this fixed customer fee.</p>
-          </> : <p role={quoteError ? "alert" : undefined}>{quoteError || "Calculating provider fees…"}</p>}
+            <p>{uiText("Applied to loan")}: {ugx(quote.loanCredit)}</p>
+            <p>{uiText("Kuula payment fee (3%)")}: {ugx(quote.customerFee)}</p>
+            <p><strong>{uiText("Total deducted from your phone")}: {ugx(quote.totalDebit)}</strong></p>
+            <p style={{ fontSize: 12 }}>{uiText("The 3% fee is added to your repayment amount. Only {{amount}} reduces your loan. MarzPay charges Kuula separately; its charge may differ from this fixed customer fee.", { amount: ugx(quote.loanCredit) })}</p>
+          </> : <p role={quoteError ? "alert" : undefined}>{quoteError || uiText("Calculating payment fees…")}</p>}
         </div>}
         <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 12px", borderRadius: 10, background: "#EDF5FC", border: "1px solid #BCD7F0" }}>
           <Lock size={14} color="#1768B5" style={{ marginTop: 1 }} />
@@ -184,7 +195,7 @@ export function MakePaymentScreen({ onNavigate }: Props) {
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 16px 36px", background: "white", borderTop: "1px solid #E2E8F0" }}>
         {payError && <p role="alert" style={{ fontSize: 12, color: "#B42318", fontWeight: 600, textAlign: "center", margin: "0 0 8px" }}>{payError}</p>}
         <button onClick={() => { void pay(); }} disabled={!canPay} style={{ width: "100%", height: 52, borderRadius: 14, background: "#1768B5", color: "white", fontSize: 16, fontWeight: 700, border: "none", cursor: canPay ? "pointer" : "not-allowed", opacity: canPay ? 1 : 0.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
-          <UiText text={loading ? "Starting Mobile Money prompt…" : quote && quote.loanCredit === amount ? `Pay ${ugx(quote.totalDebit)} including fee` : "Pay"} />
+          <UiText text={loading ? "Starting Mobile Money prompt…" : !pending && quote && quote.loanCredit === amount ? `Pay ${ugx(quote.totalDebit)} including fee` : "Pay"} />
         </button>
       </div>
     </div>
