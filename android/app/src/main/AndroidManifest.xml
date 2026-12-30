@@ -61,8 +61,8 @@
     <!-- CAMERA feature is not required — app is usable on devices without a
          camera (KYC then asks the user to upload an existing photo). -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
     <!-- Strip any hardware features that plugins may inject -->
-    <uses-feature android:name="android.hardware.location" android:required="false" tools:node="remove" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" tools:node="remove" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" tools:node="remove" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" tools:node="remove" />
