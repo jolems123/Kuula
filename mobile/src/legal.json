@@ -1,0 +1,202 @@
+{
+ "privacy": [
+  [
+   "h1",
+   "Privacy policy"
+  ],
+  [
+   "p",
+   "Kuula Microfinance Limited. This policy covers the Kuula app and this website."
+  ],
+  [
+   "h2",
+   "Information we collect"
+  ],
+  [
+   "li",
+   "Your name, phone number, email address and date of birth."
+  ],
+  [
+   "li",
+   "Your National ID details and photos of the card, and your portrait."
+  ],
+  [
+   "li",
+   "Your business details, business photos and business address."
+  ],
+  [
+   "li",
+   "The income, expenses and debts you declare."
+  ],
+  [
+   "li",
+   "The names and phone numbers of two guarantor contacts that you type in. We never read your phone's contact list."
+  ],
+  [
+   "li",
+   "Your loans, repayments and Mobile Money payment references."
+  ],
+  [
+   "li",
+   "Your messages to our support team."
+  ],
+  [
+   "li",
+   "Basic device information recorded at each sign-in."
+  ],
+  [
+   "h2",
+   "Phone permissions"
+  ],
+  [
+   "p",
+   "Camera and photos you choose: to add your ID, portrait and business photos."
+  ],
+  [
+   "p",
+   "Location: only when you tap the button to pin your business. We do not track you in the background. You can place the pin by hand instead."
+  ],
+  [
+   "p",
+   "Notifications: only if you allow them, to alert you about your loans and account. We keep a delivery address for your phone and erase it when you sign out or delete your account."
+  ],
+  [
+   "p",
+   "Fingerprint or face unlock: only if you turn it on. Your phone does the check; Kuula never receives your fingerprint or face data."
+  ],
+  [
+   "p",
+   "The app does not read your contacts, text messages, call log or photo gallery, and contains no advertising."
+  ],
+  [
+   "h2",
+   "How we use it"
+  ],
+  [
+   "p",
+   "To confirm your identity, assess your application, send your loan, collect repayments, answer you, prevent fraud and meet our legal duties. We do not sell your information."
+  ],
+  [
+   "h2",
+   "Who we share it with"
+  ],
+  [
+   "li",
+   "The National Identification and Registration Authority (NIRA), for identity checks."
+  ],
+  [
+   "li",
+   "MTN, Airtel and our payment provider, to send and collect money."
+  ],
+  [
+   "li",
+   "Credit reference bureaus, for credit reporting."
+  ],
+  [
+   "li",
+   "Regulators and authorities, when the law requires it."
+  ],
+  [
+   "li",
+   "Suppliers that host our systems and deliver our messages, acting on our instructions."
+  ],
+  [
+   "h2",
+   "How we protect it"
+  ],
+  [
+   "p",
+   "Information is encrypted when it is sent. Identity photos are kept in encrypted storage, only authorised staff can view them, and each view is recorded."
+  ],
+  [
+   "h2",
+   "How long we keep it"
+  ],
+  [
+   "p",
+   "We keep identity, loan and payment records for as long as Ugandan lending and anti-money-laundering rules require, up to 10 years. Other information is erased when you delete your account."
+  ],
+  [
+   "h2",
+   "Your rights"
+  ],
+  [
+   "p",
+   "You can ask to see, correct or delete your information by writing to privacy@kuulapp.com. You can also delete your account yourself."
+  ],
+  [
+   "h2",
+   "Children"
+  ],
+  [
+   "p",
+   "Kuula is for people aged 18 and over."
+  ]
+ ],
+ "terms": [
+  [
+   "h1",
+   "Terms of service"
+  ],
+  [
+   "p",
+   "These are the terms for using the Kuula app. Each loan also has its own agreement, which states the full cost and which you accept separately."
+  ],
+  [
+   "h2",
+   "Who can use Kuula"
+  ],
+  [
+   "p",
+   "You must be at least 18 years old, a Ugandan citizen or resident, and hold a valid National ID (NIN)."
+  ],
+  [
+   "h2",
+   "Loans"
+  ],
+  [
+   "p",
+   "Loans use simple interest that is never compounded. Your offer and agreement state the rate, every charge, the total to repay and the due date before you accept. A late payment may attract a one-time fee within regulatory limits."
+  ],
+  [
+   "h2",
+   "What is not allowed"
+  ],
+  [
+   "p",
+   "You may not give false information, use loan funds for illegal activities, attempt to defraud Kuula or other users, or create more than one account."
+  ],
+  [
+   "h2",
+   "Suspension"
+  ],
+  [
+   "p",
+   "Kuula may suspend an account for repeated defaults, fraud or breaking these terms."
+  ],
+  [
+   "h2",
+   "Closing your account"
+  ],
+  [
+   "p",
+   "You can delete your account at any time once no application or loan is open."
+  ],
+  [
+   "h2",
+   "Governing law"
+  ],
+  [
+   "p",
+   "These terms are governed by the laws of Uganda."
+  ],
+  [
+   "h2",
+   "Questions"
+  ],
+  [
+   "p",
+   "Write to support@kuulapp.com."
+  ]
+ ]
+}
