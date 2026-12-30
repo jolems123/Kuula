@@ -181,9 +181,9 @@ export function MakePaymentScreen({ onNavigate }: Props) {
           <strong><UiText text={"Payment breakdown"} /></strong>
           {quote && quote.loanCredit === amount ? <>
             <p>{uiText("Applied to loan")}: {ugx(quote.loanCredit)}</p>
-            <p>{uiText("Kuula payment fee (3%)")}: {ugx(quote.customerFee)}</p>
+            {quote.customerFee > 0 && <p>{uiText("Kuula payment fee (3%)")}: {ugx(quote.customerFee)}</p>}
             <p><strong>{uiText("Total deducted from your phone")}: {ugx(quote.totalDebit)}</strong></p>
-            <p style={{ fontSize: 12 }}>{uiText("The 3% fee is added to your repayment amount. Only {{amount}} reduces your loan. MarzPay charges Kuula separately; its charge may differ from this fixed customer fee.", { amount: ugx(quote.loanCredit) })}</p>
+            {quote.customerFee > 0 && <p style={{ fontSize: 12 }}>{uiText("The 3% fee is added to your repayment amount. Only {{amount}} reduces your loan. MarzPay charges Kuula separately; its charge may differ from this fixed customer fee.", { amount: ugx(quote.loanCredit) })}</p>}
           </> : <p role={quoteError ? "alert" : undefined}>{quoteError || uiText("Calculating payment fees…")}</p>}
         </div>}
         <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 12px", borderRadius: 10, background: "#EDF5FC", border: "1px solid #BCD7F0" }}>
@@ -195,7 +195,7 @@ export function MakePaymentScreen({ onNavigate }: Props) {
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 16px 36px", background: "white", borderTop: "1px solid #E2E8F0" }}>
         {payError && <p role="alert" style={{ fontSize: 12, color: "#B42318", fontWeight: 600, textAlign: "center", margin: "0 0 8px" }}>{payError}</p>}
         <button onClick={() => { void pay(); }} disabled={!canPay} style={{ width: "100%", height: 52, borderRadius: 14, background: "#1768B5", color: "white", fontSize: 16, fontWeight: 700, border: "none", cursor: canPay ? "pointer" : "not-allowed", opacity: canPay ? 1 : 0.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
-          <UiText text={loading ? "Starting Mobile Money prompt…" : !pending && quote && quote.loanCredit === amount ? `Pay ${ugx(quote.totalDebit)} including fee` : "Pay"} />
+          <UiText text={loading ? "Starting Mobile Money prompt…" : !pending && quote && quote.loanCredit === amount ? `Pay ${ugx(quote.totalDebit)}${quote.customerFee > 0 ? " including fee" : ""}` : "Pay"} />
         </button>
       </div>
     </div>

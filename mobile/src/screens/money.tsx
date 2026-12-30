@@ -54,7 +54,7 @@ export function Pay() {
   const quick = [...new Set([Math.round(due / 4), Math.round(due / 2), due])].filter((n) => n > 0).sort((a, b) => a - b);
   return <Screen onRefresh={refresh} refreshing={refreshing} footer={data.pending ? <Button title="View transactions" onPress={() => nav.navigate("Tabs", { screen: "Activity" })} /> : <>
     <ErrorBox>{failed || error}</ErrorBox>
-    <Button title={busy ? "Starting Mobile Money prompt…" : ready ? "Pay {{amount}} including fee" : "Pay"} values={ready ? { amount: ugx(ready.totalDebit) } : undefined} busy={busy} disabled={!ready} onPress={() => { void pay(); }} />
+    <Button title={busy ? "Starting Mobile Money prompt…" : ready ? (ready.customerFee > 0 ? "Pay {{amount}} including fee" : "Pay {{amount}}") : "Pay"} values={ready ? { amount: ugx(ready.totalDebit) } : undefined} busy={busy} disabled={!ready} onPress={() => { void pay(); }} />
   </>}>
     <Card style={{ backgroundColor: C.navy, borderColor: C.navy, padding: 20, gap: 4 }}><T k="small" color="#BBD0E5">Outstanding Balance</T><T k="money" raw color="#fff">{ugx(due)}</T><T k="small" color="#D5E4F3">{data.label}</T></Card>
     {data.pending ? <Banner tone="warn" title="A repayment is still being confirmed">Approve the Mobile Money prompt if it is still open. You can pay again after this payment is confirmed or cancelled.</Banner> : <>

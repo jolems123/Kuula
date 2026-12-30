@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { acceptedPaymentFees, PAYMENT_FEE_POLICY, COLLECTION_BPS, payoutQuote, payoutFee, type PaymentFeeDisclosure } from "./payment-fees.js";
+import { acceptedPaymentFees, PAYMENT_FEE_POLICY, payoutFee, type PaymentFeeDisclosure } from "./payment-fees.js";
 import { Prisma } from "@prisma/client";
 import prisma from "./prisma.js";
 import { AppError } from "../middleware/error-handler.js";
@@ -206,20 +206,13 @@ async function destinationCommittedToday(params: {
   return Number(rows[0]?.committed || 0);
 }
 
-export async function customerPaymentFeeDisclosure(params: { amount: number; phone: string; channel: string }): Promise<PaymentFeeDisclosure> {
+/** The payout plan frozen into a new agreement: the whole principal, split only by provider limits. */
+export async function customerPayoutPlan(params: { amount: number; phone: string; channel: string }): Promise<PaymentFeeDisclosure> {
   const network = networkFromChannel(params.channel);
   const limit = await providerLimit({ network, beneficiaryType: "customer", beneficiaryReference: params.phone });
-  let quoted;
-  try { quoted = payoutQuote(params.amount); }
-  catch (error) { throw new AppError(error instanceof Error ? error.message : "Payout fees unavailable", 422); }
-  const netLegs = splitDisbursementAmount(quoted.net, Math.min(5_000_000, Number(limit.max_single_amount)), Number(limit.min_amount));
-  let unallocatedFee = quoted.customerFee;
-  const legs = netLegs.map((net, index) => {
-    const customerFee = index === netLegs.length - 1 ? unallocatedFee : Math.floor(quoted.customerFee * net / quoted.net);
-    unallocatedFee -= customerFee;
-    return { budget: net + customerFee, net, customerFee };
-  });
-  return { policyVersion: PAYMENT_FEE_POLICY, principal: params.amount, payoutFee: quoted.customerFee, netDisbursement: quoted.net, collectionBps: COLLECTION_BPS, legs };
+  const legs = splitDisbursementAmount(params.amount, Math.min(5_000_000, Number(limit.max_single_amount)), Number(limit.min_amount))
+    .map((net) => ({ budget: net, net, customerFee: 0 }));
+  return { policyVersion: PAYMENT_FEE_POLICY, principal: params.amount, payoutFee: 0, netDisbursement: params.amount, collectionBps: 0, legs };
 }
 
 export async function createCustomerDisbursementBatch(params: {

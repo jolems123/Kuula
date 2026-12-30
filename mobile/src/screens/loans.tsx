@@ -216,6 +216,6 @@ export function Calculator() {
       <T k="label">How long do you need to repay?</T><Chips>{TERM_OPTIONS.map((n) => <Chip key={n} title="{{count}} days" values={{ count: n }} on={term === n} onPress={() => setTerm(n)} />)}</Chips></Card>
     {quote && <Card style={{ gap: 0 }}><T k="small">Estimated loan plus interest</T><T k="money" raw>{ugx(quote.principal + quote.interest)}</T>
       <Row label="You borrow" value={ugx(quote.principal)} /><Row label="Interest" value={ugx(quote.interest)} /><Row label="Yearly interest rate" value={`${(PRICING.MAX_APR * 100).toFixed(1)}%`} last /></Card>}
-    <Banner title="This is an estimate">It uses Kuula's highest interest rate and simple interest. Payment fees are not included. Your loan offer shows the exact interest, every fee, the amount you receive and the total to repay before you accept anything.</Banner>
+    <Banner title="This is an estimate">It uses Kuula's highest interest rate and simple interest. Kuula pays the Mobile Money charges. Your loan offer shows the exact interest, every fee, the amount you receive and the total to repay before you accept anything.</Banner>
   </Screen>;
 }

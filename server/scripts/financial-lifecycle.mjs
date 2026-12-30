@@ -128,10 +128,12 @@ try {
   step("accepting needs the signed agreement and moves no money: the payout waits for release");
   await call("POST", `/api/loans/${applicationId}/accept`, { token: C, expect: 409 });
   const { paymentFees } = await call("GET", `/api/loans/${applicationId}/payment-fees`, { token: C });
-  assert.equal(paymentFees.netDisbursement, 97000);
-  assert.equal(paymentFees.payoutFee, 3000);
+  assert.equal(paymentFees, null, "Kuula pays the payment charges, so none are disclosed to the customer");
   await call("POST", `/api/loans/${applicationId}/agreement/accept`, { token: C, body: { clientContext: { source: "ci-no-fee-consent" } }, expect: 422 });
-  const agreement = await call("POST", `/api/loans/${applicationId}/agreement/accept`, { token: C, body: { clientContext: { source: "ci", signatureVersion: "typed_name_v1", signedByName: demoUser.fullName, explicitConsent: true, paymentFeePolicy: paymentFees.policyVersion, netDisbursement: paymentFees.netDisbursement, payoutFee: paymentFees.payoutFee } } });
+  const sign = (terms, expect = 200) => call("POST", `/api/loans/${applicationId}/agreement/accept`, { token: C, body: { clientContext: { source: "ci", signatureVersion: "typed_name_v1", signedByName: demoUser.fullName, explicitConsent: true, ...terms } }, expect });
+  await sign({ paymentFeePolicy: "kuula-fixed-three-percent-2026-11-06", netDisbursement: 97000, payoutFee: 3000 }, 409);
+  await sign({}, 409);
+  const agreement = await sign({ paymentFeePolicy: null, netDisbursement: 100000, payoutFee: 0 });
   assert.equal(agreement.ok, true);
   const accepted = await call("POST", `/api/loans/${applicationId}/accept`, { token: C });
   assert.equal(accepted.disbursement.status, "awaiting_release");
@@ -161,7 +163,7 @@ try {
   assert.ok(disbursementRef);
   const liquidity = await call("GET", "/api/admin/liquidity", { token: A });
   assert.equal(liquidity.wallet.availableUgx, Number(process.env.FAKE_MARZPAY_BALANCE || 50_000_000));
-  assert.equal(liquidity.committed.inFlight, 98500, "a released payout counts as committed until it settles");
+  assert.equal(liquidity.committed.inFlight, 101500, "a released payout counts as committed until it settles");
   const payoutTx = await prisma.transaction.findUnique({ where: { reference: disbursementRef } });
   assert.equal(payoutTx.providerFee, BigInt(1500), "send-money charge from the create response is stored");
   assert.ok(payoutTx.transactionId, "MarzPay transaction uuid is stored");
@@ -183,23 +185,22 @@ try {
   assert.equal(settledPayout.settled, true);
   const status = await call("GET", `/api/loans/${applicationId}/disbursement`, { token: C });
   assert.equal(status.disbursement.status, "settled");
-  assert.equal(status.disbursement.totalSettled, 97000);
+  assert.equal(status.disbursement.totalSettled, 100000);
   const replay = await webhook(finalPayout, 200);
   assert.equal(replay.settled, false, "a repeated callback changes nothing");
   const payoutJournal = await prisma.journal.findUnique({ where: { transactionId: payoutTx.id }, include: { entries: true } });
   assert.deepEqual(
     payoutJournal.entries.map((entry) => `${entry.accountCode}:${entry.direction}:${entry.amount}`).sort(),
-    ["LOAN_PRINCIPAL_RECEIVABLE:debit:100000", "MOBILE_MONEY_CLEARING:credit:98500", "PAYMENT_FEE_INCOME:credit:3000", "PROVIDER_FEE_EXPENSE:debit:1500"],
+    ["LOAN_PRINCIPAL_RECEIVABLE:debit:100000", "MOBILE_MONEY_CLEARING:credit:101500", "PROVIDER_FEE_EXPENSE:debit:1500"],
   );
   await assert.rejects(prisma.journalEntry.updateMany({ where: { journalId: payoutJournal.id }, data: { amount: BigInt(1) } }), /append-only/);
 
   step("partial repayment confirmed by a status lookup, without any callback");
   const quote = amount => call("POST", "/api/loans/repayment/payment-quote", { token: C, body: { amount } });
   const q10 = await quote(10000);
-  assert.equal(q10.totalDebit, 10300);
-  assert.equal(q10.customerFee, 300);
-  await call("POST", "/api/loans/repayment/pay", { token: C, body: { amount: 10000 }, expect: 409 });
-  await call("POST", "/api/loans/repayment/pay", { token: C, body: { amount: 10000, feeConsent: { ...q10, totalDebit: 10000 } }, expect: 409 });
+  assert.equal(q10.totalDebit, 10000);
+  assert.equal(q10.customerFee, 0);
+  await call("POST", "/api/loans/repayment/pay", { token: C, body: { amount: 10000, feeConsent: { ...q10, totalDebit: 10300 } }, expect: 409 });
   const payment = await call("POST", "/api/loans/repayment/pay", { token: C, body: { amount: 10000, feeConsent: q10 } });
   assert.ok(payment.reference && payment.uuid);
   await call("POST", "/api/loans/repayment/pay", { token: C, body: { amount: 5000 }, expect: 409 });
@@ -248,8 +249,8 @@ try {
   assert.ok(loanInterest > 0 && loanInterest < 10000, "the first 10,000 payment covers all interest");
   const credits = async (transactionId) => Object.fromEntries((await prisma.journalEntry.findMany({ where: { journal: { transactionId }, direction: "credit" } }))
     .map((entry) => [entry.accountCode, Number(entry.amount)]));
-  assert.deepEqual(await credits(paymentTx.id), { INTEREST_INCOME: loanInterest, LOAN_PRINCIPAL_RECEIVABLE: 10000 - loanInterest - loanFees, LOAN_FEE_INCOME: loanFees, PAYMENT_FEE_INCOME: q10.customerFee });
-  assert.deepEqual(await credits(uncertainTx.id), { LOAN_PRINCIPAL_RECEIVABLE: 20000, PAYMENT_FEE_INCOME: 600 });
+  assert.deepEqual(await credits(paymentTx.id), { INTEREST_INCOME: loanInterest, LOAN_PRINCIPAL_RECEIVABLE: 10000 - loanInterest - loanFees, LOAN_FEE_INCOME: loanFees });
+  assert.deepEqual(await credits(uncertainTx.id), { LOAN_PRINCIPAL_RECEIVABLE: 20000 });
   const receivable = await prisma.journalEntry.groupBy({ by: ["direction"], where: { accountCode: "LOAN_PRINCIPAL_RECEIVABLE" }, _sum: { amount: true } });
   const byDirection = Object.fromEntries(receivable.map((row) => [row.direction, Number(row._sum.amount)]));
   assert.equal(byDirection.debit - byDirection.credit, 100000 - (30000 - loanInterest - loanFees), "principal receivable equals principal not yet repaid");
@@ -301,11 +302,11 @@ try {
   assert.ok(!openQueue.transactions.some((row) => row.reference === orphanReference), "a fully refunded payment leaves the open queue");
   assert.equal((await call("GET", "/api/admin/reconciliation/trial-balance", { token: A })).balanced, true);
 
-  step("fixed customer fees stay at 3% when provider costs differ, and full repayment closes the loan");
+  step("the customer is credited in full whatever MarzPay charges Kuula, and full repayment closes the loan");
   const q1 = await quote(1000);
   const savingPayment = await call("POST", "/api/loans/repayment/pay", { token: C, body: { amount: 1000, feeConsent: q1 } });
   const savingCallback = await fakeSettle(savingPayment.reference, "completed");
-  savingCallback.transaction.charge = { raw: q1.customerFee - 1, currency: "UGX" };
+  savingCallback.transaction.charge = { raw: 29, currency: "UGX" };
   assert.notEqual((await webhook(savingCallback, 200)).unapplied, true);
   const savingTx = await prisma.transaction.findUniqueOrThrow({ where: { reference: savingPayment.reference } });
   const savingEntries = await prisma.journalEntry.findMany({ where: { journal: { transactionId: savingTx.id }, accountCode: "UNAPPLIED_CUSTOMER_FUNDS" } });
@@ -316,7 +317,9 @@ try {
   const fullQuote = await quote(remaining);
   const full = await call("POST", "/api/loans/repayment/pay", { token: C, body: { amount: remaining, feeConsent: fullQuote } });
   const fullCallback = await fakeSettle(full.reference, "completed");
+  delete fullCallback.transaction.charge; // MarzPay did not state its charge
   assert.equal((await webhook(fullCallback, 200)).settled, true);
+  assert.equal((await prisma.transaction.findUniqueOrThrow({ where: { reference: full.reference } })).reconciliationStatus, "fee_unconfirmed", "finance is asked to confirm a charge Kuula has to pay");
   assert.equal((await webhook(fullCallback, 200)).settled, false);
   assert.equal((await call("GET", "/api/loans/repayment", { token: C })).repayment, null);
   assert.equal((await prisma.loanApplication.findUniqueOrThrow({ where: { id: applicationId } })).status, "paid");

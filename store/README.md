@@ -5,31 +5,16 @@ How to build it is in `mobile/README.md`. The older app (version 2.4.1, in `andr
 
 ## Do not submit yet: decisions and blockers
 
-### 1. The 3% payment fees break Apple's price limit
+### 1. Payment fees: decided, waiting to go live
 
-New loan agreements take 3% from the payout and add 3% to each repayment
-(`server/src/lib/payment-fees.ts`). Apple allows at most **36% a year including all costs
-and fees**. With 33.6% interest plus both fees, the real yearly cost is:
+Kuula decided on 30 December 2026 to pay the Mobile Money charges itself on new loans. The customer
+receives the full principal and nothing is added to a repayment, so the full yearly cost is at most
+33.6%, inside Apple's 36% limit.
 
-| Loan term | Interest only | Interest and both 3% fees |
-|---|---|---|
-| 61 days | 33.6% | **72.7%** |
-| 90 days | 33.6% | **60.8%** |
-| 120 days | 33.6% | **54.5%** |
-| 180 days | 33.6% | **48.2%** |
-| 365 days | 33.6% | **41.9%** |
-
-(One repayment at the end of the term, measured on the money the customer receives.)
-
-Keeping only one of the two fees still gives 37.6% to 53.1%, so that does not pass either.
-The website, the app's About, Help and Terms screens and the calculator also say "no fees",
-"no hidden fees" or "all-in 33.6%". That is untrue while the fees are charged, and it is a
-problem with customers and the regulator as well as the stores.
-
-**Recommended:** Kuula pays the Mobile Money fees itself on new loans. Every published claim
-then becomes true and both stores' price rules can be met. The listing text below is written for that.
-If the fees stay, do not submit to Apple, correct the website and app wording, and replace
-33.6% with 72.7% in the Google text.
+- **This must be merged and deployed before the app is submitted.** Until then the live server still offers the 3% fees.
+- Loans signed before that keep the 3% terms their customers agreed to, until they are repaid. The app shows those customers their fees.
+- **Do not add other charges to a loan offer.** Loan officers can still add an itemized charge. Kuula counts it
+  inside the 33.6% limit, but the website says there are no application, processing or disbursement fees.
 
 ### 2. Only Kuula can supply these
 
@@ -87,7 +72,6 @@ TibaPay is not in the native app, so the stores have nothing to ask about health
 
 Upload in number order. Every screen is drawn by the native app's own code, run in a browser, with invented
 customers and businesses. Retake them on a phone if anything looks different there.
-If the fees stay, retake `2-choose-amount`: it shows a total of UGX 1,082,849, which leaves the fees out.
 
 ## Listing text
 
@@ -215,13 +199,13 @@ neither can trigger a real payout or collection. Do not turn on `VITE_REVIEWER_M
 - It is for customers only. Staff keep using the website.
 - The shortest loan is 61 days, on both stores. The website still offers 30, 45 and 60 days.
 - Android targets version 16 (API 36). Precise location, photo library and background permissions are left out.
-- The 3% fees are shown before the customer accepts. It makes no "no hidden fees" or "BOU Regulated" claim.
+- Kuula pays the Mobile Money charges on new loans; the offer shows every cost before the customer accepts. It makes no "no hidden fees" or "BOU Regulated" claim.
 - Deleting an account erases personal data.
 
 ## Order of work
 
-1. Decide on the fees and gather the items in section 2.
-2. Merge and deploy, then open the three new web pages.
+1. Gather the items in section 2.
+2. Merge and deploy (this also switches new loans to no payment fees), then open the three new web pages.
 3. Build the native app with the workflows in `mobile/codemagic.yaml` (see `mobile/README.md`). They make signed files but do not upload them.
 4. Google: upload to **Internal testing**, test on a phone, then move to production.
    Newer personal accounts need a longer closed test; organisation accounts normally do not.

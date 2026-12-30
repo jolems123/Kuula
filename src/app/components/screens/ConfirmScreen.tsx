@@ -112,7 +112,7 @@ export function ConfirmScreen({ onNavigate }: Props) {
     { label: "Requested", value: `${dateStr} · ${timeStr}` },
     { label: "Method", value: method },
     { label: "Provider state", value: providerStatus },
-    ...(payment?.loanCredit !== undefined ? [{ label: "Requested loan credit", value: formatUGX(payment.loanCredit) }, { label: "Disclosed customer fee", value: formatUGX(payment.customerFee ?? 0) }] : []),
+    ...(payment?.loanCredit !== undefined ? [{ label: "Requested loan credit", value: formatUGX(payment.loanCredit) }, ...(payment.customerFee ? [{ label: "Disclosed customer fee", value: formatUGX(payment.customerFee) }] : [])] : []),
     ...(actualProviderFee !== null ? [{ label: "Actual provider fee", value: formatUGX(actualProviderFee) }] : []),
   ];
 

@@ -35,7 +35,7 @@ export interface Disbursement {
 export interface PaymentFees { policyVersion: string; principal: number; payoutFee: number; netDisbursement: number; collectionBps: number }
 export interface PaymentQuote { policyVersion: string; loanCredit: number; customerFee: number; totalDebit: number }
 export interface Repayment { loanId?: string; total?: number; amountPaid?: number; amount_paid?: number; due_date?: string; collection?: { stage: string; label: string; daysToDue: number } }
-export interface AgreementReceipt { signed: boolean; accepted?: boolean; acceptedAt: string | null; signedByName: string | null; signatureMethod: string | null }
+export interface AgreementReceipt { signed: boolean; accepted?: boolean; acceptedAt: string | null; signedByName: string | null; signatureMethod: string | null; agreementVersion?: string | null }
 export interface Txn {
   id: string; type: string; amount: number; status: string; reference: string; createdAt: string;
   loanId?: string; customerFee?: number; providerFee?: number; providerStatus?: string;

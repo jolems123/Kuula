@@ -232,7 +232,7 @@ export function About() {
   return <Screen>
     <View style={{ alignItems: "center", gap: 10, paddingVertical: 20 }}><Logo size={46} /><T color={C.muted} center values={{ version: APP_VERSION }}>{"Version {{version}}"}</T></View>
     <Card style={{ gap: 0, paddingVertical: 6 }}><Row label="Lender" value="Kuula Microfinance Limited" /><Row label="Maximum interest rate" value={`${data?.maxAprPercent ?? 33.6}%`} /><Row label="Interest type" value="Simple, never compounded" translate /><Row label="Loan term" last value={tr("{{min}} to {{max}} days", { min: TERM_OPTIONS[0], max: TERM_OPTIONS[TERM_OPTIONS.length - 1] })} /></Card>
-    <Banner>Fees may apply as well as interest. Your loan offer shows every charge and the full cost before you accept.</Banner>
+    <Banner>Kuula pays the Mobile Money charges on new loans. Your loan offer shows every cost before you accept.</Banner>
     <Card style={menu}><MenuRow icon={FileText} title="Terms of Service" onPress={() => nav.navigate("Terms")} /><MenuRow icon={ShieldCheck} title="Privacy Notice" onPress={() => nav.navigate("Privacy")} /><MenuRow icon={Globe} title="www.kuulapp.com" onPress={() => openWeb("https://www.kuulapp.com")} last /></Card>
     <T k="small" center raw>{`© ${new Date().getFullYear()} Kuula Microfinance Limited\nKampala, Uganda`}</T>
   </Screen>;

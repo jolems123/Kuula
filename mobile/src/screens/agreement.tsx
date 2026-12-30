@@ -64,7 +64,7 @@ export function Agreement() {
     meta: [
       ["Lender", "Kuula Microfinance Limited"], ["Borrower", borrower], ["National ID", user?.nationalId ?? "—"], ["Principal", ugx(loan.amount)], ["Total Repayment", ugx(loan.total ?? 0)],
       ...(partner ? [["Verified Payee", payeeOf(loan)], ["Invoice / Order", loan.invoiceReference || "Recorded in application"]] as Array<[string, string]> : []),
-      ["Status", receipt.signed ? "ELECTRONICALLY SIGNED" : signed ? "Acceptance recorded; verified signature evidence unavailable" : "DRAFT — NOT SIGNED"], ["Terms version", AGREEMENT_VERSION],
+      ["Status", receipt.signed ? "ELECTRONICALLY SIGNED" : signed ? "Acceptance recorded; verified signature evidence unavailable" : "DRAFT — NOT SIGNED"], ["Terms version", receipt.agreementVersion ?? AGREEMENT_VERSION],
     ],
     tables: [
       { title: "Terms", head: ["Clause", "Detail"], rows: clauses.map((c) => [c.title, c.body]) },

@@ -2,8 +2,8 @@ import { assignInitialLoanOfficer } from "../lib/auto-assign-officer.js";
 import { notifyLoanCustomer } from "../lib/loan-customer-notifications.js";
 import crypto from "node:crypto";
 import { roleLevel } from "../lib/credit-roles.js";
-import { customerPaymentFeeDisclosure } from "../lib/disbursements.js";
-import { acceptedPaymentFees, collectionQuote, PAYMENT_FEE_POLICY } from "../lib/payment-fees.js";
+import { customerPayoutPlan } from "../lib/disbursements.js";
+import { collectionQuote, customerPaidFees } from "../lib/payment-fees.js";
 import { sendGuarantorSms } from "../lib/sms.js";
 import { Router, Request, Response } from "express";
 import { Prisma } from "@prisma/client";
@@ -35,7 +35,7 @@ import {
 
 const router = Router();
 const OPEN_STATUSES = ["pending", "resubmitted", "offered", "disbursing", "active", "overdue"];
-const AGREEMENT_VERSION = "kuula-agreement-2026-11-11";
+const AGREEMENT_VERSION = "kuula-agreement-2026-12-30";
 
 function quoteForRequest(amount: unknown, termDays: unknown): LoanQuote {
   try {
@@ -680,12 +680,12 @@ router.post(
 );
 
 router.get("/:id/payment-fees", authenticateToken, async (req: Request, res: Response) => {
-  const app = await prisma.loanApplication.findUnique({ where: { id: String(req.params.id) }, include: { applicant: true, agreementAcceptance: true, partnerFinancing: true } });
+  const app = await prisma.loanApplication.findUnique({ where: { id: String(req.params.id) }, include: { agreementAcceptance: true } });
   if (!app || app.applicantId !== req.user!.userId) throw new AppError("Loan offer not found", 404);
   if (!["offered", "approved", "disbursing", "active", "overdue", "paid"].includes(app.status)) throw new AppError("Fees are disclosed after approval", 409);
-  const accepted = acceptedPaymentFees(app.agreementAcceptance?.termsSnapshot);
-  const fees = accepted ?? (app.agreementAcceptance || app.partnerFinancing ? null : await customerPaymentFeeDisclosure({ amount: Number(app.amount), phone: providerPhone(app.applicant.phone), channel: app.channel }));
-  res.set("Cache-Control", "private, no-store").json({ paymentFees: fees });
+  // Only a loan signed under the older 3% policy has customer fees. Null means Kuula pays,
+  // and both current and already-installed apps then show exactly that wording.
+  res.set("Cache-Control", "private, no-store").json({ paymentFees: customerPaidFees(app.agreementAcceptance?.termsSnapshot) });
 });
 
 router.get("/:id/offer-charges", authenticateToken, async (req: Request, res: Response) => {
@@ -773,9 +773,10 @@ router.post("/:id/agreement/accept", authenticateToken, async (req: Request, res
   await persistAssessment(application.id, null, current);
   if (!current.approved) throw new AppError(`Loan is no longer eligible: ${current.flags.join(", ")}`, 422);
 
-  const paymentFees = application.partnerFinancing ? null : await customerPaymentFeeDisclosure({ amount: Number(application.amount), phone: providerPhone(application.applicant.phone), channel: application.channel });
-  if (paymentFees && (req.body?.clientContext?.paymentFeePolicy !== PAYMENT_FEE_POLICY || req.body?.clientContext?.netDisbursement !== paymentFees.netDisbursement || req.body?.clientContext?.payoutFee !== paymentFees.payoutFee)) {
-    throw new AppError("Review and accept the current payout and repayment fee disclosure before signing", 409);
+  const paymentFees = application.partnerFinancing ? null : await customerPayoutPlan({ amount: Number(application.amount), phone: providerPhone(application.applicant.phone), channel: application.channel });
+  // A screen opened before the fees were dropped still shows them, so it must be reloaded first.
+  if (paymentFees && ((signature.paymentFeePolicy ?? null) !== null || signature.netDisbursement !== paymentFees.netDisbursement || signature.payoutFee !== 0)) {
+    throw new AppError("The loan terms on your screen are out of date. Reload the agreement and review it before signing", 409);
   }
   const termsSnapshot = {
     paymentFees,
@@ -793,8 +794,9 @@ router.post("/:id/agreement/accept", authenticateToken, async (req: Request, res
     interestType: "simple",
     // Explicitly preserve the additional borrower-facing legal terms in the
     // signed snapshot; they are not silently applied to older acceptances.
-    legalTermsVersion: "kuula-agreement-2026-11-11",
+    legalTermsVersion: AGREEMENT_VERSION,
     legalTerms: {
+      ...(paymentFees ? { paymentCharges: "Kuula pays the Mobile Money provider's charges. The principal is paid in full and no payment fee is added to repayments." } : {}),
       repayment: "Provider-confirmed payments reduce the balance. Due dates and any installments must be supplied in the confirmed loan schedule after settlement.",
       defaultAndRecovery: "Kuula may issue reminders and pursue only lawful recovery procedures. No undisclosed default charge, compounded penalty, harassment, threats or unlawful seizure is authorized.",
       earlySettlement: "Customers may request early settlement and an itemized balance, subject to applicable law and disclosed terms.",
@@ -969,7 +971,7 @@ router.post("/repayment/payment-quote", authenticateToken, async (req: Request, 
   const amount = req.body?.amount;
   if (!Number.isSafeInteger(amount) || amount <= 0 || amount > outstanding) throw new AppError("Payment cannot exceed your outstanding balance", 400);
   const app = await prisma.loanApplication.findFirst({ where: { applicantId: req.user!.userId, loanId: repayment.loanId }, include: { agreementAcceptance: true } });
-  try { res.set("Cache-Control", "private, no-store").json(collectionQuote(amount, Boolean(acceptedPaymentFees(app?.agreementAcceptance?.termsSnapshot)))); }
+  try { res.set("Cache-Control", "private, no-store").json(collectionQuote(amount, Boolean(customerPaidFees(app?.agreementAcceptance?.termsSnapshot)))); }
   catch (error) { throw new AppError(error instanceof Error ? error.message : "Payment quote unavailable", 400); }
 });
 

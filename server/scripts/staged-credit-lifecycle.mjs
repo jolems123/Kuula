@@ -145,8 +145,8 @@ try {
   assert.equal(offer.application.status, "offered");
 
   step("the customer accepts; only an uninvolved finance officer can release the payout");
-  const { paymentFees } = await call("GET", `/api/loans/${id}/payment-fees`, { token: customer.token });
-  await call("POST", `/api/loans/${id}/agreement/accept`, { token: customer.token, body: { clientContext: { source: "ci-staged", signatureVersion: "typed_name_v1", signedByName: customerUser.fullName, explicitConsent: true, paymentFeePolicy: paymentFees.policyVersion, netDisbursement: paymentFees.netDisbursement, payoutFee: paymentFees.payoutFee } } });
+  assert.equal((await call("GET", `/api/loans/${id}/payment-fees`, { token: customer.token })).paymentFees, null, "Kuula pays the payment charges");
+  await call("POST", `/api/loans/${id}/agreement/accept`, { token: customer.token, body: { clientContext: { source: "ci-staged", signatureVersion: "typed_name_v1", signedByName: customerUser.fullName, explicitConsent: true, paymentFeePolicy: null, netDisbursement: 200000, payoutFee: 0 } } });
   const accepted = await call("POST", `/api/loans/${id}/accept`, { token: customer.token });
   assert.equal(accepted.disbursement.status, "awaiting_release");
   await call("POST", `/api/loans/${id}/disbursement/release`, { token: approver.token, expect: 403 });

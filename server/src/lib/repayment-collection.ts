@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import prisma from "./prisma.js";
 import { AppError } from "../middleware/error-handler.js";
-import { acceptedPaymentFees, collectionQuote } from "./payment-fees.js";
+import { collectionQuote, customerPaidFees } from "./payment-fees.js";
 import { writeAuditEvent } from "./audit.js";
 import {
   buildMarzPayWebhookUrl,
@@ -79,11 +79,11 @@ export async function initiateRepaymentCollection(input: RepaymentCollectionInpu
 
   const phone = providerPhone(user.phone);
   const application = await prisma.loanApplication.findFirst({ where: { applicantId: userId, loanId: repayment.loanId }, include: { agreementAcceptance: true } });
-  const recoverFees = Boolean(acceptedPaymentFees(application?.agreementAcceptance?.termsSnapshot));
+  const customerPaysFee = Boolean(customerPaidFees(application?.agreementAcceptance?.termsSnapshot));
   let paymentQuote;
-  try { paymentQuote = collectionQuote(requested, recoverFees); }
+  try { paymentQuote = collectionQuote(requested, customerPaysFee); }
   catch (error) { throw new AppError(error instanceof Error ? error.message : "Payment quote unavailable", 400); }
-  if (recoverFees && (input.feeConsent?.policyVersion !== paymentQuote.policyVersion || input.feeConsent?.totalDebit !== paymentQuote.totalDebit)) throw new AppError("Review and confirm the total debit including provider fees before paying", 409);
+  if ((customerPaysFee || input.feeConsent) && (input.feeConsent?.policyVersion !== paymentQuote.policyVersion || input.feeConsent?.totalDebit !== paymentQuote.totalDebit)) throw new AppError("Review and confirm the total to be deducted from your phone before paying", 409);
   const amount = providerAmount(paymentQuote.totalDebit);
   const callbackUrl = providerCallbackUrl();
   const reference = input.reference ?? createPaymentReference();

@@ -76,7 +76,7 @@ export async function settleMarzPayEvent(event: MarzPayWebhookEvent): Promise<Se
   // the customer's money: settle using the published payout tariff (no published tariff
   // exists for collections, so 0), then flag the fee for finance to confirm.
   let feeEstimated = false;
-  if (ledger.status === "pending" && event.isFinal && event.isSuccess && ledger.customerFee > BigInt(0) && event.charge === null && ledger.providerFee === null) {
+  if (ledger.status === "pending" && event.isFinal && event.isSuccess && ["loan_disbursement_leg", "loan_payment"].includes(ledger.type) && event.charge === null && ledger.providerFee === null) {
     let estimate = 0;
     if (ledger.type === "loan_disbursement_leg") {
       try { estimate = payoutFee(Number(ledger.amount)); } catch { estimate = 0; }

@@ -25,8 +25,8 @@ export function uiText(source: string, values?: Record<string, string | number>)
     if (item) return uiText(`${item[1]} {{number}}`, { number: item[2] });
     const due = /^(?:Due in (\d+) days?|(\d+) days? overdue)$/.exec(text);
     if (due && Number(due[1] ?? due[2]) !== 1) return due[1] ? uiText("Due in {{count}} days", { count: due[1] }) : uiText("{{count}} days overdue", { count: due[2] });
-    const pay = /^Pay (UGX [\d,.]+) including fee$/.exec(text);
-    if (pay) return uiText("Pay {{amount}} including fee", { amount: pay[1] });
+    const pay = /^Pay (UGX [\d,.]+)( including fee)?$/.exec(text);
+    if (pay) return uiText(pay[2] ? "Pay {{amount}} including fee" : "Pay {{amount}}", { amount: pay[1] });
     const longer = /^This amount needs a longer repayment term\. Go back and select (\d+) days, then review and submit again\.$/.exec(text);
     if (longer) return uiText("This amount needs a longer repayment term. Go back and select {{days}} days, then review and submit again.", { days: longer[1] });
     const most = /^With the figures you entered, the most you can request now is (UGX [\d,]+) over (\d+) days\.$/.exec(text);
