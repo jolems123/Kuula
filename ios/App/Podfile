@@ -30,14 +30,12 @@ end
 # Allowed keys (only the features the app uses):
 #   NSCameraUsageDescription          — KYC ID-photo capture
 #   NSPhotoLibraryUsageDescription    — KYC photo upload
-#   NSFaceIDUsageDescription          — biometric app unlock
 #   NSLocationWhenInUseUsageDescription — optional foreground business/visit pin
 #
 # If you add a new permission, add its key to ALLOWED_PRIVACY_KEYS.
 ALLOWED_PRIVACY_KEYS = %w[
   NSCameraUsageDescription
   NSPhotoLibraryUsageDescription
-  NSFaceIDUsageDescription
   NSLocationWhenInUseUsageDescription
 ].freeze
 

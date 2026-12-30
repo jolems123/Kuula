@@ -5,12 +5,10 @@
   Permissions are scoped to the absolute minimum the app needs:
     - INTERNET / ACCESS_NETWORK_STATE — API + WebView
     - CAMERA — KYC ID-photo capture (in-app, user-initiated)
-    - ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION — optional foreground business pin
-    - USE_BIOMETRIC — fingerprint / face unlock for app PIN
-    - VIBRATE — OTP / payment success haptic feedback
-    - POST_NOTIFICATIONS — Android 13+ push notification runtime permission
+    - ACCESS_COARSE_LOCATION — optional foreground business pin, moved by hand on the map
 
-  No contacts, background location, SMS, or call-log permissions — those would conflict
+  Precise location (ACCESS_FINE_LOCATION) is on Google Play's list of permissions that
+  personal-loan apps may not request, so it is stripped below. No contacts, background location, SMS, or call-log permissions — those would conflict
   with Google Play's Personal Loans policy and are not needed.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -20,18 +18,14 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
-    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
-    <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Foreground-only, user-initiated business location. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <!-- ── Explicitly strip dangerous / unnecessary permissions ─────────────── -->
     <!-- These may be injected by Capacitor plugins via manifest merging.
          tools:node="remove" guarantees they NEVER appear in the final APK,
          which prevents Google Play policy flags and reviewer rejections. -->
-    <!-- Foreground-only, user-initiated business/field-visit location. -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_CONTACTS" tools:node="remove" />
     <uses-permission android:name="android.permission.WRITE_CONTACTS" tools:node="remove" />
@@ -51,6 +45,9 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" tools:node="remove" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
     <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" tools:node="remove" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" tools:node="remove" />
@@ -64,7 +61,6 @@
     <!-- CAMERA feature is not required — app is usable on devices without a
          camera (KYC then asks the user to upload an existing photo). -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.fingerprint" android:required="false" />
     <!-- Strip any hardware features that plugins may inject -->
     <uses-feature android:name="android.hardware.location" android:required="false" tools:node="remove" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" tools:node="remove" />
@@ -83,7 +79,7 @@
         android:theme="@style/AppTheme">
 
         <activity
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:name=".MainActivity"
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"

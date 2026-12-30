@@ -6,7 +6,7 @@ const kuulaLogo = "/kuula-logo.svg";
 import { ImageWithFallback } from "../figma/ImageWithFallback";
 import { api, type Compliance } from "../../api/client";
 import { useTranslation } from "react-i18next";
-import { Capacitor } from "@capacitor/core";
+import { minTermForPlatform } from "../../lib/loan-terms";
 
 interface Props { onNavigate: (s: string) => void; }
 
@@ -18,7 +18,7 @@ const FALLBACK_COMPLIANCE: Compliance = {
 export function AboutAppScreen({ onNavigate }: Props) {
   const goBack = useReturnNavigation("settings");
   const [c, setC] = useState<Compliance>(FALLBACK_COMPLIANCE);
-  const minimumTermDays = Capacitor.getPlatform() === "android" ? c.googleMinTermDays : c.minTermDays;
+  const minimumTermDays = minTermForPlatform(c.minTermDays);
   const { t } = useTranslation();
   useEffect(() => { api.compliance().then(setC).catch(() => {}); }, []);
 

@@ -105,8 +105,9 @@ ${body.trim()}
         <ul>
           <li><a href="${APPLY}">Create an account</a></li>
           <li><a href="${SIGN_IN}">Sign in</a></li>
-          <li><a href="${APP}/#/customer-privacy-policy">Privacy policy</a></li>
-          <li><a href="${APP}/#/customer-terms">Terms of service</a></li>
+          <li><a href="/privacy">Privacy policy</a></li>
+          <li><a href="/terms">Terms of service</a></li>
+          <li><a href="/delete-account">Delete your account</a></li>
         </ul>
       </div>
     </div>
@@ -475,7 +476,7 @@ ${closing("Check if your business qualifies", "Create your account and start an 
   <div class="wrap two">
     <div>
       <h2>Your information</h2>
-      <p>We collect what we need to verify your identity and assess your application, keep identity photos in encrypted storage, and limit who on our team can see them. Read our <a href="${APP}/#/customer-privacy-policy">privacy policy</a> for the details.</p>
+      <p>We collect what we need to verify your identity and assess your application, keep identity photos in encrypted storage, and limit who on our team can see them. Read our <a href="/privacy">privacy policy</a> for the details.</p>
     </div>
     <div>
       <h2>Responsible borrowing</h2>
@@ -484,6 +485,136 @@ ${closing("Check if your business qualifies", "Create your account and start an 
   </div>
 </section>
 ${closing("Talk to us or apply", "Have a question about your business and a Kuula loan? Our team is happy to help.")}
+`,
+  },
+  {
+    slug: "privacy",
+    title: "Privacy policy",
+    description: "How Kuula Microfinance Limited collects, uses, shares and protects your personal information, and how to have it deleted.",
+    body: `
+<section class="page-head"><div class="wrap">
+  <h1>Privacy policy</h1>
+  <p>Kuula Microfinance Limited. This policy covers the Kuula app and this website.</p>
+</div></section>
+
+<section class="section">
+  <div class="wrap two">
+    <div>
+      <h2>Information we collect</h2>
+      <ul class="checks">
+        <li>Your name, phone number, email address and date of birth.</li>
+        <li>Your National ID details and photos of the card, and your portrait.</li>
+        <li>Your business details, business photos and business address.</li>
+        <li>The income, expenses and debts you declare.</li>
+        <li>The names and phone numbers of two guarantor contacts that you type in. We never read your phone's contact list.</li>
+        <li>Your loans, repayments and Mobile Money payment references.</li>
+        <li>Your messages to our support team.</li>
+        <li>Basic device information recorded at each sign-in.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Phone permissions</h2>
+      <p><strong>Camera and photos you choose:</strong> to add your ID, portrait and business photos.</p>
+      <p><strong>Location:</strong> only when you tap the button to pin your business. We do not track you in the background. You can place the pin by hand instead.</p>
+      <p>The app does not read your contacts, text messages, call log or photo gallery, and contains no advertising.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section band">
+  <div class="wrap two">
+    <div>
+      <h2>How we use it</h2>
+      <p>To confirm your identity, assess your application, send your loan, collect repayments, answer you, prevent fraud and meet our legal duties. We do not sell your information.</p>
+      <h2>Who we share it with</h2>
+      <ul class="checks">
+        <li>The National Identification and Registration Authority (NIRA), for identity checks.</li>
+        <li>MTN, Airtel and our payment provider, to send and collect money.</li>
+        <li>Credit reference bureaus, for credit reporting.</li>
+        <li>Regulators and authorities, when the law requires it.</li>
+        <li>Suppliers that host our systems and deliver our messages, acting on our instructions.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>How we protect it</h2>
+      <p>Information is encrypted when it is sent. Identity photos are kept in encrypted storage, only authorised staff can view them, and each view is recorded.</p>
+      <h2>How long we keep it</h2>
+      <p>We keep identity, loan and payment records for as long as Ugandan lending and anti-money-laundering rules require, up to 10 years. Other information is erased when you delete your account.</p>
+      <h2>Your rights</h2>
+      <p>You can ask to see, correct or delete your information by writing to <a href="mailto:privacy@kuulapp.com">privacy@kuulapp.com</a>. You can also <a href="/delete-account">delete your account</a> yourself.</p>
+      <h2>Children</h2>
+      <p>Kuula is for people aged 18 and over.</p>
+    </div>
+  </div>
+</section>
+`,
+  },
+  {
+    slug: "terms",
+    title: "Terms of service",
+    description: "The terms for using Kuula: who can use it, how loans work, what is not allowed, and how to close your account.",
+    body: `
+<section class="page-head"><div class="wrap">
+  <h1>Terms of service</h1>
+  <p>These are the terms for using the Kuula app. Each loan also has its own agreement, which states the full cost and which you accept separately.</p>
+</div></section>
+
+<section class="section">
+  <div class="wrap two">
+    <div>
+      <h2>Who can use Kuula</h2>
+      <p>You must be at least 18 years old, a Ugandan citizen or resident, and hold a valid National ID (NIN).</p>
+      <h2>Loans</h2>
+      <p>Loans use simple interest that is never compounded. Your offer and agreement state the rate, every charge, the total to repay and the due date before you accept. A late payment may attract a one-time fee within regulatory limits.</p>
+      <h2>What is not allowed</h2>
+      <p>You may not give false information, use loan funds for illegal activities, attempt to defraud Kuula or other users, or create more than one account.</p>
+    </div>
+    <div>
+      <h2>Suspension</h2>
+      <p>Kuula may suspend an account for repeated defaults, fraud or breaking these terms.</p>
+      <h2>Closing your account</h2>
+      <p>You can <a href="/delete-account">delete your account</a> at any time once no application or loan is open.</p>
+      <h2>Governing law</h2>
+      <p>These terms are governed by the laws of Uganda.</p>
+      <h2>Questions</h2>
+      <p>Write to <a href="mailto:support@kuulapp.com">support@kuulapp.com</a>.</p>
+    </div>
+  </div>
+</section>
+`,
+  },
+  {
+    slug: "delete-account",
+    title: "Delete your account",
+    description: "How to delete your Kuula account and personal data, in the app or by email, and what Kuula must keep by law.",
+    body: `
+<section class="page-head"><div class="wrap">
+  <h1>Delete your Kuula account</h1>
+  <p>You can delete your account and personal data in the app or by email. You do not need to have the app installed.</p>
+</div></section>
+
+<section class="section">
+  <div class="wrap two">
+    <div>
+      <h2>In the app or on the web</h2>
+      <ul class="checks">
+        <li><a href="${SIGN_IN}">Sign in to Kuula</a>.</li>
+        <li>Open More, then Privacy &amp; Security, then Delete Account.</li>
+        <li>Confirm. Your account closes straight away.</li>
+      </ul>
+      <h2>By email</h2>
+      <p>If you cannot sign in, write to <a href="mailto:privacy@kuulapp.com?subject=Delete%20my%20Kuula%20account">privacy@kuulapp.com</a> with the phone number on your account. We will confirm it is you before we delete anything. Never send your PIN.</p>
+    </div>
+    <div>
+      <h2>What is deleted</h2>
+      <p>Your sign-in details, email, address, occupation, profile photo, notifications, and unsent applications with their photos.</p>
+      <h2>What we must keep</h2>
+      <p>If you verified your identity or applied for a loan, we keep your identity, loan and payment records for up to 10 years, as lending and anti-money-laundering rules require. If you did neither, your name, phone number and National ID number are deleted too.</p>
+      <h2>If you have an open loan</h2>
+      <p>An application or loan must be finished or fully repaid before the account can be deleted.</p>
+    </div>
+  </div>
+</section>
 `,
   },
   {
@@ -513,7 +644,7 @@ ${closing("Talk to us or apply", "Have a question about your business and a Kuul
     <h2>Money and security</h2>
     <details><summary>Where is the loan paid?</summary><p>To the MTN or Airtel Mobile Money number registered on your Kuula account, after you accept the offer and the agreement.</p></details>
     <details><summary>Will Kuula ever ask for my PIN?</summary><p>Never. Kuula staff will not ask for your PIN or your Mobile Money PIN by phone, SMS or email. If someone does, do not share it and contact us.</p></details>
-    <details><summary>How is my information protected?</summary><p>Identity photos are kept in encrypted storage, only authorised staff can view them, and each view is recorded. See our <a href="${APP}/#/customer-privacy-policy">privacy policy</a>.</p></details>
+    <details><summary>How is my information protected?</summary><p>Identity photos are kept in encrypted storage, only authorised staff can view them, and each view is recorded. See our <a href="/privacy">privacy policy</a>.</p></details>
   </div>
 </section>
 ${closing("Still deciding?", "Create an account and look around. Nothing is charged until you accept an offer.")}

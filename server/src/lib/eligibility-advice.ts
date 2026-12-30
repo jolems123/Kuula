@@ -3,8 +3,14 @@ import { evaluateUnderwriting, type UnderwritingInput, type UnderwritingResult }
 
 const MIN_AMOUNT = 50_000;
 const STEP = 50_000;
-/** The terms the application form offers. */
+/** Terms worth suggesting on the web form. */
 const TERMS = [30, 60, 90] as const;
+/**
+ * The iOS and Android apps only offer 61 days or more, as both stores require. A customer
+ * who asked for more than 60 days is never sent back to a shorter term they may not have.
+ */
+const LONG_TERMS = [90, 120, 180, 365] as const;
+const termsFor = (requested: number): number[] => requested > 60 ? [...new Set([requested, ...LONG_TERMS])] : [...TERMS];
 const ugx = (value: number) => `UGX ${value.toLocaleString("en-US")}`;
 
 type Applicant = Omit<UnderwritingInput, "requestedAmount" | "totalRepayment" | "termDays">;
@@ -30,10 +36,11 @@ export function explainRefusal(applicant: Applicant, requestedAmount: number, te
   if (flags.includes("kyc_not_verified")) return "Your identity must be verified before applying.";
   if (flags.includes("income_below_minimum")) return "Your monthly business sales are below the minimum Kuula can lend against.";
 
-  const term = TERMS.find((days) => days > termDays && eligible(applicant, requestedAmount, days));
+  const terms = termsFor(termDays);
+  const term = terms.find((days) => days > termDays && eligible(applicant, requestedAmount, days));
   if (term) return `This amount needs a longer repayment term. Go back and select ${term} days, then review and submit again.`;
 
-  const best = TERMS.map((days) => ({ days, amount: largestEligible(applicant, requestedAmount, days) }))
+  const best = terms.map((days) => ({ days, amount: largestEligible(applicant, requestedAmount, days) }))
     // Prefer the larger amount, then the shorter term.
     .reduce((left, right) => right.amount > left.amount ? right : left);
   if (best.amount > 0) return `With the figures you entered, the most you can request now is ${ugx(best.amount)} over ${best.days} days.`;

@@ -13,6 +13,8 @@ const config: CapacitorConfig = {
     scrollEnabled: false,
   },
   plugins: {
+    // Android 15+ draws apps edge to edge; this sets the icons on the navy strip.
+    SystemBars: { style: 'DARK' },
     SplashScreen: {
       launchShowDuration: 1500,
       backgroundColor: '#103B70',
@@ -21,7 +23,7 @@ const config: CapacitorConfig = {
       androidSplashResourceName: 'splash',
     },
     StatusBar: {
-      style: 'LIGHT',
+      style: 'DARK',
       backgroundColor: '#103B70',
       overlaysWebView: false,
     },

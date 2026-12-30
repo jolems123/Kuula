@@ -60,11 +60,9 @@
         <key>NSPhotoLibraryUsageDescription</key>
         <string>Kuula can upload an existing photo of your national ID for KYC verification.</string>
 
-        <!-- Face ID: biometric unlock of the app. -->
+        <!-- Location: optional, only while the customer pins their business. -->
         <key>NSLocationWhenInUseUsageDescription</key>
         <string>Kuula uses your location only when you choose to pin your business premises or record an officer's business visit. It does not track you in the background.</string>
-        <key>NSFaceIDUsageDescription</key>
-        <string>Kuula uses Face ID to securely unlock the app without typing your PIN.</string>
 
         <!-- ── App Transport Security ─────────────────────────────────────── -->
         <!-- HTTPS is enforced everywhere; the local dev exception lets the
@@ -75,6 +73,32 @@
                 <false/>
                 <key>NSAllowsLocalNetworking</key>
                 <true/>
+        </dict>
+
+        <!-- Only standard HTTPS encryption is used, which is exempt from
+             export documentation. -->
+        <key>ITSAppUsesNonExemptEncryption</key>
+        <false/>
+
+        <!-- Scene lifecycle, required when building with the iOS 27 SDK. -->
+        <key>UIApplicationSceneManifest</key>
+        <dict>
+                <key>UIApplicationSupportsMultipleScenes</key>
+                <false/>
+                <key>UISceneConfigurations</key>
+                <dict>
+                        <key>UIWindowSceneSessionRoleApplication</key>
+                        <array>
+                                <dict>
+                                        <key>UISceneConfigurationName</key>
+                                        <string>Default Configuration</string>
+                                        <key>UISceneDelegateClassName</key>
+                                        <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+                                        <key>UISceneStoryboardFile</key>
+                                        <string>Main</string>
+                                </dict>
+                        </array>
+                </dict>
         </dict>
 
         <!-- App launch defaults -->

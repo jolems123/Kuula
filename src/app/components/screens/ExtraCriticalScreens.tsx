@@ -35,7 +35,7 @@ export function CustomerPrivacyPolicyScreen({ onNavigate }: Props) {
             <p style={{ fontSize:11,color:"#5B6B80",margin:0 }}><UiText text={"Effective: January 1, 2024 · Last updated: Jun 11, 2026"} /></p>
           </div>
           {[
-            { title:"1. Information We Collect", body:"We collect information you provide when creating your account (name, NIN, phone, email), transaction data (loan amounts, repayment history), device information (device ID, OS version), and location data (only when explicitly permitted)." },
+            { title:"1. Information We Collect", body:"We collect the information you give us: your name, phone, email, date of birth, National ID details and photos, your portrait, your business details, photos and location, your income, expenses and debts, and the names and phone numbers of two guarantor contacts. We also keep your loan and repayment history, your messages to support, and basic device information from each sign-in. Location is used only when you choose to share it." },
             { title:"2. How We Use Your Information", body:"We use your data to process loan applications, assess creditworthiness, disburse funds, collect repayments, improve our services, and comply with regulatory requirements from UMRA and the Bank of Uganda." },
             { title:"3. Data Sharing", body:"We share data with: the National Identification and Registration Authority (NIRA) for identity verification, MTN and Airtel for payment processing, Uganda Credit Reference Bureau for credit reporting, and regulatory authorities when legally required." },
             { title:"4. Data Security", body:"All data is encrypted using AES-256 encryption at rest and TLS 1.3 in transit. We conduct regular security audits and penetration testing." },
@@ -50,7 +50,7 @@ export function CustomerPrivacyPolicyScreen({ onNavigate }: Props) {
           ))}
           <div style={{ borderTop:"1px solid #F3F4F6", paddingTop:12, marginTop:4, textAlign:"center" }}>
             <p style={{ fontSize:11,color:"#5B6B80",margin:"0 0 4px" }}><UiText text={"This policy is also published at:"} /></p>
-            <p style={{ fontSize:12,color:"#1768B5",fontWeight:700,margin:0 }}>https://app.kuulapp.com/#/customer-privacy-policy</p>
+            <p style={{ fontSize:12,color:"#1768B5",fontWeight:700,margin:0 }}>https://www.kuulapp.com/privacy</p>
             <p style={{ fontSize:11,color:"#5B6B80",margin:"8px 0 0" }}><UiText text={"Questions? privacy@kuulapp.com"} /></p>
           </div>
         </div>
@@ -90,7 +90,7 @@ export function CustomerTermsScreen({ onNavigate }: Props) {
           ))}
           <div style={{ borderTop:"1px solid #F3F4F6", paddingTop:12, marginTop:4, textAlign:"center" }}>
             <p style={{ fontSize:11,color:"#5B6B80",margin:"0 0 4px" }}><UiText text={"These terms are also published at:"} /></p>
-            <p style={{ fontSize:12,color:"#1768B5",fontWeight:700,margin:0 }}>https://app.kuulapp.com/#/customer-terms</p>
+            <p style={{ fontSize:12,color:"#1768B5",fontWeight:700,margin:0 }}>https://www.kuulapp.com/terms</p>
             <p style={{ fontSize:11,color:"#5B6B80",margin:"8px 0 0" }}><UiText text={"Questions? support@kuulapp.com"} /></p>
           </div>
         </div>

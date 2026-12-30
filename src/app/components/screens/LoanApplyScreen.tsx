@@ -499,7 +499,7 @@ export function LoanApplyScreen({ onNavigate }: Props) {
                 <span style={{ width: 36, height: 36, flex: "0 0 auto", display: "grid", placeItems: "center", borderRadius: 11, color: "#1768B5", background: "#E7F1FA" }}><MapPin size={19} /></span>
                 <div style={{ flex: 1 }}>
                   <strong style={{ display: "block", fontSize: 13, color: "#132C48" }}><UiText text={"Pin your exact business location"} /></strong>
-                  <span style={{ display: "block", marginTop: 4, color: "#526579", fontSize: 11, lineHeight: 1.5 }}><UiText text={"Use your device GPS to add a precise map pin. Your location is included with this loan application for business verification."} /></span>
+                  <span style={{ display: "block", marginTop: 4, color: "#526579", fontSize: 11, lineHeight: 1.5 }}><UiText text={"Use your phone's location to start the map pin, then move it onto your business. The pin is included with this loan application for business verification."} /></span>
                 </div>
               </div>
               <button type="button" onClick={captureBusinessLocation} disabled={locationLoading} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 42, marginTop: 12, padding: "0 13px", border: "1px solid #BCD7F0", borderRadius: 11, background: "white", color: "#1768B5", fontSize: 12, fontWeight: 700, opacity: locationLoading ? 0.65 : 1 }}>

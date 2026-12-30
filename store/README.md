@@ -1,0 +1,213 @@
+# Kuula: Google Play and App Store submission pack
+
+Prepared 30 December 2026 for version 2.4.1, app ID `com.kuula.app`.
+
+## Do not submit yet: decisions and blockers
+
+### 1. The 3% payment fees break Apple's price limit
+
+New loan agreements take 3% from the payout and add 3% to each repayment
+(`server/src/lib/payment-fees.ts`). Apple allows at most **36% a year including all costs
+and fees**. With 33.6% interest plus both fees, the real yearly cost is:
+
+| Loan term | Interest only | Interest and both 3% fees |
+|---|---|---|
+| 61 days | 33.6% | **72.7%** |
+| 90 days | 33.6% | **60.8%** |
+| 120 days | 33.6% | **54.5%** |
+| 180 days | 33.6% | **48.2%** |
+| 365 days | 33.6% | **41.9%** |
+
+(One repayment at the end of the term, measured on the money the customer receives.)
+
+Keeping only one of the two fees still gives 37.6% to 53.1%, so that does not pass either.
+The website, the app's About, Help and Terms screens and the calculator also say "no fees",
+"no hidden fees" or "all-in 33.6%". That is untrue while the fees are charged, and it is a
+problem with customers and the regulator as well as the stores.
+
+**Recommended:** Kuula pays the Mobile Money fees itself on new loans. Every published claim
+then becomes true and both stores' price rules can be met. The listing text below is written for that.
+If the fees stay, do not submit to Apple, correct the website and app wording, and replace
+33.6% with 72.7% in the Google text.
+
+### 2. Only Kuula can supply these
+
+- [ ] UMRA licence copy, valid and in the name Kuula Microfinance Limited. The app also says
+      "BOU Regulated"; remove that unless you hold written proof.
+- [ ] Apple Developer Program membership as an **organisation**, in the lender's legal name.
+- [ ] Google Play developer account as an **organisation**, in the lender's legal name.
+- [ ] Android upload key and Apple signing set up in Codemagic. Back up the Android key.
+- [ ] Reviewer login (see "Review access").
+- [ ] A lawyer's review of the new `/privacy`, `/terms` and `/delete-account` pages, above all
+      the "up to 10 years" record-keeping period.
+- [ ] `support@` and `privacy@kuulapp.com` answered by a person.
+- [ ] A test on a real iPhone and Android phone: status bar, camera for ID photos, business
+      location, PDF downloads, Mobile Money prompt, Back button, deleting an account.
+
+### 3. Health finance
+
+If TibaPay stays visible in the store apps, expect extra questions on health data. Its linking
+section shows under Privacy & Security for every customer.
+
+## Images
+
+| Store | Folder or file | Size | Number |
+|---|---|---|---|
+| Apple | `apple/screenshots/iphone-6.9` | 1320 x 2868 | 6 |
+| Apple | `apple/screenshots/iphone-6.3` | 1206 x 2622 | 6 |
+| Apple | `apple/screenshots/ipad-13` | 2064 x 2752 | 6 |
+| Apple | `apple/app-icon-1024.png` | 1024 x 1024, no transparency | 1 |
+| Google | `google/screenshots/phone` | 1080 x 1920 | 6 |
+| Google | `google/screenshots/tablet-7` | 1080 x 1920 | 6 |
+| Google | `google/screenshots/tablet-10` | 1440 x 2560 | 6 |
+| Google | `google/feature-graphic-1024x500.png` | 1024 x 500 | 1 |
+| Google | `google/app-icon-512.png` | 512 x 512 | 1 |
+
+Upload in number order. Every screen is the real app with invented customers and businesses.
+If the fees stay, retake the tablet and iPad `2-choose-amount` images: they show a total
+to repay of UGX 1,082,849, which leaves the fees out.
+
+## Listing text
+
+### Both stores
+
+- **Category:** Finance
+- **Support page:** https://www.kuulapp.com/contact
+- **Privacy policy:** https://www.kuulapp.com/privacy
+- **Account deletion page (Google):** https://www.kuulapp.com/delete-account
+- **Price:** Free. **Country:** Uganda only.
+
+The privacy and deletion pages go live when this work is merged and deployed.
+
+### Names and short text
+
+| Field | Text |
+|---|---|
+| Google name (30) | Kuula: Business Loans |
+| Google short description (80) | Apply for a business loan in Uganda and repay with MTN or Airtel Mobile Money. |
+| Apple name (30) | Kuula: Business Loans |
+| Apple subtitle (30) | Loans for Uganda's traders |
+| Apple promotional text (170) | Apply from your phone, follow each step of the review and see what you still owe. In English, Luganda and Swahili. |
+| Apple keywords (100) | uganda,trader,shop,credit,finance,mobile money,capital,stock,sme,borrow,repay,microfinance,luganda |
+
+### Full description (both stores)
+
+> Kuula provides business loans to traders, shop owners and growing businesses in Uganda. Your business can be registered or informal.
+>
+> HOW IT WORKS
+> 1. Create an account with your phone number.
+> 2. Confirm your identity with your National ID.
+> 3. Tell us about your business and choose an amount and a term.
+> 4. Our team reviews your application. We may ask questions or visit your business.
+> 5. If you are approved, read your offer and loan agreement before you accept.
+> 6. The loan is sent to your MTN or Airtel Mobile Money number.
+>
+> WHAT IT COSTS
+> - Loan amount: UGX 50,000 to UGX 2,000,000
+> - Repayment period: minimum 61 days, maximum 365 days
+> - Maximum APR: 33.6%, simple interest, including all fees
+> - Example: borrow UGX 1,000,000 for 90 days at 33.6% APR. Interest is UGX 82,849 and fees are UGX 0. You repay UGX 1,082,849 in total.
+>
+> You can repay part or all of your loan at any time before the due date.
+>
+> IN THE APP
+> - Follow your application at every step
+> - See what you have paid, what is left and when it is due
+> - Repay from your phone with MTN or Airtel Mobile Money
+> - Get receipts and statements
+> - Message our support team
+> - Use the app in English, Luganda or Swahili
+>
+> WHO CAN APPLY
+> You must be 18 or over, have a valid Ugandan National ID, and run a business that is trading today. Every loan is subject to review and approval.
+>
+> YOUR PRIVACY
+> Kuula never reads your contacts, messages or call log. Kuula staff will never ask for your PIN.
+> Privacy policy: https://www.kuulapp.com/privacy
+>
+> Kuula is provided by Kuula Microfinance Limited, Kampala, Uganda.
+> Questions? support@kuulapp.com
+
+Add the UMRA licence number to the last lines once you have confirmed it.
+
+## Google Play forms
+
+**Financial features:** declare that the app lends directly to customers (Kuula is the lender),
+and upload the UMRA licence if asked.
+
+**Data safety.** Encrypted in transit: yes. Users can ask for deletion: yes. Data sold: no.
+No advertising or tracking.
+
+| Google data type | Collected | Why |
+|---|---|---|
+| Name, email, phone, address, user IDs | Yes | Account and app features |
+| Other personal details (National ID, date of birth) | Yes | Identity check, fraud prevention |
+| User payment info, purchase history, credit score, other financial info | Yes | Loan assessment and repayment |
+| Approximate location | Yes, optional | Pin the business |
+| Photos | Yes | ID, portrait and business photos |
+| Other in-app messages | Yes | Support |
+| Contacts, call log, SMS, precise location, installed apps, advertising ID | No | |
+
+Declare data as shared only where Google's form says a transfer counts (for example a credit
+bureau). Companies that process data on Kuula's instructions do not count as sharing.
+
+**App access:** give the reviewer login below. **Ads:** no. **Target age:** 18 and over.
+**Permissions in the app:** internet, camera, approximate location. Nothing else.
+
+## App Store Connect forms
+
+**App Privacy.** Linked to the user, not used for tracking, purpose "App Functionality": name, email,
+phone, physical address, other contact info (guarantors), payment info, credit info, other
+financial info, precise and coarse location, photos, customer support, user ID, other data
+(National ID, date of birth). This matches `ios/App/App/PrivacyInfo.xcprivacy`.
+
+**Encryption:** exempt, standard HTTPS only (already set in the app).
+**Age rating:** no objectionable content; answer the current questionnaire in full.
+**Copyright:** 2026 Kuula Microfinance Limited.
+
+**Review notes** (paste, then fill in the brackets):
+
+> Kuula Microfinance Limited is the lender and is licensed in Uganda by UMRA, licence no. [NUMBER]. The licence is attached.
+> Maximum APR is 33.6% including all fees. In this app the shortest loan is 61 days and the longest is 365 days. Interest is simple. The rate, total to repay and due date are shown before the customer accepts.
+> The app is for customers in Uganda. Our team reviews every application, so approval is not instant.
+> Demo login: phone [NUMBER], PIN [PIN]. The account is verified and has an active loan. No real money moves on this account.
+> To delete an account: More > Privacy & Security > Delete Account. The demo account has an active loan, so deletion is refused until it is repaid. A second account with no loan is [NUMBER], PIN [PIN].
+> Location is optional and used only to pin the business on a map. Camera is used for the National ID, portrait and business photos.
+
+## Review access
+
+Reviewers are outside Uganda and cannot receive your SMS codes. Create two test customers that
+sign in with phone and PIN only: one verified with an active loan, one with no loan. Make sure
+neither can trigger a real payout or collection. Do not turn on `VITE_REVIEWER_MODE`.
+
+## What changed in the app for the stores
+
+- Loans of 60 days or less are no longer offered in the iPhone app (Android already did this).
+  The website still offers 30, 45 and 60 days.
+- Android now targets version 16 (API 36), which Google requires for new apps.
+- Precise location was removed from Android because Google bans it for loan apps. Unused
+  fingerprint, vibration and notification permissions were removed too.
+- iPhone: privacy manifest, encryption answer, iOS 15 minimum, current app start-up method,
+  unused Face ID permission removed, icon without transparency.
+- Deleting an account now really erases personal data. Before, it only hid the account.
+- The calculator no longer promises money "within 5 minutes".
+
+## Order of work
+
+1. Decide on the fees and gather the items in section 2.
+2. Merge and deploy, then open the three new web pages.
+3. Build with Codemagic. `codemagic.yaml` makes signed files but does not upload them.
+4. Google: upload to **Internal testing**, test on a phone, then move to production.
+   Newer personal accounts need a longer closed test; organisation accounts normally do not.
+5. Apple: upload to **TestFlight**, test on an iPhone, then submit for review.
+6. Raise the version number for every new upload.
+
+## Official rules used
+
+- Apple App Review Guidelines: https://developer.apple.com/app-store/review/guidelines/ (3.2.2 for loans, 5.1.1 for deletion)
+- Apple screenshot sizes: https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications/
+- Google Financial Services policy: https://support.google.com/googleplay/android-developer/answer/9876821
+- Google preview assets: https://support.google.com/googleplay/android-developer/answer/9866151
+- Google financial features form: https://support.google.com/googleplay/android-developer/answer/13849271
+
+Google's pages could only be read through search results, so check them again before you submit.

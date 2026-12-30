@@ -847,7 +847,7 @@
     "Loan history": "Loan history",
     "Deletion failed. Try again or contact support.": "Deletion failed. Try again or contact support.",
     "This is permanent": "This is permanent",
-    "Deleting your account erases your profile, saved payment methods and notification history. This cannot be undone.": "Deleting your account erases your profile, saved payment methods and notification history. This cannot be undone.",
+    "Deleting your account erases your profile details, photo, saved drafts and notification history. This cannot be undone.": "Deleting your account erases your profile details, photo, saved drafts and notification history. This cannot be undone.",
     "Before you go": "Before you go",
     "I understand my account and personal data will be permanently deleted and I will lose access to my credit history with Kuula.": "I understand my account and personal data will be permanently deleted and I will lose access to my credit history with Kuula.",
     "to confirm": "to confirm",
@@ -1035,7 +1035,7 @@
     "Business location / address": "Business location / address",
     "Trading centre, street, shop or market": "Trading centre, street, shop or market",
     "Pin your exact business location": "Pin your exact business location",
-    "Use your device GPS to add a precise map pin. Your location is included with this loan application for business verification.": "Use your device GPS to add a precise map pin. Your location is included with this loan application for business verification.",
+    "Use your phone's location to start the map pin, then move it onto your business. The pin is included with this loan application for business verification.": "Use your phone's location to start the map pin, then move it onto your business. The pin is included with this loan application for business verification.",
     "Finding your location…": "Finding your location…",
     "Update my location": "Update my location",
     "Use my current location": "Use my current location",
@@ -1478,7 +1478,7 @@
     "Disbursement": "Disbursement",
     "Effective: January 1, 2024 · Last updated: Jun 11, 2026": "Effective: January 1, 2024 · Last updated: Jun 11, 2026",
     "1. Information We Collect": "1. Information We Collect",
-    "We collect information you provide when creating your account (name, NIN, phone, email), transaction data (loan amounts, repayment history), device information (device ID, OS version), and location data (only when explicitly permitted).": "We collect information you provide when creating your account (name, NIN, phone, email), transaction data (loan amounts, repayment history), device information (device ID, OS version), and location data (only when explicitly permitted).",
+    "We collect the information you give us: your name, phone, email, date of birth, National ID details and photos, your portrait, your business details, photos and location, your income, expenses and debts, and the names and phone numbers of two guarantor contacts. We also keep your loan and repayment history, your messages to support, and basic device information from each sign-in. Location is used only when you choose to share it.": "We collect the information you give us: your name, phone, email, date of birth, National ID details and photos, your portrait, your business details, photos and location, your income, expenses and debts, and the names and phone numbers of two guarantor contacts. We also keep your loan and repayment history, your messages to support, and basic device information from each sign-in. Location is used only when you choose to share it.",
     "2. How We Use Your Information": "2. How We Use Your Information",
     "We use your data to process loan applications, assess creditworthiness, disburse funds, collect repayments, improve our services, and comply with regulatory requirements from UMRA and the Bank of Uganda.": "We use your data to process loan applications, assess creditworthiness, disburse funds, collect repayments, improve our services, and comply with regulatory requirements from UMRA and the Bank of Uganda.",
     "3. Data Sharing": "3. Data Sharing",
@@ -1811,7 +1811,8 @@
     "With the figures you entered, the most you can request now is {{amount}} over {{days}} days.": "With the figures you entered, the most you can request now is {{amount}} over {{days}} days.",
     "With the figures you entered, your business does not leave enough room for a loan repayment yet. Check that your monthly sales, expenses and existing debt are correct.": "With the figures you entered, your business does not leave enough room for a loan repayment yet. Check that your monthly sales, expenses and existing debt are correct.",
     "Refund to you": "Refund to you",
-    "Loan details": "Loan details"
+    "Loan details": "Loan details",
+    "Activity": "Activity"
   },
   "lg": {
     "Back": "Emabega",
@@ -2956,7 +2957,7 @@
     "This record is not proof of repayment. Kuula reduces the outstanding balance only after payment-provider settlement confirmation.": "Ekiwandiiko kino si bujulizi bwa kusasula. Kuula ekendeeza ezisigadde ku bbanja oluvannyuma lw'omuweereza w'okusasula okukakasa nti ensimbi zituuse.",
     "For your security, never send your PIN, OTP, password, full card details, or mobile-money PIN to Kuula support.": "Ku lw'obukuumi bwo, toweereza PIN, OTP, ekigambo eky'ekyama, ebikwata ku kaadi byonna oba PIN ya mobile money eri obuyambi bwa Kuula.",
     "Kuula does not currently publish a customer telephone number in the app. A phone contact should only be added after the official support line is activated and verified.": "Kuula tennateeka nnamba y'essimu ey'obuyambi mu pulogulaamu. Ennamba erina okuteekebwako ng'omulongo omutongole gutandise okukola era gukakasiddwa.",
-    "Deleting your account erases your profile, saved payment methods and notification history. This cannot be undone.": "Okusangula akawunti kusangula ebikwata ku ggwe, enkola z'okusasula eziterekeddwa n'ebyafaayo by'okulabula. Kino tekisobola kudda mabega.",
+    "Deleting your account erases your profile details, photo, saved drafts and notification history. This cannot be undone.": "Okusangula akawunti kusangula ebikukwatako, ekifaananyi kyo, okusaba kw'otereka n'ebyafaayo by'okulabula. Kino tekisobola kudda mabega.",
     "I understand my account and personal data will be permanently deleted and I will lose access to my credit history with Kuula.": "Ntegedde nti akawunti yange ne data yange birisangulwa olubeerera era siriddamu kufuna byafaayo by'amabanja gange ku Kuula.",
     "Tell us about your business, the amount you need and how you will repay. Your application will be independently assessed.": "Tubuulire ku bizinensi yo, ensimbi ze weetaaga n'engeri gy'onozisasulamu. Okusaba kwo kulikeberebwa mu bwetongodde.",
     "This shows evidence recorded by Kuula, not a guaranteed approval or a credit bureau report.": "Kino kiraga obujulizi obuwandiikiddwa ku Kuula, so si kukakasa kukkirizibwa oba lipoota y'ekitongole ky'ebyafaayo by'amabanja.",
@@ -2981,7 +2982,7 @@
     "Distribute the full requested amount across the categories below. Your breakdown must total": "Gabanya ensimbi zonna z'osaba mu bika ebiri wansi. Omugatte gulina okuba",
     "This is your preference, not a repayment schedule or an approved offer. Actual instalments and dates will be provided in the final loan agreement.": "Kino kye ky'oyagala, si nteekateeka ya kusasula oba ekiteeso ekikkiriziddwa. Emisasulo n'ennaku entuufu birikuweebwa mu ndagaano y'ebbanja esembayo.",
     "We lend only for businesses. A Kuula officer will verify these declarations before approval. Both formally registered and informal businesses can be assessed.": "Tuwola ku lwa bizinensi zokka. Omukozi wa Kuula alikakasa bino nga tebinnakkirizibwa. Bizinensi eziwandiisiddwa n'ezitawandiisiddwa zisobola okwekebejjebwa.",
-    "Use your device GPS to add a precise map pin. Your location is included with this loan application for business verification.": "Kozesa GPS y'essimu yo okulamba ekifo ekituufu ku maapu. Ekifo kyo kigattibwa ku kusaba kuno okukakasa bizinensi.",
+    "Use your phone's location to start the map pin, then move it onto your business. The pin is included with this loan application for business verification.": "Kozesa ekifo ky'essimu yo okutandika okulamba ku maapu, oluvannyuma osseeko akabonero ku bizinensi yo. Akabonero kagattibwa ku kusaba kuno okukakasa bizinensi.",
     "If you are away from the premises, obtain the correct latitude and longitude from your map app. Do not use your home location for a separate business.": "Bw'oba toli ku kifo kya bizinensi, funa layititudi ne longitudi entuufu okuva mu pulogulaamu yo eya maapu. Tokozesa kifo kya maka go ku bizinensi eri awalala.",
     "The map loads from OpenStreetMap when you choose to open it. GPS is captured only when you tap the location button; there is no background tracking. A business address is required. Confirm the pin matches your real business premises.": "Maapu eva ku OpenStreetMap bw'ogiggulawo. GPS ekozesebwa bw'onyiga eppeesa ly'ekifo lyokka; tetugoberera ntambula yo mu kyama. Endagiriro ya bizinensi yeetaagisa. Kakasa nti akabonero kalaga ekifo kya bizinensi yo ekyaddala.",
     "Take clear, recent photos at your real place of business. A Kuula reviewer will inspect them. Uploading a photo does not verify your business automatically.": "Kuba ebifaananyi ebirungi era ebyakakubwa ku kifo kya bizinensi yo ekyaddala. Omukebera wa Kuula alibikebera. Okuweereza ekifaananyi tekukakasa bizinensi yo kwokka.",
@@ -3282,7 +3283,7 @@
     "Disbursement": "Okuweereza ensimbi",
     "Effective: January 1, 2024 · Last updated: Jun 11, 2026": "Etandise: 1 Janwali 2024 · Yasemba kukyusibwa: 11 Juuni 2026",
     "1. Information We Collect": "1. Ebikwata ku Ggwe Bye Tukung'aanya",
-    "We collect information you provide when creating your account (name, NIN, phone, email), transaction data (loan amounts, repayment history), device information (device ID, OS version), and location data (only when explicitly permitted).": "Tukung'aanya ebikwata ku ggwe by'owa bw'oggulawo akawunti (amannya, NIN, essimu, email), eby'enkolagana z'ensimbi (amabanja n'ebyafaayo by'okusasula), ebikwata ku ssimu (ennamba y'ekyuma n'enkyusa ya OS), n'ekifo (bw'okkiriza mu lwatu bwokka).",
+    "We collect the information you give us: your name, phone, email, date of birth, National ID details and photos, your portrait, your business details, photos and location, your income, expenses and debts, and the names and phone numbers of two guarantor contacts. We also keep your loan and repayment history, your messages to support, and basic device information from each sign-in. Location is used only when you choose to share it.": "Tukung'aanya ebikwata ku ggwe by'otuwa: amannya, essimu, email, ennaku z'okuzaalibwa, ebikwata ku ndagamuntu n'ebifaananyi byayo, ekifaananyi kyo, ebikwata ku bizinensi yo, ebifaananyi n'ekifo kyayo, ssente z'oyingiza, z'ofulumya n'amabanja, n'amannya n'essimu z'abantu babiri abakukakasa. Era tutereka ebyafaayo by'amabanja n'okusasula, obubaka bw'oweereza abayambi, n'ebikwata ku ssimu buli lw'oyingira. Ekifo kikozesebwa bw'osalawo okukigabana bwokka.",
     "2. How We Use Your Information": "2. Engeri Gye Tukozesaamu Ebikwata ku Ggwe",
     "We use your data to process loan applications, assess creditworthiness, disburse funds, collect repayments, improve our services, and comply with regulatory requirements from UMRA and the Bank of Uganda.": "Tukozesa data yo okukola ku kusaba amabanja, okukebera obusobozi bw'okusasula, okuweereza ensimbi, okukung'aanya okusasula, okulongoosa obuweereza n'okugoberera ebyetaago bya UMRA ne Bank of Uganda.",
     "3. Data Sharing": "3. Okugabana Data",
@@ -3628,7 +3629,8 @@
     "With the figures you entered, the most you can request now is {{amount}} over {{days}} days.": "Okusinziira ku miwendo gy'oyingizza, omuwendo ogusingako gw'osobola okusaba kati guli {{amount}} mu nnaku {{days}}.",
     "With the figures you entered, your business does not leave enough room for a loan repayment yet. Check that your monthly sales, expenses and existing debt are correct.": "Okusinziira ku miwendo gy'oyingizza, bizinensi yo tennaba kufissa kimala kusasula wola. Kakasa nti ebitundibwa, ensaasaanya n'amabanja g'olina buli mwezi bituufu.",
     "Refund to you": "Ssente ezikuddizziddwa",
-    "Loan details": "Ebikwata ku wola"
+    "Loan details": "Ebikwata ku wola",
+    "Activity": "Ebikolebwa"
   },
   "sw": {
     "Back": "Rudi",
@@ -4773,7 +4775,7 @@
     "This record is not proof of repayment. Kuula reduces the outstanding balance only after payment-provider settlement confirmation.": "Rekodi hii si uthibitisho wa malipo. Kuula hupunguza salio linalodaiwa baada tu ya mtoa huduma kuthibitisha malipo yaliyokamilika.",
     "For your security, never send your PIN, OTP, password, full card details, or mobile-money PIN to Kuula support.": "Kwa usalama wako, usitume PIN, OTP, nenosiri, taarifa zote za kadi au PIN ya mobile money kwa huduma ya msaada ya Kuula.",
     "Kuula does not currently publish a customer telephone number in the app. A phone contact should only be added after the official support line is activated and verified.": "Kwa sasa Kuula haijaweka nambari ya simu ya huduma kwa wateja kwenye programu. Nambari iongezwe baada tu ya laini rasmi kuanzishwa na kuthibitishwa.",
-    "Deleting your account erases your profile, saved payment methods and notification history. This cannot be undone.": "Kufuta akaunti kunafuta wasifu wako, njia za malipo zilizohifadhiwa na historia ya arifa. Hili haliwezi kutenduliwa.",
+    "Deleting your account erases your profile details, photo, saved drafts and notification history. This cannot be undone.": "Kufuta akaunti kunafuta maelezo ya wasifu wako, picha, rasimu zilizohifadhiwa na historia ya arifa. Hili haliwezi kutenduliwa.",
     "I understand my account and personal data will be permanently deleted and I will lose access to my credit history with Kuula.": "Ninaelewa akaunti yangu na taarifa binafsi zitafutwa kabisa na sitapata tena historia yangu ya mikopo Kuula.",
     "Tell us about your business, the amount you need and how you will repay. Your application will be independently assessed.": "Tuambie kuhusu biashara yako, kiasi unachohitaji na jinsi utakavyolipa. Ombi lako litatathminiwa kwa kujitegemea.",
     "This shows evidence recorded by Kuula, not a guaranteed approval or a credit bureau report.": "Hii inaonyesha ushahidi uliorekodiwa na Kuula, si hakikisho la kuidhinishwa wala ripoti ya taasisi ya taarifa za mikopo.",
@@ -4798,7 +4800,7 @@
     "Distribute the full requested amount across the categories below. Your breakdown must total": "Gawa kiasi chote ulichoomba kati ya aina zilizo hapa chini. Jumla ya mchanganuo lazima iwe",
     "This is your preference, not a repayment schedule or an approved offer. Actual instalments and dates will be provided in the final loan agreement.": "Hili ni pendekezo lako, si ratiba ya malipo au ofa iliyoidhinishwa. Malipo na tarehe halisi zitatolewa katika mkataba wa mwisho wa mkopo.",
     "We lend only for businesses. A Kuula officer will verify these declarations before approval. Both formally registered and informal businesses can be assessed.": "Tunatoa mikopo kwa biashara pekee. Afisa wa Kuula atathibitisha taarifa hizi kabla ya idhini. Biashara zilizosajiliwa na zisizosajiliwa zinaweza kutathminiwa.",
-    "Use your device GPS to add a precise map pin. Your location is included with this loan application for business verification.": "Tumia GPS ya kifaa chako kuweka alama sahihi kwenye ramani. Mahali ulipo hujumuishwa kwenye ombi hili kwa uthibitisho wa biashara.",
+    "Use your phone's location to start the map pin, then move it onto your business. The pin is included with this loan application for business verification.": "Tumia mahali simu yako ilipo kuanza alama kwenye ramani, kisha isogeze hadi kwenye biashara yako. Alama hujumuishwa kwenye ombi hili kwa uthibitisho wa biashara.",
     "If you are away from the premises, obtain the correct latitude and longitude from your map app. Do not use your home location for a separate business.": "Ukiwa mbali na eneo la biashara, pata latitudo na longitudo sahihi kutoka kwenye programu ya ramani. Usitumie mahali pa nyumbani kwa biashara iliyo sehemu tofauti.",
     "The map loads from OpenStreetMap when you choose to open it. GPS is captured only when you tap the location button; there is no background tracking. A business address is required. Confirm the pin matches your real business premises.": "Ramani hupakiwa kutoka OpenStreetMap unapoifungua. GPS hutumika tu unapobonyeza kitufe cha mahali; hakuna ufuatiliaji wa nyuma. Anwani ya biashara inahitajika. Hakikisha alama inalingana na eneo halisi la biashara yako.",
     "Take clear, recent photos at your real place of business. A Kuula reviewer will inspect them. Uploading a photo does not verify your business automatically.": "Piga picha wazi na za karibuni katika eneo halisi la biashara yako. Mkaguzi wa Kuula atazikagua. Kupakia picha hakuthibitishi biashara yako moja kwa moja.",
@@ -5099,7 +5101,7 @@
     "Disbursement": "Utoaji wa fedha",
     "Effective: January 1, 2024 · Last updated: Jun 11, 2026": "Inatumika: 1 Januari 2024 · Ilisasishwa mwisho: 11 Juni 2026",
     "1. Information We Collect": "1. Taarifa Tunazokusanya",
-    "We collect information you provide when creating your account (name, NIN, phone, email), transaction data (loan amounts, repayment history), device information (device ID, OS version), and location data (only when explicitly permitted).": "Tunakusanya taarifa unazotoa unapofungua akaunti (jina, NIN, simu, barua pepe), taarifa za miamala (mikopo na historia ya malipo), taarifa za kifaa (kitambulisho na toleo la OS), na mahali ulipo (kwa ruhusa yako ya wazi tu).",
+    "We collect the information you give us: your name, phone, email, date of birth, National ID details and photos, your portrait, your business details, photos and location, your income, expenses and debts, and the names and phone numbers of two guarantor contacts. We also keep your loan and repayment history, your messages to support, and basic device information from each sign-in. Location is used only when you choose to share it.": "Tunakusanya taarifa unazotupa: jina, simu, barua pepe, tarehe ya kuzaliwa, maelezo na picha za Kitambulisho cha Taifa, picha yako, maelezo, picha na mahali pa biashara yako, mapato, matumizi na madeni yako, na majina na namba za simu za wadhamini wawili. Pia tunahifadhi historia ya mikopo na malipo, ujumbe wako kwa huduma kwa wateja, na taarifa za msingi za kifaa kila unapoingia. Mahali ulipo hutumika tu unapochagua kushiriki.",
     "2. How We Use Your Information": "2. Jinsi Tunavyotumia Taarifa Zako",
     "We use your data to process loan applications, assess creditworthiness, disburse funds, collect repayments, improve our services, and comply with regulatory requirements from UMRA and the Bank of Uganda.": "Tunatumia taarifa zako kuchakata maombi ya mikopo, kutathmini uwezo wa kulipa, kutoa fedha, kukusanya malipo, kuboresha huduma na kutimiza mahitaji ya UMRA na Bank of Uganda.",
     "3. Data Sharing": "3. Kushiriki Taarifa",
@@ -5445,6 +5447,7 @@
     "With the figures you entered, the most you can request now is {{amount}} over {{days}} days.": "Kwa takwimu ulizoweka, kiasi cha juu unachoweza kuomba sasa ni {{amount}} kwa siku {{days}}.",
     "With the figures you entered, your business does not leave enough room for a loan repayment yet. Check that your monthly sales, expenses and existing debt are correct.": "Kwa takwimu ulizoweka, biashara yako bado haibakizi kiasi cha kutosha kulipa mkopo. Hakikisha mauzo, matumizi na madeni yako ya kila mwezi ni sahihi.",
     "Refund to you": "Pesa ulizorejeshewa",
-    "Loan details": "Maelezo ya mkopo"
+    "Loan details": "Maelezo ya mkopo",
+    "Activity": "Shughuli"
   }
 }

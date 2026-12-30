@@ -134,7 +134,7 @@ export function LoanDetailScreen({ onNavigate }: Props) {
               <p style={{ fontSize: 11, color: "#56657A", margin: 0 }}><UiText text={"Approved Principal"} /></p>
               <p style={{ fontSize: 30, fontWeight: 900, color: "#132C48", margin: "3px 0 0" }}>{formatUGX(facility.amount)}</p>
             </div>
-            <span style={{ fontSize: 11, fontWeight: 800, color: isOverdue ? "#991B1B" : "#1768B5", background: isOverdue ? "#FEF2F2" : "#EDF5FC", padding: "5px 10px", borderRadius: 20 }}>{(isOverdue ? "overdue" : facility.status).replace(/_/g, " ")}</span>
+            <span style={{ fontSize: 11, fontWeight: 800, color: isOverdue ? "#991B1B" : "#1768B5", background: isOverdue ? "#FEF2F2" : "#EDF5FC", padding: "5px 10px", borderRadius: 20, textTransform: "capitalize" }}><UiText text={isOverdue ? "Overdue" : facility.status === "active" ? "Active" : facility.status === "paid" ? "Paid" : facility.status.replace(/_/g, " ")} /></span>
           </div>
 
           {repaymentTotal != null && (
@@ -151,7 +151,7 @@ export function LoanDetailScreen({ onNavigate }: Props) {
           <div style={{ borderTop: "1px solid #EEF3F8", marginTop: 14, paddingTop: 12, display: "grid", gap: 7 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#56657A" }}><UiText text={"Purpose"} /></span><strong style={{ color: "#263D55", textAlign: "right" }}>{facility.purpose}</strong></div>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#56657A" }}><UiText text={"Term"} /></span><strong style={{ color: "#263D55" }}>{facility.termDays}<UiText text={" days"} /></strong></div>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#56657A" }}><UiText text={"Application"} /></span><strong style={{ color: "#263D55", wordBreak: "break-all", textAlign: "right" }}>{facility.id}</strong></div>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#56657A" }}><UiText text={"Application"} /></span><strong style={{ color: "#263D55", wordBreak: "break-all", textAlign: "right" }}>{facility.agreementNumber ?? facility.id}</strong></div>
             {dueDate && <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12 }}><span style={{ color: "#56657A" }}><UiText text={"Due date"} /></span><strong style={{ color: daysToDue != null && daysToDue < 0 ? "#991B1B" : "#263D55" }}>{fmtDate(dueDate)}</strong></div>}
             {collectionLabel && <div style={{ fontSize: 11, color: "#526579", marginTop: 2 }}><UiText text={collectionLabel} /></div>}
             {paymentPending && <div style={{ fontSize: 12, color: "#8A5A00", fontWeight: 700, marginTop: 2 }}><UiText text={"Mobile-money payment pending"} /></div>}

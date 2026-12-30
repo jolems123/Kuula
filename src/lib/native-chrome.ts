@@ -23,14 +23,12 @@ export function useNativeChrome(): void {
     if (!Capacitor.isNativePlatform()) return;
 
     // ── Status bar ─────────────────────────────────────────────────────────
-    // The customer app's first painted pixel is the blue brand header, so a
-    // light status bar (white icons) reads correctly. The admin console is
-    // dark-on-light, so we default to dark icons — the admin screens also use
-    // a dark navy sidebar, but the top chrome (browser/system area) above the
-    // sidebar is light, so dark icons remain legible.
+    // The strip behind the status bar is brand navy (see .kuula-device-frame),
+    // so it needs white icons. In Capacitor, Style.Dark is the style for dark
+    // backgrounds: light text on a dark strip.
     const applyStatusBar = async () => {
       try {
-        await StatusBar.setStyle({ style: Style.Light });
+        await StatusBar.setStyle({ style: Style.Dark });
         // Android: paint the status bar background to match the brand blue so
         // there's no grey gap above the header. iOS ignores this (uses the
         // safe area inset + transparent style).

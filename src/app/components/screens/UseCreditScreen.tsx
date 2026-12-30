@@ -1,3 +1,4 @@
+import { minTermForPlatform } from "../../lib/loan-terms";
 import { UiText, uiText } from "../../../i18n/ui-text";
 import { useEffect, useState } from "react";
 import { AlertCircle, ArrowLeft, BriefcaseBusiness, CheckCircle2, ChevronRight, Circle, ClipboardList, MapPin, Camera, RefreshCw } from "lucide-react";
@@ -108,7 +109,7 @@ export function UseCreditScreen({ onNavigate }: Props) {
             {["Stock", "Equipment", "Working capital", "Expansion", "Other"].map(x => <span key={x} style={{ padding: "6px 10px", borderRadius: 20, background: "#F0F7F3", color: "#245B40", fontSize: 11 }}>{x}</span>)}
           </div>
           <p style={{ ...bodyCopy, margin: "12px 0 0" }}>
-            <UiText text={product ? `Product terms: ${product.minTermDays}–${product.maxTermDays} days` : "Product information is not available."} />
+            <UiText text={product ? `Product terms: ${minTermForPlatform(product.minTermDays)}–${product.maxTermDays} days` : "Product information is not available."} />
             <UiText text={hasOffer ? ` · Pre-assessed available line: ${money(line!.availableLimit)}` : " · No pre-assessed credit line available"} />
           </p>
           <p style={{ ...bodyCopy, margin: "6px 0 0" }}><UiText text={"A pre-assessed line is not required to start an application. Approval depends on business review, affordability and verification. The final amount and terms are assessed separately."} /></p>

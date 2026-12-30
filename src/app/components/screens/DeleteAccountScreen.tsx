@@ -57,7 +57,7 @@ export function DeleteAccountScreen({ onNavigate }: Props) {
           <AlertTriangle size={20} color="#DC2626" style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
             <p style={{ fontSize: 14, fontWeight: 700, color: "#991B1B", margin: 0 }}><UiText text={"This is permanent"} /></p>
-            <p style={{ fontSize: 12, color: "#B91C1C", margin: "4px 0 0", lineHeight: 1.6 }}><UiText text={" Deleting your account erases your profile, saved payment methods and notification history. This cannot be undone. "} /></p>
+            <p style={{ fontSize: 12, color: "#B91C1C", margin: "4px 0 0", lineHeight: 1.6 }}><UiText text={" Deleting your account erases your profile details, photo, saved drafts and notification history. This cannot be undone. "} /></p>
           </div>
         </div>
 

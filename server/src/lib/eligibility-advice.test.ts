@@ -42,3 +42,15 @@ test("a business with no repayment capacity is not sent round in circles", () =>
   const refused = evaluate(none, 100_000, 90);
   assert.match(explainRefusal({ ...applicant, ...none }, 100_000, 90, refused.flags), /does not leave enough room/);
 });
+
+test("a request from the store apps is never answered with a term of 60 days or less", () => {
+  const tight = { declaredMonthlyIncome: 1_200_000 };
+  for (const [amount, days] of [[150_000, 61], [750_000, 61], [2_000_000, 90], [2_000_000, 365]] as const) {
+    const refused = evaluate(tight, amount, days);
+    if (refused.approved) continue;
+    const text = explainRefusal({ ...applicant, ...tight }, amount, days, refused.flags);
+    const match = /(\d+) days/.exec(text);
+    assert.ok(match, text);
+    assert.ok(Number(match[1]) > 60, text);
+  }
+});

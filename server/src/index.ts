@@ -1,3 +1,4 @@
+import { deleteAccount } from "./lib/account-deletion.js";
 import financialStatementRoutes from "./routes/financial-statements.js";
 import customerAvatarRoutes from "./routes/customer-avatar.js";
 import "dotenv/config";
@@ -308,22 +309,7 @@ app.post("/api/wallet/topup", (_req, res) => {
 });
 
 app.post("/api/users/me/delete", authenticateToken, async (req, res) => {
-  const now = new Date();
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: req.user!.userId },
-      data: {
-        deletedAt: now,
-        authVersion: { increment: 1 },
-        otpHash: null,
-        otpPurpose: null,
-        otpExpiresAt: null,
-        otpAttempts: 0,
-        otpLockedUntil: null,
-      },
-    }),
-    prisma.authSession.updateMany({ where: { userId: req.user!.userId, revokedAt: null }, data: { revokedAt: now } }),
-  ]);
+  await deleteAccount(req.user!.userId);
   res.json({ ok: true });
 });
 

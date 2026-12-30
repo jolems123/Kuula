@@ -1,3 +1,4 @@
+import { minTermForPlatform } from "../../lib/loan-terms";
 import { UiText, uiText } from "../../../i18n/ui-text";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ShieldCheck, FileText, Building2, CheckCircle2, CalendarDays, WalletCards } from "lucide-react";
@@ -28,7 +29,7 @@ export function PartnerFinancingScreen({ onNavigate }: Props) {
   const partner = getPartnerSelection();
   const [product, setProduct] = useState<CreditProduct | null>(null);
   const [amount, setAmount] = useState(selected?.minAmount ?? 50_000);
-  const [termDays, setTermDays] = useState(selected?.minTermDays ?? 90);
+  const [termDays, setTermDays] = useState(selected ? minTermForPlatform(selected.minTermDays) : 90);
   const [monthlyIncome, setMonthlyIncome] = useState(0);
   const [monthlyExpenses, setMonthlyExpenses] = useState(0);
   const [existingDebtPayment, setExistingDebtPayment] = useState(0);
@@ -45,7 +46,7 @@ export function PartnerFinancingScreen({ onNavigate }: Props) {
       setProduct(match);
       if (match) {
         setAmount(Math.max(match.minAmount, Math.min(match.customerLimit, selected.minAmount || match.minAmount)));
-        setTermDays(match.minTermDays);
+        setTermDays(minTermForPlatform(match.minTermDays));
       }
     }).catch((err) => setError(err instanceof Error ? err.message : "Could not load the selected credit product."));
   }, [state.session.token, selected?.productCode]);
@@ -58,20 +59,21 @@ export function PartnerFinancingScreen({ onNavigate }: Props) {
     minTermDays: selected.minTermDays,
     maxTermDays: selected.maxTermDays,
   } : null);
+  const minTermDays = minTermForPlatform(effective?.minTermDays ?? 0);
   const maxAmount = effective ? Math.max(effective.minAmount, effective.customerLimit) : 0;
   const disposableIncome = monthlyIncome - monthlyExpenses - existingDebtPayment;
   const valid = Boolean(
     effective && partner && reference.trim() && purpose.trim() &&
     amount >= effective.minAmount && amount <= maxAmount &&
-    termDays >= effective.minTermDays && termDays <= effective.maxTermDays &&
+    termDays >= minTermDays && termDays <= effective.maxTermDays &&
     monthlyIncome > 0 && monthlyExpenses >= 0 && existingDebtPayment >= 0 && disposableIncome > 0
   );
 
   const termOptions = useMemo(() => {
     if (!effective) return [90, 180, 365];
-    const candidates = [effective.minTermDays, 90, 120, 180, 270, 365, effective.maxTermDays];
-    return Array.from(new Set(candidates.filter((days) => days >= effective.minTermDays && days <= effective.maxTermDays))).sort((a, b) => a - b);
-  }, [effective?.minTermDays, effective?.maxTermDays]);
+    const candidates = [minTermDays, 90, 120, 180, 270, 365, effective.maxTermDays];
+    return Array.from(new Set(candidates.filter((days) => days >= minTermDays && days <= effective.maxTermDays))).sort((a, b) => a - b);
+  }, [minTermDays, effective?.maxTermDays]);
 
   const submit = async () => {
     if (!state.session.token || !selected || !partner || !effective || !valid || busy) return;
