@@ -1,6 +1,8 @@
 import { Router, Request, Response } from "express";
 import prisma from "../lib/prisma.js";
 import { authenticateToken } from "../middleware/auth.js";
+import { removeDevices, saveDevice, validToken } from "../lib/push.js";
+import { AppError } from "../middleware/error-handler.js";
 
 const router = Router();
 
@@ -53,6 +55,20 @@ router.put("/preferences", authenticateToken, async (req: Request, res: Response
     RETURNING repayment_reminders, overdue_alerts
   `;
   res.json({ preferences: mapPreferences(rows[0]) });
+});
+
+/** The customer app registers this phone for alerts. It stays registered until its session ends. */
+router.put("/devices", authenticateToken, async (req: Request, res: Response) => {
+  const { token, platform } = req.body ?? {};
+  if (!validToken(platform, token)) throw new AppError("This phone could not be registered for alerts", 400);
+  if (!req.user!.sessionId) throw new AppError("Sign in again to turn on alerts", 401);
+  await saveDevice(req.user!.userId, req.user!.sessionId, platform, token);
+  res.json({ ok: true });
+});
+
+router.delete("/devices", authenticateToken, async (req: Request, res: Response) => {
+  if (req.user!.sessionId) await removeDevices(req.user!.userId, req.user!.sessionId);
+  res.json({ ok: true });
 });
 
 router.get("/", authenticateToken, async (req: Request, res: Response) => {

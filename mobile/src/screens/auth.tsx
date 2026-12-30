@@ -14,7 +14,7 @@ import { useNav } from "../nav";
 import { useKuula } from "../state";
 import { C } from "../theme";
 import type { SessionPayload } from "../types";
-import { Button, Checkbox, ErrorBox, Field, Link, Logo, PhoneField, PinField, Steps, T, s, type LucideIcon } from "../ui";
+import { Banner, Button, Checkbox, ErrorBox, Field, Link, Logo, PhoneField, PinField, Steps, T, s, type LucideIcon } from "../ui";
 
 const STORIES = [require("../../assets/story-1.jpg"), require("../../assets/story-2.jpg"), require("../../assets/story-3.jpg"), require("../../assets/story-4.jpg")];
 const tooMany = (ms: number) => {
@@ -29,10 +29,13 @@ export function Welcome() {
   const { notice } = useKuula();
   const code = useLanguage();
   const [slide, setSlide] = useState(0);
+  // The photo always reaches just under the white panel, whatever the screen size or language.
+  const [panel, setPanel] = useState(height * 0.4);
+  const photo = height - panel + 30;
   useEffect(() => { const timer = setTimeout(() => setSlide((slide + 1) % STORIES.length), 7000); return () => clearTimeout(timer); }, [slide]);
   return <View style={{ flex: 1, backgroundColor: C.dark }}>
-    <Image source={STORIES[slide]} style={{ position: "absolute", width, height: height * 0.66 }} resizeMode="cover" accessibilityElementsHidden importantForAccessibility="no" />
-    <View style={{ position: "absolute", width, height: height * 0.66, backgroundColor: "rgba(9,28,53,.34)" }} />
+    <Image source={STORIES[slide]} style={{ position: "absolute", width, height: photo }} resizeMode="cover" accessibilityElementsHidden importantForAccessibility="no" />
+    <View style={{ position: "absolute", width, height: photo, backgroundColor: "rgba(9,28,53,.34)" }} />
     <View style={[s.between, { paddingTop: insets.top + 12, paddingHorizontal: 20 }]}>
       <Logo light size={34} />
       <Pressable onPress={() => nav.navigate("Language")} accessibilityRole="button" accessibilityLabel={tr("App Language")} hitSlop={8} style={a.pill}>
@@ -40,9 +43,9 @@ export function Welcome() {
       </Pressable>
     </View>
     <View style={{ flex: 1 }} />
-    <View style={[a.panel, { paddingBottom: insets.bottom + 16 }]}>
+    <View onLayout={(e) => setPanel(e.nativeEvent.layout.height)} style={[a.panel, { paddingBottom: insets.bottom + 16, paddingHorizontal: Math.max(22, (width - 560) / 2) }]}>
       <View style={[s.row, { gap: 6, marginBottom: 4 }]}>{STORIES.map((_, i) => <View key={i} style={{ width: i === slide ? 26 : 8, height: 5, borderRadius: 3, backgroundColor: i === slide ? C.gold : "#C9D6E3" }} />)}</View>
-      {notice ? <ErrorBox>{notice}</ErrorBox> : null}
+      {notice ? <Banner>{notice}</Banner> : null}
       <T k="title" style={{ fontSize: 31, lineHeight: 37 }}>Access. Grow. Prosper.</T>
       <T color={C.muted}>Everyday credit for the traders and shop owners who keep Uganda moving.</T>
       <Button title="Create account" icon={ArrowRight} onPress={() => nav.navigate("SignUp")} style={{ marginTop: 6 }} />
@@ -60,7 +63,7 @@ function AuthPage({ icon: Icon, title, detail, children, onBack, step }: { icon?
       <Pressable onPress={onBack ?? nav.goBack} accessibilityRole="button" accessibilityLabel={tr("Go back")} hitSlop={10} style={a.back}><ArrowLeft size={21} color={C.navy} /></Pressable>
       <Logo size={27} /><View style={{ width: 44 }} />
     </View>
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 22, gap: 18, paddingBottom: insets.bottom + 30 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: "100%", maxWidth: 560, alignSelf: "center", padding: 22, gap: 18, paddingBottom: insets.bottom + 30 }}>
       {step}
       {Icon && <View style={a.bigIcon}><Icon size={27} color={C.blue} /></View>}
       <View style={{ gap: 6 }}><T k="title">{title}</T>{typeof detail === "string" ? <T color={C.muted}>{detail}</T> : detail}</View>
@@ -190,12 +193,12 @@ export function Login() {
     <Button title="Skip for now" kind="plain" onPress={() => { void enter(pending); }} />
   </AuthPage>;
   return <AuthPage title="Log in" detail="Use the phone number you signed up with.">
-    {notice && !error ? <ErrorBox>{notice}</ErrorBox> : null}
+    {notice && !error ? <Banner>{notice}</Banner> : null}
     <PhoneField value={phone} onChange={setPhone} />
     {password
       ? <Field label="Password" value={secret} onChange={setSecret} secret autoComplete="current-password" textContentType="password" placeholder="Enter your password" />
       : <PinField label="PIN" value={secret} onChange={setSecret} autoComplete="current-password" textContentType="password" />}
-    <View style={s.between}><Link title={password ? "Use PIN instead" : "Use password instead"} onPress={() => { setPassword(!password); setSecret(""); setError(""); }} /><Link title="Forgot PIN?" onPress={() => nav.navigate("Recover")} /></View>
+    <View style={[s.between, { flexWrap: "wrap", columnGap: 16 }]}><Link title={password ? "Use PIN instead" : "Use password instead"} onPress={() => { setPassword(!password); setSecret(""); setError(""); }} /><Link title="Forgot PIN?" onPress={() => nav.navigate("Recover")} /></View>
     <ErrorBox>{error}</ErrorBox>
     <Button title={busy ? "Logging in…" : "Log in"} busy={busy} onPress={() => { void submit(); }} />
     <View style={a.foot}><T k="small">New to Kuula?</T><Link title="Create an account" onPress={() => nav.replace("SignUp")} /></View>
@@ -260,7 +263,7 @@ export function LockScreen() {
   };
   const Icon = biometric?.includes("Face") ? ScanFace : Fingerprint;
   return <KeyboardAvoidingView accessibilityViewIsModal behavior={Platform.OS === "ios" ? "padding" : undefined} style={[StyleSheet.absoluteFill, { backgroundColor: C.navy }]}>
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 26 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: "100%", maxWidth: 560, alignSelf: "center", flexGrow: 1, justifyContent: "center", padding: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 26 }}>
       <View style={{ alignItems: "center", gap: 18 }}><Logo light size={42} /><T k="title" color="#fff" center values={{ name: lock.firstName }}>{"Welcome back, {{name}}"}</T></View>
       <View style={[s.card, { padding: 20, gap: 16 }]}>
         {lock.hasPin

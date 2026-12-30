@@ -38,7 +38,7 @@ export function Pay() {
     return () => { active = false; clearTimeout(timer); };
   }, [chosen, valid, data?.pending]);
   if (loading) return <Loading title="Loading your current balance…" />;
-  if (!data) return <Screen onRefresh={refresh} refreshing={refreshing}><ErrorBox>{error}</ErrorBox></Screen>;
+  if (!data) return <Screen onRefresh={refresh} refreshing={refreshing}><ErrorBox onRetry={refresh}>{error}</ErrorBox></Screen>;
   if (!due) return <Screen onRefresh={refresh} refreshing={refreshing}><Empty icon={CircleCheck} title="Nothing to pay" detail="You do not have an outstanding repayment."><Button title="View transactions" kind="secondary" onPress={() => nav.navigate("Tabs", { screen: "Activity" })} /></Empty></Screen>;
   const ready = quote?.loanCredit === chosen ? quote : null;
   const pay = async () => {
@@ -125,7 +125,7 @@ export function Activity() {
     filename: `kuula-statement-${new Date().toISOString().slice(0, 10)}.pdf`,
   }).catch((e) => setFailed(messageOf(e, "Could not make the PDF. Try again.")));
   return <Screen onRefresh={refresh} refreshing={refreshing}>
-    <ErrorBox>{failed || error}</ErrorBox>
+    <ErrorBox onRetry={!failed && error ? refresh : undefined}>{failed || error}</ErrorBox>
     {loading && <Loading title="Loading transactions…" />}
     {!!data?.length && <><Button title="Save or share statement (PDF)" icon={Share2} kind="secondary" onPress={() => { void statement(); }} />
       <Field label="Search" value={search} onChange={setSearch} placeholder="Type or reference" autoCapitalize="none" />
@@ -144,7 +144,7 @@ export function Transaction() {
   const { data, error, loading, refresh, refreshing } = useLoad(async () => (await api.transactions()).find((t) => t.id === id) ?? null);
   const [failed, setFailed] = useState("");
   if (loading) return <Loading title="Loading transaction…" />;
-  if (!data) return <Screen onRefresh={refresh} refreshing={refreshing}><ErrorBox>{error}</ErrorBox>{!error && <Empty icon={ReceiptText} title="Transaction not found" />}</Screen>;
+  if (!data) return <Screen onRefresh={refresh} refreshing={refreshing}><ErrorBox onRetry={refresh}>{error}</ErrorBox>{!error && <Empty icon={ReceiptText} title="Transaction not found" />}</Screen>;
   const st = state(data);
   const fee = data.type === "loan_payment" ? data.customerFee ?? 0 : 0;
   const receipt = () => sharePdf({
@@ -153,7 +153,7 @@ export function Transaction() {
     note: st.tone === "success" ? undefined : "This record is not proof of payment.", filename: `kuula-transaction-${data.reference || data.id}.pdf`,
   }).catch((e) => setFailed(messageOf(e, "Could not make the PDF. Try again.")));
   return <Screen onRefresh={refresh} refreshing={refreshing} footer={<><ErrorBox>{failed}</ErrorBox><Button title="Save or share receipt (PDF)" icon={Share2} onPress={() => { void receipt(); }} /></>}>
-    <View style={{ alignItems: "center", gap: 8, paddingVertical: 14 }}><Badge title={st.title} tone={st.tone} /><T k="money" raw>{ugx(Math.abs(data.amount))}</T><T color={C.muted}>{label(data)}</T></View>
+    <View style={{ alignItems: "center", gap: 8, paddingVertical: 14 }}><View><Badge title={st.title} tone={st.tone} /></View><T k="money" raw>{ugx(Math.abs(data.amount))}</T><T color={C.muted}>{label(data)}</T></View>
     <Section title="Transaction Information"><Card style={{ gap: 0, paddingVertical: 6 }}>
       {fee > 0 && <><Row label="Applied to loan" value={ugx(Math.abs(data.amount) - fee)} /><Row label="Kuula payment fee (3%)" value={ugx(fee)} /></>}
       <Row label="Date" value={dateTime(data.createdAt)} /><Row label="Reference" value={data.reference || "—"} /><Row label="Transaction ID" value={data.id} last /></Card></Section>

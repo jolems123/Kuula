@@ -48,6 +48,7 @@ export async function deleteAccount(userId: string): Promise<void> {
 
     await tx.notification.deleteMany({ where: { userId } });
     await tx.$executeRaw(Prisma.sql`DELETE FROM notification_preferences WHERE user_id=${userId}::uuid`);
+    await tx.$executeRaw(Prisma.sql`DELETE FROM push_devices WHERE user_id=${userId}::uuid`);
     const photos = await tx.$queryRaw<{ storage_key: string }[]>(Prisma.sql`DELETE FROM loan_application_draft_photos WHERE applicant_id=${userId}::uuid RETURNING storage_key`);
     await tx.$executeRaw(Prisma.sql`DELETE FROM loan_application_drafts WHERE applicant_id=${userId}::uuid`);
     const avatars = await tx.$queryRaw<{ storage_key: string }[]>(Prisma.sql`DELETE FROM customer_profile_photos WHERE user_id=${userId}::uuid RETURNING storage_key`);

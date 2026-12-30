@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Check, CircleAlert, CircleCheck, Eye, EyeOff, Info, type LucideIcon } from "lucide-react-native";
+import { ChevronDown, ChevronRight, Check, CircleAlert, CircleCheck, Eye, EyeOff, Info, type LucideIcon, RefreshCw } from "lucide-react-native";
 import { useState, type ReactNode, type Ref } from "react";
 import {
   ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View,
@@ -42,11 +42,11 @@ export function Screen({ children, footer, onRefresh, refreshing = false, scroll
   const insets = useSafeAreaInsets();
   return <KeyboardAvoidingView style={s.fill} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={Platform.OS === "ios" ? 96 : 0}>
     <ScrollView ref={scrollRef} style={s.fill} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-      contentContainerStyle={[pad && s.content, { paddingBottom: footer ? 20 : insets.bottom + 28 }, style]}
+      contentContainerStyle={[s.column, pad && s.content, { paddingBottom: footer ? 20 : insets.bottom + 28 }, style]}
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.blue} colors={[C.blue]} /> : undefined}>
       {children}
     </ScrollView>
-    {footer && <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>{footer}</View>}
+    {footer && <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}><View style={[s.column, { gap: 8, maxWidth: 688 }]}>{footer}</View></View>}
   </KeyboardAvoidingView>;
 }
 export function Card({ children, style, onPress, label }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; label?: string }) {
@@ -166,7 +166,9 @@ export function Banner({ tone = "info", title, children, raw }: { tone?: Tone; t
       {typeof children === "string" ? <T k="small" color={fg} raw={raw} style={{ fontSize: 14, lineHeight: 20 }}>{children}</T> : children}</View>
   </View>;
 }
-export const ErrorBox = ({ children }: { children?: string | null }) => (children ? <Banner tone="danger">{children}</Banner> : null);
+/** With `onRetry` the message comes with a button, for screens that failed to load. */
+export const ErrorBox = ({ children, onRetry }: { children?: string | null; onRetry?: () => void }) => (!children ? null : <>
+  <Banner tone="danger">{children}</Banner>{onRetry && <Button title="Try again" icon={RefreshCw} kind="secondary" onPress={onRetry} />}</>);
 export function Badge({ title, tone }: { title: string; tone: Tone }) {
   return <View style={[s.badge, { backgroundColor: TONES[tone].bg }]}><T style={{ fontSize: 12.5, lineHeight: 17, fontWeight: "700" }} color={TONES[tone].fg}>{title}</T></View>;
 }
@@ -206,7 +208,7 @@ export const s = StyleSheet.create({
   title: { fontSize: 26, lineHeight: 32, fontWeight: "800", color: C.ink, letterSpacing: -0.4 }, heading: { fontSize: 18, lineHeight: 24, fontWeight: "700", color: C.ink },
   body: { fontSize: 15.5, lineHeight: 22, color: C.ink }, small: { fontSize: 13.5, lineHeight: 19, color: C.muted }, label: { fontSize: 14.5, lineHeight: 20, fontWeight: "600", color: C.ink },
   strong: { fontSize: 15.5, lineHeight: 21, fontWeight: "700", color: C.ink }, money: { fontSize: 32, lineHeight: 39, fontWeight: "800", color: C.ink, letterSpacing: -0.8 },
-  content: { padding: 16, gap: 16 }, footer: { backgroundColor: "#fff", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingHorizontal: 16, paddingTop: 12, gap: 8 },
+  content: { padding: 16, gap: 16 }, column: { width: "100%", maxWidth: 720, alignSelf: "center" }, footer: { backgroundColor: "#fff", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingHorizontal: 16, paddingTop: 12, gap: 8 },
   card: { backgroundColor: "#fff", borderRadius: 16, padding: 16, gap: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   pressed: { opacity: 0.75 }, dim: { opacity: 0.6 },
   button: { minHeight: 52, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 12, flexDirection: "row", gap: 9, alignItems: "center", justifyContent: "center" },
@@ -217,7 +219,7 @@ export const s = StyleSheet.create({
   inputFocus: { borderColor: C.blue }, inputError: { borderColor: C.danger }, inputOff: { backgroundColor: "#EEF2F6" }, prefix: { paddingLeft: 14, fontSize: 16, fontWeight: "600", color: C.muted },
   inputText: { flex: 1, fontSize: 16.5, color: C.ink, paddingHorizontal: 14, paddingVertical: 12, minWidth: 0 },
   box: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: "#8FA6BC", alignItems: "center", justifyContent: "center", backgroundColor: "#fff" }, boxOn: { backgroundColor: C.blue, borderColor: C.blue },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 9 }, chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 10, borderWidth: 1.5, borderColor: "#B9CDE0", backgroundColor: "#fff", justifyContent: "center" },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 9 }, chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 10, borderWidth: 1.5, borderColor: "#B9CDE0", backgroundColor: "#fff", justifyContent: "center", maxWidth: "100%" },
   chipOn: { backgroundColor: C.navy, borderColor: C.navy }, chipText: { fontSize: 14.5, fontWeight: "600", color: C.ink },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(12,29,48,.5)" }, sheet: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "78%", backgroundColor: "#fff", borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 10 },
   grip: { alignSelf: "center", width: 42, height: 5, borderRadius: 3, backgroundColor: "#CBD7E3", marginBottom: 14 }, option: { flexDirection: "row", alignItems: "center", minHeight: 52, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },

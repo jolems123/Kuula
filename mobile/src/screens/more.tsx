@@ -135,7 +135,7 @@ const PREFERENCES: Array<{ key: keyof Preferences; title: string; detail: string
   { key: "repaymentReminders", title: "Repayment reminders", detail: "Before an upcoming repayment due date" }, { key: "overdueAlerts", title: "Overdue alerts", detail: "Daily while a repayment remains overdue" },
 ];
 export function NotificationSettings() {
-  const { data, setData, error, loading } = useLoad(api.preferences, { fallback: "Could not load notification settings" });
+  const { data, setData, error, loading, refresh } = useLoad(api.preferences, { fallback: "Could not load notification settings" });
   const [failed, setFailed] = useState("");
   const [busy, setBusy] = useState(false);
   const [push, setPush] = useState<PushState>("unavailable");
@@ -146,7 +146,7 @@ export function NotificationSettings() {
     try { setData(await api.savePreferences({ [key]: value })); } catch (e) { setData(data); setFailed(messageOf(e, "Could not save notification settings")); } finally { setBusy(false); }
   };
   return <Screen>
-    <ErrorBox>{failed || error}</ErrorBox>
+    <ErrorBox onRetry={!failed && error ? refresh : undefined}>{failed || error}</ErrorBox>
     {push !== "unavailable" && <Card><View style={[s.row, { gap: 12 }]}><View style={[s.icon, { backgroundColor: C.light }]}>{push === "on" ? <Bell size={20} color={C.blue} /> : <BellOff size={20} color={C.blue} />}</View>
       <View style={s.fill}><T k="strong">{push === "on" ? "Phone alerts are on" : "Phone alerts are off"}</T><T k="small">Get an alert on this phone when your loan, payout or repayment changes. Amounts are never shown on the lock screen.</T></View></View>
       {push === "off" && <Button title="Turn on phone alerts" onPress={() => { void registerForPush(true).then(setPush); }} />}
@@ -167,7 +167,7 @@ export function Notifications() {
     void (id ? api.markRead(id) : api.markAllRead()).catch(refresh);
   };
   return <Screen onRefresh={refresh} refreshing={refreshing}>
-    <ErrorBox>{error}</ErrorBox>{loading && <Loading title="Loading notifications…" />}
+    <ErrorBox onRetry={refresh}>{error}</ErrorBox>{loading && <Loading title="Loading notifications…" />}
     {unread > 0 && <Button title="Mark all as read" kind="secondary" onPress={() => read()} />}
     {data?.map((n) => <Card key={n.id} onPress={n.isRead ? undefined : () => read(n.id)} style={{ gap: 5, borderLeftWidth: n.isRead ? 0 : 4, borderLeftColor: C.gold }}>
       <T k="strong">{n.title}</T><T style={{ fontSize: 14.5 }}>{n.body}</T><T k="small" raw>{dateTime(n.createdAt)}</T></Card>)}
@@ -176,8 +176,8 @@ export function Notifications() {
 }
 
 const FAQ = [
-  { q: "How do I apply for a loan?", a: "Verify your identity, then open Borrow and tap Apply for a loan. Your answers save as you go." },
-  { q: "How long does approval take?", a: "Every application is reviewed by Kuula staff, so timing varies. Open your loan under Borrow to follow each step. We notify you when a decision is made." },
+  { q: "How do I apply for a loan?", a: "Verify your identity, then open My loans and tap Apply for a loan. Your answers save as you go." },
+  { q: "How long does approval take?", a: "Every application is reviewed by Kuula staff, so timing varies. Open your loan under My loans to follow each step. We notify you when a decision is made." },
   { q: "What will my loan cost?", a: "Kuula charges simple interest of up to 33.6% a year. Your loan offer lists the interest, every fee, the amount you receive and the total to repay before you accept." },
   { q: "How do I repay my loan?", a: "Pay with MTN MoMo or Airtel Money from your verified phone number. Open your loan and tap Make Repayment." },
   { q: "Can I repay early?", a: "Yes. There is no early repayment penalty. You can pay any amount up to your outstanding balance." },

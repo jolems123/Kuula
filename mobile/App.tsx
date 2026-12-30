@@ -29,11 +29,13 @@ const navigation = createNavigationContainerRef<Params>();
 const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: C.blue, background: C.bg, card: C.white, text: C.ink, border: C.line } };
 
 const TABS: Array<[string, string, ComponentType, typeof House]> = [["Home", "Home", Home, House], ["Borrow", "My loans", Borrow, FileText], ["Activity", "Transactions", Activity, ReceiptText], ["More", "Account", More, Menu]];
+/** Tab names that would be cut short under the icon on a small phone. */
+const SHORT: Record<string, Record<string, string>> = { lg: { "My loans": "Amabanja", Transactions: "Enkolagana" }, sw: { "My loans": "Mikopo" } };
 function Tabs() {
-  useLanguage();
+  const code = useLanguage();
   const insets = useSafeAreaInsets();
   return <Tab.Navigator screenOptions={{ headerStyle: { backgroundColor: C.navy }, headerTintColor: "#fff", headerTitleStyle: { fontWeight: "700" }, tabBarActiveTintColor: C.blue, tabBarInactiveTintColor: C.muted, tabBarLabelStyle: { fontSize: 12, fontWeight: "600" }, tabBarHideOnKeyboard: true, tabBarStyle: { height: 60 + insets.bottom, paddingTop: 4 } }}>
-    {TABS.map(([name, title, component, Icon]) => <Tab.Screen key={name} name={name} component={component} options={{ title: tr(title), headerShown: name !== "Home", tabBarIcon: ({ color }) => <Icon size={23} color={color} /> }} />)}
+    {TABS.map(([name, title, component, Icon]) => <Tab.Screen key={name} name={name} component={component} options={{ title: tr(title), tabBarLabel: SHORT[code]?.[title] ?? tr(title), headerShown: name !== "Home", tabBarIcon: ({ color }) => <Icon size={23} color={color} /> }} />)}
   </Tab.Navigator>;
 }
 const PAGES: Array<[keyof Params, string, ComponentType]> = [

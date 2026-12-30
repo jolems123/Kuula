@@ -1,0 +1,56 @@
+# Not active here: Codemagic reads only the codemagic.yaml in the top folder.
+# Copy these two workflows there to use them. Neither starts by itself.
+workflows:
+  kuula-native-android:
+    name: Kuula native Android
+    instance_type: linux_x2
+    max_build_duration: 90
+    working_directory: mobile
+    environment:
+      android_signing: [kuula_android_release]
+      vars:
+        EXPO_NO_TELEMETRY: "1"
+      node: 22
+      java: 17
+    scripts:
+      - name: Install and check
+        script: npm ci --no-audit --no-fund && npx tsc --noEmit
+      - name: Create the Android project
+        script: |
+          export KUULA_BUILD_NUMBER=$((30000 + BUILD_NUMBER))
+          npx expo prebuild --platform android --no-install
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+      - name: Signed bundle for Google Play
+        script: |
+          cd android && NODE_ENV=production ./gradlew --no-daemon bundleRelease \
+            -Pandroid.injected.signing.store.file="$CM_KEYSTORE_PATH" -Pandroid.injected.signing.store.password="$CM_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$CM_KEY_ALIAS" -Pandroid.injected.signing.key.password="$CM_KEY_PASSWORD"
+    artifacts:
+      - mobile/android/app/build/outputs/bundle/release/*.aab
+
+  kuula-native-ios:
+    name: Kuula native iPhone
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    working_directory: mobile
+    environment:
+      ios_signing: { distribution_type: app_store, bundle_identifier: com.kuula.app }
+      vars:
+        EXPO_NO_TELEMETRY: "1"
+      node: 22
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install and check
+        script: npm ci --no-audit --no-fund && npx tsc --noEmit
+      - name: Create the iPhone project
+        script: |
+          export KUULA_BUILD_NUMBER=$((30000 + BUILD_NUMBER))
+          npx expo prebuild --platform ios --no-install
+          cd ios && pod install
+      - name: Signed app for the App Store
+        script: |
+          xcode-project use-profiles
+          NODE_ENV=production xcode-project build-ipa --workspace ios/Kuula.xcworkspace --scheme Kuula
+    artifacts:
+      - mobile/build/ios/ipa/*.ipa

@@ -61,6 +61,7 @@ import { computeCreditScore } from "./lib/credit-score.js";
 import { effectiveCreditEvidence } from "./lib/credit-evidence.js";
 import { startReconciliationSweeper } from "./lib/reconciliation.js";
 import { startOfferExpirySweeper } from "./lib/loan-offer-expiry.js";
+import { startPushWorker } from "./lib/push.js";
 import prisma from "./lib/prisma.js";
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -317,6 +318,7 @@ app.use(errorHandler);
 
 const stopReconciliationSweeper = startReconciliationSweeper();
 const stopOfferExpirySweeper = startOfferExpirySweeper();
+const stopPushWorker = startPushWorker();
 const stopTibaPayOutboxWorker = startTibaPayOutboxWorker();
 const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(JSON.stringify({ event: "server.started", port: PORT, realMoneyEnabled }));
@@ -328,6 +330,7 @@ async function shutdown(signal: string, exitCode = 0) {
   shuttingDown = true;
   stopReconciliationSweeper();
   stopOfferExpirySweeper();
+  stopPushWorker();
   stopTibaPayOutboxWorker();
   const forceExit = setTimeout(() => process.exit(exitCode || 1), 10_000);
   forceExit.unref();

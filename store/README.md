@@ -1,6 +1,7 @@
 # Kuula: Google Play and App Store submission pack
 
-Prepared 30 December 2026 for version 2.4.1, app ID `com.kuula.app`.
+Prepared 30 December 2026 for version **3.0.0**, the fully native app in `mobile/`, app ID `com.kuula.app`.
+How to build it is in `mobile/README.md`. The older app (version 2.4.1, in `android/` and `ios/`) is no longer the one to submit.
 
 ## Do not submit yet: decisions and blockers
 
@@ -38,12 +39,14 @@ If the fees stay, do not submit to Apple, correct the website and app wording, a
 - [ ] Check that both accounts are **organisation** accounts, not individual ones. Apple requires this for finance apps.
 - [ ] Proof linking the two companies (see "Publisher and lender").
 - [ ] Android upload key and Apple signing set up in Codemagic. Back up the Android key.
+- [ ] For phone alerts: a Firebase project (Android) and an Apple push key (iPhone). See `mobile/README.md`. The app works without them, but sends no phone alerts.
+- [ ] A Luganda and a Swahili speaker to check the new wording in `mobile/src/strings.json`.
 - [ ] Reviewer login (see "Review access").
 - [ ] A lawyer's review of the new `/privacy`, `/terms` and `/delete-account` pages, above all
       the "up to 10 years" record-keeping period.
 - [ ] `support@` and `privacy@kuulapp.com` answered by a person.
-- [ ] A test on a real iPhone and Android phone: status bar, camera for ID photos, business
-      location, PDF downloads, Mobile Money prompt, Back button, deleting an account.
+- [ ] A test on a real iPhone and Android phone: fingerprint and Face ID, camera for ID photos, map and
+      business location, saving a receipt, Mobile Money prompt, phone alerts, Back button, deleting an account.
 
 ### 3. Publisher and lender
 
@@ -66,8 +69,7 @@ Codemagic must sign the iPhone app with the Jolems Apple team, and `com.kuula.ap
 
 ### 4. Health finance
 
-If TibaPay stays visible in the store apps, expect extra questions on health data. Its linking
-section shows under Privacy & Security for every customer.
+TibaPay is not in the native app, so the stores have nothing to ask about health data.
 
 ## Images
 
@@ -83,9 +85,9 @@ section shows under Privacy & Security for every customer.
 | Google | `google/feature-graphic-1024x500.png` | 1024 x 500 | 1 |
 | Google | `google/app-icon-512.png` | 512 x 512 | 1 |
 
-Upload in number order. Every screen is the real app with invented customers and businesses.
-If the fees stay, retake the tablet and iPad `2-choose-amount` images: they show a total
-to repay of UGX 1,082,849, which leaves the fees out.
+Upload in number order. Every screen is drawn by the native app's own code, run in a browser, with invented
+customers and businesses. Retake them on a phone if anything looks different there.
+If the fees stay, retake `2-choose-amount`: it shows a total of UGX 1,082,849, which leaves the fees out.
 
 ## Listing text
 
@@ -136,6 +138,7 @@ The privacy and deletion pages go live when this work is merged and deployed.
 > - Repay from your phone with MTN or Airtel Mobile Money
 > - Get receipts and statements
 > - Message our support team
+> - Unlock with your fingerprint or face
 > - Use the app in English, Luganda or Swahili
 >
 > WHO CAN APPLY
@@ -166,6 +169,7 @@ No advertising or tracking.
 | Other personal details (National ID, date of birth) | Yes | Identity check, fraud prevention |
 | User payment info, purchase history, credit score, other financial info | Yes | Loan assessment and repayment |
 | Approximate location | Yes, optional | Pin the business |
+| Device or other IDs (address for phone alerts) | Yes, optional | Loan and account alerts |
 | Photos | Yes | ID, portrait and business photos |
 | Other in-app messages | Yes | Support |
 | Contacts, call log, SMS, precise location, installed apps, advertising ID | No | |
@@ -174,14 +178,16 @@ Declare data as shared only where Google's form says a transfer counts (for exam
 bureau). Companies that process data on Kuula's instructions do not count as sharing.
 
 **App access:** give the reviewer login below. **Ads:** no. **Target age:** 18 and over.
-**Permissions in the app:** internet, camera, approximate location. Nothing else.
+**Permissions in the app:** internet, camera, approximate location, fingerprint or face unlock, vibration and
+notifications. The notification service also adds a few that start or wake the app for an alert.
+No contacts, SMS, call log, photo library, precise or background location.
 
 ## App Store Connect forms
 
 **App Privacy.** Linked to the user, not used for tracking, purpose "App Functionality": name, email,
 phone, physical address, other contact info (guarantors), payment info, credit info, other
-financial info, precise and coarse location, photos, customer support, user ID, other data
-(National ID, date of birth). This matches `ios/App/App/PrivacyInfo.xcprivacy`.
+financial info, coarse location, sensitive info, photos, customer support, user ID, device ID, other data
+(National ID, date of birth). This matches `mobile/app.config.js`.
 
 **Encryption:** exempt, standard HTTPS only (already set in the app).
 **Age rating:** no objectionable content; answer the current questionnaire in full.
@@ -193,7 +199,7 @@ financial info, precise and coarse location, photos, customer support, user ID, 
 > Maximum APR is 33.6% including all fees. In this app the shortest loan is 61 days and the longest is 365 days. Interest is simple. The rate, total to repay and due date are shown before the customer accepts.
 > The app is for customers in Uganda. Our team reviews every application, so approval is not instant.
 > Demo login: phone [NUMBER], PIN [PIN]. The account is verified and has an active loan. No real money moves on this account.
-> To delete an account: More > Privacy & Security > Delete Account. The demo account has an active loan, so deletion is refused until it is repaid. A second account with no loan is [NUMBER], PIN [PIN].
+> To delete an account: Account > PIN and security > Delete Account. The demo account has an active loan, so deletion is refused until it is repaid. A second account with no loan is [NUMBER], PIN [PIN].
 > Location is optional and used only to pin the business on a map. Camera is used for the National ID, portrait and business photos.
 
 ## Review access
@@ -202,23 +208,21 @@ Reviewers are outside Uganda and cannot receive your SMS codes. Create two test 
 sign in with phone and PIN only: one verified with an active loan, one with no loan. Make sure
 neither can trigger a real payout or collection. Do not turn on `VITE_REVIEWER_MODE`.
 
-## What changed in the app for the stores
+## What the native app does for the stores
 
-- Loans of 60 days or less are no longer offered in the iPhone app (Android already did this).
-  The website still offers 30, 45 and 60 days.
-- Android now targets version 16 (API 36), which Google requires for new apps.
-- Precise location was removed from Android because Google bans it for loan apps. Unused
-  fingerprint, vibration and notification permissions were removed too.
-- iPhone: privacy manifest, encryption answer, iOS 15 minimum, current app start-up method,
-  unused Face ID permission removed, icon without transparency.
-- Deleting an account now really erases personal data. Before, it only hid the account.
-- The calculator no longer promises money "within 5 minutes".
+- It is a real iPhone and Android app, not a website in a frame: native screens, fingerprint and Face ID,
+  phone alerts, camera, encrypted sign-in storage, and sharing of receipts.
+- It is for customers only. Staff keep using the website.
+- The shortest loan is 61 days, on both stores. The website still offers 30, 45 and 60 days.
+- Android targets version 16 (API 36). Precise location, photo library and background permissions are left out.
+- The 3% fees are shown before the customer accepts. It makes no "no hidden fees" or "BOU Regulated" claim.
+- Deleting an account erases personal data.
 
 ## Order of work
 
 1. Decide on the fees and gather the items in section 2.
 2. Merge and deploy, then open the three new web pages.
-3. Build with Codemagic. `codemagic.yaml` makes signed files but does not upload them.
+3. Build the native app with the workflows in `mobile/codemagic.yaml` (see `mobile/README.md`). They make signed files but do not upload them.
 4. Google: upload to **Internal testing**, test on a phone, then move to production.
    Newer personal accounts need a longer closed test; organisation accounts normally do not.
 5. Apple: upload to **TestFlight**, test on an iPhone, then submit for review.

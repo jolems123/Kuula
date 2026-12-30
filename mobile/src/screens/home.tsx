@@ -40,7 +40,7 @@ export function Home() {
     </View>
     <Screen onRefresh={refresh} refreshing={refreshing}>
       <View><T color={C.muted}>{hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}</T><T k="title" raw>{firstName}</T></View>
-      <ErrorBox>{error}</ErrorBox>
+      <ErrorBox onRetry={refresh}>{error}</ErrorBox>
       <Card style={{ backgroundColor: C.navy, borderColor: C.navy, padding: 20, gap: 14 }}>
         {action ? <>
           <Badge title={action.badge} tone={action.tone} />

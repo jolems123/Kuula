@@ -60,7 +60,7 @@ export function tr(source: string, values?: Values): string {
   return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (whole, key: string) => (key in all ? String(all[key]) : whole));
 }
 
-const LOCALE: Record<string, string> = { en: "en-UG", lg: "lg-UG", sw: "sw-UG" };
+const LOCALE: Record<string, string> = { en: "en-UG", lg: "en-GB", sw: "sw-UG" };
 export const ugx = (n: number) => "UGX " + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 export function date(value: string | number | Date | null | undefined, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }): string {
   if (value == null || value === "") return "—";

@@ -39,7 +39,7 @@ export function Borrow() {
     <View style={{ flexDirection: "row", gap: 10 }}>
       <Button title="Apply for a loan" icon={HandCoins} onPress={() => nav.navigate("Apply")} style={{ flex: 1.3, paddingHorizontal: 10 }} /><Button title="Calculator" kind="secondary" onPress={() => nav.navigate("Calculator")} style={{ flex: 1, paddingHorizontal: 10 }} />
     </View>
-    <ErrorBox>{error}</ErrorBox>
+    <ErrorBox onRetry={refresh}>{error}</ErrorBox>
     {loading && <Loading title="Loading your credit history…" />}
     {loans && loans.length > 0 && <Chips>{FILTERS.map((f) => <Chip key={f.id} title={f.label} on={filter === f.id} onPress={() => setFilter(f.id)} />)}</Chips>}
     {list.map((loan) => { const st = statusOf(loan); return <Card key={loan.id} onPress={() => open(loan)}>
@@ -80,7 +80,7 @@ export function LoanStatus() {
   }, { poll: 10_000, fallback: "Unable to refresh application status. The last confirmed information is shown; please retry once connected." });
   if (loading) return <Loading title="Checking status…" />;
   const loan = data?.loan;
-  if (!loan) return <Screen><ErrorBox>{error}</ErrorBox><Empty icon={FileText} title="Application not found" detail="Open My loans to see your applications."><Button title="My loans" onPress={() => nav.navigate("Tabs", { screen: "Borrow" })} /></Empty></Screen>;
+  if (!loan) return <Screen><ErrorBox onRetry={refresh}>{error}</ErrorBox><Empty icon={FileText} title="Application not found" detail="Open My loans to see your applications."><Button title="My loans" onPress={() => nav.navigate("Tabs", { screen: "Borrow" })} /></Empty></Screen>;
   const st = statusOf(loan);
   const review = ["pending", "resubmitted"].includes(loan.status);
   const closed = ["rejected", "failed", "expired", "cancelled"].includes(loan.status);
@@ -88,7 +88,7 @@ export function LoanStatus() {
   const action = ["offered", "approved", "disbursing"].includes(loan.status) ? { title: loan.status === "offered" ? "Review & sign agreement" : "View payment status", go: () => nav.navigate("Agreement", { loanId }) }
     : FUNDED.includes(loan.status) ? { title: "View repayments", go: () => nav.navigate("LoanDetail", { loanId }) } : null;
   return <Screen onRefresh={refresh} refreshing={refreshing} footer={action ? <Button title={action.title} onPress={action.go} /> : undefined}>
-    <ErrorBox>{error}</ErrorBox>
+    <ErrorBox onRetry={refresh}>{error}</ErrorBox>
     <Card style={{ gap: 8 }}><Badge title={st.label} tone={st.tone} /><T k="money" raw>{ugx(loan.amount)}</T><T k="small">{loan.purpose}</T></Card>
     {review && <Banner title="Application Under Review">Kuula is reviewing your identity, affordability and supporting information. We will update you here when the review changes.</Banner>}
     {closed && <Banner tone="danger" title={loan.status === "expired" ? "Offer expired" : loan.status === "cancelled" ? "Payout cancelled" : "Application Not Approved"}>For questions about this application, message the Kuula team below or contact support. Any future application will be reviewed by a loan officer.</Banner>}
@@ -179,7 +179,7 @@ export function LoanDetail() {
     return { loan, open, total, paid, payments: txns.filter((x) => x.type === "loan_payment" && mine(x.loanId)) };
   }, { fallback: "Could not load your credit details." });
   if (loading) return <Loading title="Loading current credit details…" />;
-  if (!data?.loan) return <Screen><ErrorBox>{error}</ErrorBox>{!error && <Empty icon={HandCoins} title="No active loan" detail="No active or recently completed credit facility was found."><Button title="Apply for a loan" onPress={() => nav.navigate("Apply")} /></Empty>}</Screen>;
+  if (!data?.loan) return <Screen><ErrorBox onRetry={refresh}>{error}</ErrorBox>{!error && <Empty icon={HandCoins} title="No active loan" detail="No active or recently completed credit facility was found."><Button title="Apply for a loan" onPress={() => nav.navigate("Apply")} /></Empty>}</Screen>;
   const { loan, open, total, paid, payments } = data as { loan: Loan; open: Awaited<ReturnType<typeof api.repayment>>; total: number | null; paid: number; payments: Awaited<ReturnType<typeof api.transactions>> };
   const left = total == null ? null : Math.max(0, total - paid);
   const percent = total ? Math.round((paid / total) * 100) : 0;
@@ -187,7 +187,7 @@ export function LoanDetail() {
   const st = overdue ? STATUS.overdue : statusOf(loan);
   const canPay = !!left && ["active", "overdue"].includes(loan.status);
   return <Screen onRefresh={refresh} refreshing={refreshing} footer={<>{canPay && <Button title="Make Repayment" onPress={() => nav.navigate("Pay")} />}<Button title="View Agreement" kind="secondary" onPress={() => nav.navigate("Agreement", { loanId: loan.id })} /></>}>
-    <ErrorBox>{error}</ErrorBox>
+    <ErrorBox onRetry={refresh}>{error}</ErrorBox>
     <Card style={{ backgroundColor: C.navy, borderColor: C.navy, padding: 20 }}>
       <Badge title={st.label} tone={st.tone} />
       <View><T k="small" color="#BBD0E5">{left == null ? "Approved Principal" : "Outstanding"}</T><T k="money" color="#fff" raw>{ugx(left ?? loan.amount)}</T></View>

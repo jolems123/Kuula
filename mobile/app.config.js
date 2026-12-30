@@ -64,7 +64,7 @@ module.exports = {
       ["expo-local-authentication", { faceIDPermission: usage.face }],
       ["expo-image-picker", { cameraPermission: usage.camera, photosPermission: usage.photos, microphonePermission: false }],
       ["expo-location", { locationWhenInUsePermission: usage.location, locationAlwaysAndWhenInUsePermission: false, locationAlwaysPermission: false }],
-      ["expo-notifications", { icon: "./assets/notification.png", color: "#103B70", defaultChannel: "default" }],
+      ["expo-notifications", { icon: "./assets/notification.png", color: "#103B70", defaultChannel: "default", mode: "production" }],
       ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 150, backgroundColor: "#F4F7FA" }],
       ["expo-build-properties", { android: { compileSdkVersion: 36, targetSdkVersion: 36 } }],
       "@react-native-community/datetimepicker",
