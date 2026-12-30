@@ -34,8 +34,9 @@ If the fees stay, do not submit to Apple, correct the website and app wording, a
 
 - [ ] UMRA licence copy, valid and in the name Kuula Microfinance Limited. The app also says
       "BOU Regulated"; remove that unless you hold written proof.
-- [ ] Apple Developer Program membership as an **organisation**, in the lender's legal name.
-- [ ] Google Play developer account as an **organisation**, in the lender's legal name.
+- [x] Apple and Google developer accounts: **Jolems Investments Limited** (owner confirms both are approved).
+- [ ] Check that both accounts are **organisation** accounts, not individual ones. Apple requires this for finance apps.
+- [ ] Proof linking the two companies (see "Publisher and lender").
 - [ ] Android upload key and Apple signing set up in Codemagic. Back up the Android key.
 - [ ] Reviewer login (see "Review access").
 - [ ] A lawyer's review of the new `/privacy`, `/terms` and `/delete-account` pages, above all
@@ -44,7 +45,26 @@ If the fees stay, do not submit to Apple, correct the website and app wording, a
 - [ ] A test on a real iPhone and Android phone: status bar, camera for ID photos, business
       location, PDF downloads, Mobile Money prompt, Back button, deleting an account.
 
-### 3. Health finance
+### 3. Publisher and lender
+
+The app is published by **Jolems Investments Limited**. The lender named in the app, the loan
+agreements and the website is **Kuula Microfinance Limited**. Customers will see Jolems as the
+seller or developer in both stores.
+
+Apple asks loan apps for documents showing the partnership with the licensed lender. Google must be
+able to connect the developer account to the licence, and asks how the lender relates to the business.
+So send with both submissions:
+
+- [ ] The UMRA licence.
+- [ ] The signed letter in `publisher-authorisation-letter.md`, on Kuula letterhead.
+- [ ] Company documents showing the relationship, if one company owns the other.
+
+If the licence is in Jolems' name instead, stop: the lender's name in the app, agreements and
+website would then need correcting before submission.
+
+Codemagic must sign the iPhone app with the Jolems Apple team, and `com.kuula.app` must be registered there.
+
+### 4. Health finance
 
 If TibaPay stays visible in the store apps, expect extra questions on health data. Its linking
 section shows under Privacy & Security for every customer.
@@ -125,15 +145,17 @@ The privacy and deletion pages go live when this work is merged and deployed.
 > Kuula never reads your contacts, messages or call log. Kuula staff will never ask for your PIN.
 > Privacy policy: https://www.kuulapp.com/privacy
 >
-> Kuula is provided by Kuula Microfinance Limited, Kampala, Uganda.
+> Loans are provided by Kuula Microfinance Limited, Kampala, Uganda. The app is published by Jolems Investments Limited on its behalf.
 > Questions? support@kuulapp.com
 
 Add the UMRA licence number to the last lines once you have confirmed it.
 
 ## Google Play forms
 
-**Financial features:** declare that the app lends directly to customers (Kuula is the lender),
-and upload the UMRA licence if asked.
+**Financial features:** declare personal loans, name Kuula Microfinance Limited as the lender and explain
+that Jolems Investments Limited publishes the app for it. Choose "direct lender" only if the licensed lender
+and the account holder are the same company or group; otherwise choose the facilitator option.
+Upload the UMRA licence and the authorisation letter.
 
 **Data safety.** Encrypted in transit: yes. Users can ask for deletion: yes. Data sold: no.
 No advertising or tracking.
@@ -163,11 +185,11 @@ financial info, precise and coarse location, photos, customer support, user ID, 
 
 **Encryption:** exempt, standard HTTPS only (already set in the app).
 **Age rating:** no objectionable content; answer the current questionnaire in full.
-**Copyright:** 2026 Kuula Microfinance Limited.
+**Copyright:** 2026 Kuula Microfinance Limited (or Jolems Investments Limited, if it owns the app).
 
 **Review notes** (paste, then fill in the brackets):
 
-> Kuula Microfinance Limited is the lender and is licensed in Uganda by UMRA, licence no. [NUMBER]. The licence is attached.
+> Jolems Investments Limited publishes this app on behalf of Kuula Microfinance Limited, the lender, which is licensed in Uganda by UMRA, licence no. [NUMBER]. The licence and a signed authorisation letter are attached.
 > Maximum APR is 33.6% including all fees. In this app the shortest loan is 61 days and the longest is 365 days. Interest is simple. The rate, total to repay and due date are shown before the customer accepts.
 > The app is for customers in Uganda. Our team reviews every application, so approval is not instant.
 > Demo login: phone [NUMBER], PIN [PIN]. The account is verified and has an active loan. No real money moves on this account.
@@ -208,6 +230,7 @@ neither can trigger a real payout or collection. Do not turn on `VITE_REVIEWER_M
 - Apple screenshot sizes: https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications/
 - Google Financial Services policy: https://support.google.com/googleplay/android-developer/answer/9876821
 - Google preview assets: https://support.google.com/googleplay/android-developer/answer/9866151
+- Apple, documents for review: https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/
 - Google financial features form: https://support.google.com/googleplay/android-developer/answer/13849271
 
 Google's pages could only be read through search results, so check them again before you submit.
